@@ -1,0 +1,520 @@
+/* Shared cinematic layers: light leaks, warm grade, bokeh, petals, reveal, sound button, gold foil, stand-ins. */
+
+.fx-leaks,
+.fx-bokeh,
+.fx-petals {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.fx-leaks {
+  z-index: 3;
+  overflow: hidden;
+}
+.fx-leak {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.22;
+}
+.fx-leak-a {
+  width: 120cqw;
+  height: 70cqh;
+  right: -55cqw;
+  top: -22cqh;
+  background: radial-gradient(
+    closest-side,
+    rgb(206 230 246 / 0.55),
+    rgb(206 230 246 / 0)
+  );
+}
+.fx-leak-b {
+  width: 90cqw;
+  height: 60cqh;
+  left: -50cqw;
+  top: 40cqh;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 255 255 / 0.6),
+    rgb(255 255 255 / 0)
+  );
+}
+.fx-leak-c {
+  width: 70cqw;
+  height: 45cqh;
+  right: -30cqw;
+  bottom: -18cqh;
+  background: radial-gradient(
+    closest-side,
+    rgb(222 236 250 / 0.5),
+    rgb(222 236 250 / 0)
+  );
+}
+/* one still cool, clean grade that unifies every section */
+.fx-grade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(232 243 252 / 0.06),
+    rgb(255 255 255 / 0) 40%,
+    rgb(226 238 250 / 0.05)
+  );
+}
+.fx-bokeh {
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+}
+.fx-petals {
+  position: absolute;
+  z-index: 4;
+  overflow: hidden;
+}
+.fx-petal {
+  position: absolute;
+  top: -6%;
+  width: 0.9rem;
+  opacity: 0;
+}
+.fx-petal-sway {
+  display: block;
+}
+.fx-petal svg {
+  display: block;
+  filter: drop-shadow(-1px 2px 2px rgb(120 96 60 / 0.25));
+}
+
+/* Sound button, bottom-left inside the phone */
+.fx-sound {
+  position: fixed;
+  left: max(0.75rem, env(safe-area-inset-left));
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: rgb(251 247 240 / 0.78);
+  box-shadow:
+    0 2px 10px rgb(23 54 79 / 0.12),
+    inset 0 0 0 1px rgb(184 146 74 / 0.45);
+  color: var(--ink);
+  cursor: pointer;
+}
+.fx-sound svg {
+  width: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.fx-sound.is-hint {
+  box-shadow:
+    0 0 0 3px rgb(184 146 74 / 0.35),
+    inset 0 0 0 1px rgb(184 146 74 / 0.6);
+}
+
+/* Gold foil ornaments */
+.gold-divider,
+.gold-amp {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  overflow: hidden;
+}
+.gold-line {
+  height: 1px;
+  width: 4.5rem;
+  background: linear-gradient(
+    90deg,
+    rgb(184 146 74 / 0),
+    var(--gold) 40%,
+    var(--gold-light) 70%,
+    var(--gold)
+  );
+}
+.gold-line-l {
+  transform-origin: right center;
+}
+.gold-line-r {
+  transform-origin: left center;
+  background: linear-gradient(
+    270deg,
+    rgb(184 146 74 / 0),
+    var(--gold) 40%,
+    var(--gold-light) 70%,
+    var(--gold)
+  );
+}
+.gold-shell {
+  width: 1.6rem;
+  height: auto;
+}
+.gold-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 35%,
+    rgb(255 250 235 / 0.85) 50%,
+    transparent 65%
+  );
+  translate: -100% 0;
+  mix-blend-mode: soft-light;
+}
+.gold-amp-mark {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-size: 2.1rem;
+  line-height: 1;
+  color: var(--gold);
+  background: linear-gradient(
+    135deg,
+    #8f6b2e,
+    #e7cf96 45%,
+    #b8924a 60%,
+    #8f6b2e
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding-inline: 0.1em;
+}
+
+/* Clearly marked stand-ins where real images will go */
+.standin {
+  position: absolute;
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(23 54 79 / 0.55);
+  background: rgb(255 255 255 / 0.55);
+  border: 1px dashed rgb(23 54 79 / 0.3);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  white-space: nowrap;
+}
+.standin-v {
+  writing-mode: vertical-rl;
+  padding: 0.6rem 0.2rem;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+/* Reveal on scroll */
+[data-reveal] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-leak-a {
+    animation: fx-drift-a 34s var(--ease-swell) infinite alternate;
+  }
+  .fx-leak-b {
+    animation: fx-drift-b 42s var(--ease-swell) infinite alternate;
+  }
+  .fx-leak-c {
+    animation: fx-drift-a 38s var(--ease-swell) infinite alternate-reverse;
+  }
+  .fx-petal {
+    animation: fx-fall 15s linear infinite;
+  }
+  .fx-petal-sway {
+    animation: fx-sway 6s ease-in-out infinite alternate;
+  }
+  .fx-petal-spin {
+    animation: fx-spin 9s ease-in-out infinite alternate;
+  }
+  .gold-line {
+    animation: fx-draw 1.4s var(--ease-silk) both;
+  }
+  .gold-shine {
+    animation: fx-shine 7s ease-in-out 3s infinite;
+  }
+  html.js [data-reveal]:not(.is-in) {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+  [data-reveal] {
+    transition:
+      opacity 1.1s var(--ease-silk),
+      translate 1.1s var(--ease-silk);
+  }
+}
+
+@keyframes fx-drift-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.4;
+  }
+  to {
+    transform: translate3d(-12cqw, 8cqh, 0) scale(1.12);
+    opacity: 0.7;
+  }
+}
+@keyframes fx-drift-b {
+  from {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.35;
+  }
+  to {
+    transform: translate3d(18cqw, -10cqh, 0);
+    opacity: 0.6;
+  }
+}
+/* straight down; the sideways swing and the turning come from the two inner layers */
+@keyframes fx-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  8% {
+    opacity: 0.95;
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 108cqh, 0);
+  }
+}
+@keyframes fx-sway {
+  from {
+    transform: translateX(calc(var(--amp) * -1));
+  }
+  to {
+    transform: translateX(var(--amp));
+  }
+}
+@keyframes fx-spin {
+  from {
+    rotate: -50deg;
+  }
+  to {
+    rotate: 210deg;
+  }
+}
+@keyframes fx-draw {
+  from {
+    scale: 0 1;
+    opacity: 0;
+  }
+}
+@keyframes fx-shine {
+  0%,
+  70% {
+    translate: -100% 0;
+  }
+  100% {
+    translate: 100% 0;
+  }
+}
+
+.gold-pearl {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #fff 0 18%,
+    #f3ece0 40%,
+    #d9cbb5 75%,
+    #bfae93
+  );
+  box-shadow: 0 1px 2px rgb(120 96 60 / 0.35);
+}
+
+/* Each section starts with a soft blend from the colour above it, so there is no hard seam */
+.story,
+.family,
+.countdown,
+.celebrations,
+.venue,
+.wishes,
+.rsvp,
+.moments,
+.contacts,
+.closing {
+  position: relative;
+  isolation: isolate;
+}
+/* fresh start: the blend strips of Countdown, Celebrations, Venue, Wishes, RSVP, Moments, Contacts and Closing are off:
+.countdown::before, .celebrations::before, .venue::before, .wishes::before, .rsvp::before,
+.moments::before, .contacts::before, .closing::before */
+.story::before,
+.family::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 18cqh;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--blend-from), transparent);
+}
+
+/* Shared section heading */
+.section-title {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  text-align: center;
+}
+.section-eyebrow {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+.section-script {
+  margin: 0;
+  font-family: var(--font-pinyon), cursive;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 11cqw, 2.9rem);
+  line-height: 1.15;
+  color: #1d4566;
+}
+.section-title.is-light .section-eyebrow {
+  color: var(--gold-light);
+}
+.section-title.is-light .section-script {
+  color: #f7efe2;
+}
+
+/* Underlined fields (no boxes) */
+.field {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+}
+.field input,
+.field textarea {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgb(184 146 74 / 0.6);
+  background: transparent;
+  padding: 0.55rem 0.1rem;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.05rem;
+  color: var(--ink);
+  resize: none;
+}
+.field input::placeholder,
+.field textarea::placeholder {
+  color: rgb(77 100 119 / 0.65);
+  font-style: italic;
+}
+.field input:focus-visible,
+.field textarea:focus-visible {
+  outline: none;
+  border-bottom-color: var(--gold-deep);
+}
+
+/* Opening: lock the page until it is opened; Welcome waits to write the names */
+html.is-shut #screen {
+  overflow: hidden;
+}
+html.is-shut .welcome * {
+  animation-play-state: paused;
+}
+html:not(.js) .op {
+  display: none;
+}
+
+/* Gold sparkles: small four-point stars that twinkle in sections */
+.fx-sparkles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.fx-sparkle {
+  position: absolute;
+  opacity: 0;
+  background: radial-gradient(circle, #fff6d6 0 14%, #dcbb68 50%, #b8924a);
+  clip-path: polygon(
+    50% 0,
+    62% 38%,
+    100% 50%,
+    62% 62%,
+    50% 100%,
+    38% 62%,
+    0 50%,
+    38% 38%
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fx-sparkle {
+    animation: fx-twinkle 5s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-sparkle {
+    opacity: 0.55;
+  }
+}
+@keyframes fx-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+/* Soft clouds in the shared cloud colour. Give each one --w and --h; they drift with c-drift-ltr / c-drift-rtl. */
+.fx-cloud {
+  position: absolute;
+  left: 0;
+  z-index: 0;
+  width: var(--w);
+  height: var(--h);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--cloud-rgb) / 0.9),
+    rgb(var(--cloud-rgb) / 0)
+  );
+  filter: blur(9px);
+  pointer-events: none;
+  transform: translateX(14cqw);
+}
+.fx-cloud::before,
+.fx-cloud::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+}
+.fx-cloud::before {
+  left: 14%;
+  top: -60%;
+  width: 46%;
+  height: 130%;
+}
+.fx-cloud::after {
+  right: 12%;
+  top: -40%;
+  width: 40%;
+  height: 110%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fx-cloud-ltr {
+    animation: c-drift-ltr 80s linear infinite;
+  }
+  .fx-cloud-rtl {
+    animation: c-drift-rtl 80s linear infinite;
+  }
+}

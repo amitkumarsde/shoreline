@@ -1,0 +1,122 @@
+/* Wishes: misty blue; one wish at a time on a paper slip, then a simple form. */
+.wishes {
+  min-height: 100cqh;
+  padding: 9cqh 1.5rem 10cqh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2rem;
+  /* fresh start: background removed, to be redesigned
+  background: var(--bg-wishes);
+  --blend-from: var(--bg-venue);
+  */
+}
+.wi-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 1.6rem;
+  width: 100%;
+}
+.wi-jar {
+  display: grid;
+  justify-items: center;
+}
+/* the note rises behind the glass, so the jar sits on top */
+.wi-stage {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  min-height: 11.5rem;
+  margin-bottom: -1.2rem;
+}
+.wi-jar-btn {
+  position: relative;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  width: min(42cqw, 10rem);
+}
+.wi-jar-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.wi-tap {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.wi-note {
+  position: relative;
+  margin: 0;
+  width: min(74cqw, 18rem);
+  padding: 1.4rem 1.3rem 1.1rem;
+  transform-origin: 50% 100%;
+  border-radius: 0.2rem;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 1.65rem,
+      rgb(143 107 46 / 0.12) 1.65rem calc(1.65rem + 1px)
+    ),
+    linear-gradient(170deg, #fffdf7, #f5ecdc);
+  box-shadow: -0.4rem 0.7rem 1.2rem -0.6rem rgb(23 54 79 / 0.35);
+  text-align: center;
+}
+/* rolled paper edges at top and bottom */
+.wi-note::before,
+.wi-note::after {
+  content: "";
+  position: absolute;
+  left: -0.35rem;
+  right: -0.35rem;
+  height: 0.7rem;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, #f3e8d2, #fffaf0 40%, #d9c8a8);
+  box-shadow: 0 2px 3px rgb(60 44 24 / 0.22);
+}
+.wi-note::before {
+  top: -0.35rem;
+}
+.wi-note::after {
+  bottom: -0.35rem;
+}
+.wi-note blockquote {
+  margin: 0;
+  font-family: var(--font-pinyon), cursive;
+  font-size: 1.45rem;
+  line-height: 1.35;
+  color: #1d4566;
+}
+.wi-note figcaption {
+  margin-top: 0.7rem;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+.wi-form {
+  width: min(84cqw, 20rem);
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+}
+.wi-sent,
+.wi-empty {
+  margin: 0;
+  max-width: 18rem;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  text-align: center;
+  color: var(--ink-soft);
+}

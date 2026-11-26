@@ -1,0 +1,286 @@
+/* Countdown: one screen. Simple border and background; the hourglass and rolling numbers carry it. */
+.countdown {
+  position: relative;
+  height: 100cqh;
+  min-height: 34rem;
+  padding: 11cqh 1rem 3cqh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  gap: 1rem;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 16cqh; /* the top clouds may reach up over the border into Family */
+  background: linear-gradient(180deg, #f3f9fd 0%, #ffffff 42%, #ffffff 62%, #fcfdfe 100%);
+  --blend-from: var(--bg-family);
+  scroll-snap-align: start;
+}
+/* Soft fade from Family’s navy into the white page */
+.countdown::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 10cqh;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--bg-family), transparent);
+}
+
+/* Clouds: pale sky-blue on white. Two drift right to left near the top, two left to right near the bottom. */
+.c-cloud {
+  position: absolute;
+  left: 0;
+  z-index: 0;
+  width: var(--w);
+  height: var(--h);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--cloud-rgb) / 0.9),
+    rgb(var(--cloud-rgb) / 0)
+  );
+  filter: blur(9px);
+  pointer-events: none;
+  transform: translateX(14cqw);
+}
+.c-cloud::before,
+.c-cloud::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+}
+.c-cloud::before {
+  left: 14%;
+  top: -60%;
+  width: 46%;
+  height: 130%;
+}
+.c-cloud::after {
+  right: 12%;
+  top: -40%;
+  width: 40%;
+  height: 110%;
+}
+.c-head,
+.c-body {
+  position: relative;
+  z-index: 1;
+}
+.c-head {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  text-align: center;
+}
+.c-eyebrow {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+.c-title {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.5rem, 7cqw, 1.9rem);
+  line-height: 1.2;
+  color: #1d4566;
+}
+
+/* The big glass hourglass is the backdrop; days, clock and h/m/s sit on it */
+.c-body {
+  align-self: stretch;
+  justify-self: stretch;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+/* the largest 400:700 glass that fits the space left under the heading */
+.c-stage {
+  position: relative;
+  width: min(100cqw, 100cqh * 400 / 700);
+  aspect-ratio: 400 / 700;
+}
+.c-glass {
+  position: absolute;
+  inset: 0;
+  /* only the very base of the glass melts into the white page, so the flowers in the lower glass stay clear */
+  -webkit-mask-image: linear-gradient(180deg, #000 94%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 94%, transparent 100%);
+}
+.c-sand,
+.c-glass-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.c-fly {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+.c-bulb {
+  fill: none;
+  stroke: rgb(110 150 175 / 0.55);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.c-glints path {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.95);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.c-days,
+.c-clockwrap,
+.c-hms {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.c-days {
+  top: 12%;
+}
+.c-days .c-number {
+  font-size: clamp(2.6rem, 15cqw, 3.4rem);
+}
+.c-clockwrap {
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 66%;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 0.35rem 0.4rem rgb(40 60 80 / 0.28));
+}
+.c-clock,
+.c-clock svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.k-hand {
+  transition: transform 1s linear;
+}
+.k-second {
+  transition: transform 0.32s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.c-hms {
+  top: 76%;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.c-hms .c-number {
+  font-size: clamp(1.4rem, 7cqw, 1.8rem);
+}
+.c-hms .c-sep {
+  height: 1.7rem;
+}
+
+/* Rolling numbers */
+.c-units {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+.c-unit {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+}
+.c-number {
+  display: flex;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(2rem, 10cqw, 2.6rem);
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.c-digit {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+}
+.c-strip {
+  display: grid;
+  transition: transform 0.6s var(--ease-silk);
+}
+.c-strip span {
+  height: 1em;
+  line-height: 1;
+}
+.c-label {
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.c-sep {
+  width: 1px;
+  height: 2rem;
+  margin-top: 0.3rem;
+  background: linear-gradient(180deg, transparent, var(--gold), transparent);
+}
+
+@keyframes c-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(180deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-strip,
+  .k-hand,
+  .k-second {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .c-cloud-rtl {
+    animation: c-drift-rtl 80s linear infinite;
+  }
+  .c-cloud-ltr {
+    animation: c-drift-ltr 80s linear infinite;
+  }
+  .countdown.is-off *,
+  .countdown.is-off *::before,
+  .countdown.is-off *::after {
+    animation-play-state: paused;
+  }
+}
+/* right to left: in from the right edge, out past the left edge */
+@keyframes c-drift-rtl {
+  from {
+    transform: translateX(100cqw);
+  }
+  to {
+    transform: translateX(calc(-1 * var(--w)));
+  }
+}
+/* left to right: in from the left edge, out past the right edge */
+@keyframes c-drift-ltr {
+  from {
+    transform: translateX(calc(-1 * var(--w)));
+  }
+  to {
+    transform: translateX(100cqw);
+  }
+}

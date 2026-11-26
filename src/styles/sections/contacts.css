@@ -1,0 +1,87 @@
+/* Contacts: pale sand; each person separated by a fine gold line. One screen. */
+.contacts {
+  min-height: 100cqh;
+  padding: 8cqh 1.5rem 9cqh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.2rem;
+  /* fresh start: background removed, to be redesigned
+  background: var(--bg-contacts);
+  --blend-from: var(--bg-moments);
+  */
+  scroll-snap-align: start;
+}
+.ct-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  width: min(88cqw, 21rem);
+}
+/* the ring hangs from its cord and sways a little, like it is waiting by the water */
+.ct-hang {
+  width: min(42cqw, 10rem);
+  margin-top: -1rem;
+  transform-origin: 50% 0;
+  animation: ct-sway 5s ease-in-out infinite;
+}
+.ct-buoy {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@keyframes ct-sway {
+  0%,
+  100% {
+    rotate: -3deg;
+  }
+  50% {
+    rotate: 3deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-hang {
+    animation: none;
+  }
+}
+.ct-person {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 0.2rem;
+}
+.ct-who {
+  display: grid;
+  gap: 0.1rem;
+}
+.ct-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid rgb(184 146 74 / 0.6);
+  color: #1d4566;
+}
+.ct-icon svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.ct-person + .ct-person {
+  border-top: 1px solid rgb(184 146 74 / 0.4);
+}
+.ct-name {
+  font-family: var(--font-pinyon), cursive;
+  font-size: 1.45rem;
+  line-height: 1.2;
+  color: #1d4566;
+}
+.ct-role {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}

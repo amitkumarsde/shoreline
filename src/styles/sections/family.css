@@ -1,0 +1,475 @@
+/* Family: exactly the same sky as Story, carried on without a change: the blue Story ends with, all the way down.
+   Gold arch, gold foil names, white cards. A slim gold arch, two arched name cards,
+   and Story's gold line dropping in, tied into a knot, then carrying on out of the bottom. */
+.family {
+  position: relative;
+  isolation: isolate;
+  min-height: 100cqh;
+  padding: 11cqh 7cqw;
+  display: grid;
+  align-content: center;
+  --blend-from: var(--bg-story);
+  background: var(--bg-story);
+  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 16cqh; /* clouds on the top border reach up over Story */
+}
+
+/* Pools of pale blue light, slowly drifting (different from Story's white mist) */
+.f-glow {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(96 160 214 / 0.38),
+    rgb(96 160 214 / 0)
+  );
+  filter: blur(10px);
+  pointer-events: none;
+}
+.f-glow-a {
+  left: -30%;
+  top: 14%;
+  width: 90%;
+  height: 34%;
+}
+.f-glow-b {
+  right: -34%;
+  top: 52%;
+  width: 96%;
+  height: 36%;
+  background: radial-gradient(
+    closest-side,
+    rgb(240 200 150 / 0.2),
+    rgb(240 200 150 / 0)
+  );
+}
+
+/* A slim gold arch that the gold line passes through at its top; its sides run down and fade out */
+.f-arch {
+  position: absolute;
+  z-index: 0;
+  inset: 5cqh 3cqw 0;
+  border: 1px solid rgb(184 146 74 / 0.75);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 12cqh 12cqh 0 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent);
+  mask-image: linear-gradient(180deg, #000 78%, transparent);
+  pointer-events: none;
+}
+.f-arch::before {
+  content: "";
+  position: absolute;
+  inset: 5px 5px 0;
+  border: 2px dotted rgb(184 146 74 / 0.6);
+  border-bottom: 0;
+  border-radius: inherit;
+}
+
+/* Soft clouds along the bottom, in the same colour as Countdown’s and drifting right to left the same way */
+.f-cloud {
+  position: absolute;
+  left: 0;
+  z-index: 0;
+  width: var(--w);
+  height: var(--h);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--cloud-rgb) / 0.9),
+    rgb(var(--cloud-rgb) / 0)
+  );
+  filter: blur(9px);
+  pointer-events: none;
+  transform: translateX(14cqw);
+}
+.f-cloud::before,
+.f-cloud::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+}
+.f-cloud::before {
+  left: 14%;
+  top: -60%;
+  width: 46%;
+  height: 130%;
+}
+.f-cloud::after {
+  right: 12%;
+  top: -40%;
+  width: 40%;
+  height: 110%;
+}
+
+/* The gold line: in from Story at the top, out toward the next section at the bottom */
+.f-spine,
+.f-tail {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  width: 1px;
+  translate: -50% 0;
+  background: linear-gradient(180deg, var(--gold), var(--gold-light));
+  pointer-events: none;
+}
+.f-spine {
+  top: 0;
+  height: 9cqh;
+  clip-path: inset(0 -1rem -0.8rem -1rem);
+}
+.f-tail {
+  bottom: 0;
+  height: 9cqh;
+  clip-path: inset(-0.8rem -1rem 0 -1rem);
+}
+.f-spine::after,
+.f-tail::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 40%,
+    rgb(255 246 208 / 0.95) 50%,
+    transparent 60%
+  );
+  transform: translateY(-100%);
+}
+.f-spine-pearl,
+.f-tail::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 0.62rem;
+  height: 0.62rem;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #fffaf0,
+    var(--gold-light) 45%,
+    var(--gold)
+  );
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.8);
+}
+.f-spine-pearl {
+  bottom: -0.45rem;
+}
+.f-tail::before {
+  top: -0.2rem;
+}
+
+.f-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+.f-invocation {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.f-head {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+}
+
+/* Gold foil: names and headings catch a slow sweep of light */
+.f-title,
+.f-name {
+  color: #8f6b2e;
+  background: linear-gradient(
+    100deg,
+    #6a4a14 0%,
+    #8f6b2e 34%,
+    #b08a3c 50%,
+    #8f6b2e 66%,
+    #6a4a14 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding-inline: 0.12em;
+}
+.f-title {
+  margin: 0;
+  font-family: var(--font-pinyon), cursive;
+  font-weight: 400;
+  font-size: clamp(2.5rem, 13cqw, 3.2rem);
+  line-height: 1.1;
+}
+
+/* The two families, each in an arched glass card (same look as Story) */
+.f-groups {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: auto;
+  column-gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+.f-group {
+  position: relative;
+  display: grid;
+  grid-row: span 8;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  align-items: center;
+  row-gap: 0.15rem;
+  min-width: 0;
+  padding: 1.1rem 0.45rem 1rem;
+  border: 1px solid rgb(184 146 74 / 0.6);
+  border-radius: 1.8rem 1.8rem 0.9rem 0.9rem;
+  background: rgb(255 255 255 / 0.95);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 18px 34px -14px rgb(18 58 100 / 0.55),
+    inset 0 1px 0 #fff;
+}
+.f-group::before {
+  content: "";
+  position: absolute;
+  top: -0.3rem;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  translate: -50% 0;
+  rotate: 45deg;
+  background: linear-gradient(135deg, #f0d98f, #b8924a);
+  box-shadow: 0 0 0 2px #fff;
+}
+.f-role {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.f-name {
+  font-family: var(--font-pinyon), cursive;
+  font-size: clamp(1.4rem, 7.2cqw, 1.85rem);
+  line-height: 1.25;
+  margin-bottom: 0.3rem;
+}
+.f-of {
+  margin-top: 0.35rem;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+.f-parents {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.f-small {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.88rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+/* The gold thread and its knot */
+.f-knot {
+  position: relative;
+  width: 100%;
+  margin-top: -0.4rem;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.f-knot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.f-thread {
+  fill: none;
+  stroke: url(#f-gold);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.f-knot-pearl {
+  position: absolute;
+  left: 50%;
+  top: 64%;
+  width: 0.7rem;
+  height: 0.7rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #fff 0 18%,
+    #f3ece0 40%,
+    #d9cbb5 75%,
+    #bfae93
+  );
+  box-shadow: 0 1px 3px rgb(120 96 60 / 0.4);
+}
+/* Rings of light that keep spreading from the knot, like a drop on water */
+.f-ring {
+  position: absolute;
+  left: 50%;
+  top: 64%;
+  width: 5.5rem;
+  height: 5.5rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px solid rgb(184 146 74 / 0.7);
+  opacity: 0;
+  pointer-events: none;
+}
+.f-blessing {
+  margin: 0;
+  max-width: 13rem;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .f-cloud {
+    animation: c-drift-rtl 80s linear infinite;
+  }
+  .f-glow-a {
+    animation: f-pool 21s ease-in-out infinite alternate;
+  }
+  .f-glow-b {
+    animation: f-pool 27s ease-in-out infinite alternate-reverse;
+  }
+  .f-spine::after,
+  .f-tail::after {
+    animation: f-spark 7s linear infinite;
+  }
+  .f-tail::after {
+    animation-delay: -3.5s;
+  }
+  .f-title,
+  .f-name {
+    animation: f-foil 9s ease-in-out infinite;
+  }
+  .f-group-r .f-name {
+    animation-delay: 1.2s;
+  }
+  .f-group-l {
+    animation: f-float 7s ease-in-out infinite alternate;
+  }
+  .f-group-r {
+    animation: f-float 7s ease-in-out -3.5s infinite alternate-reverse;
+  }
+
+  .f-knot:not(.is-tied) .f-thread {
+    stroke-dashoffset: 1;
+  }
+  .f-knot:not(.is-tied) .f-knot-pearl {
+    opacity: 0;
+    scale: 0.4;
+  }
+  .f-knot.is-tied .f-thread-l,
+  .f-knot.is-tied .f-thread-r {
+    animation: f-draw 1.3s var(--ease-silk) both;
+  }
+  .f-knot.is-tied .f-loop {
+    animation: f-draw 0.9s var(--ease-silk) 1.15s both;
+  }
+  .f-knot.is-tied .f-knot-pearl {
+    animation: f-pearl 0.7s var(--ease-silk) 1.8s both;
+  }
+  .f-knot.is-tied .f-ring {
+    animation: f-ring 6s ease-out 2.6s infinite;
+  }
+  .f-knot.is-tied .f-ring-2 {
+    animation-delay: 5.6s;
+  }
+
+  .family.is-off *,
+  .family.is-off *::before,
+  .family.is-off *::after {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes f-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes f-pearl {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes f-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(0.13);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes f-spark {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes f-pool {
+  from {
+    transform: translate(-4%, -6%) scale(1);
+  }
+  to {
+    transform: translate(6%, 8%) scale(1.12);
+  }
+}
+@keyframes f-float {
+  from {
+    transform: translateY(-0.2rem);
+  }
+  to {
+    transform: translateY(0.2rem);
+  }
+}
+/* The light rests for most of the cycle, then sweeps across once */
+@keyframes f-foil {
+  0%,
+  45% {
+    background-position: 100% 0;
+  }
+  80%,
+  100% {
+    background-position: 0% 0;
+  }
+}

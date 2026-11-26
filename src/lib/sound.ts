@@ -1,0 +1,360 @@
+// Action sounds. Until the real recorded sounds arrive, each one is a soft stand-in made in code.
+// The names stay the same, so swapping in the real files later changes nothing else.
+
+export type SoundName =
+  | "chime"
+  | "tap"
+  | "pen"
+  | "page"
+  | "whoosh"
+  | "thread"
+  | "turn"
+  | "shell"
+  | "tick"
+  | "tock"
+  | "compass"
+  | "pin"
+  | "pencil";
+export type LoopName = "sand";
+
+const KEY = "shoreline-sound";
+const listeners = new Set<(on: boolean) => void>();
+let ctx: AudioContext | null = null;
+let on = false;
+
+export function isSoundOn() {
+  return on;
+}
+
+/** Restores the guest's last choice (sound still needs a tap before it can play). */
+export function readSoundChoice() {
+  try {
+    return localStorage.getItem(KEY) === "on";
+  } catch {
+    return false;
+  }
+}
+
+export function setSound(next: boolean) {
+  on = next;
+  try {
+    localStorage.setItem(KEY, next ? "on" : "off");
+  } catch {}
+  if (next) ctx ??= new AudioContext();
+  if (next && ctx?.state === "suspended") ctx.resume();
+  for (const fn of listeners) fn(on);
+}
+
+export function onSoundChange(fn: (on: boolean) => void) {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}
+
+function noise(c: AudioContext, seconds: number) {
+  const buf = c.createBuffer(
+    1,
+    Math.ceil(c.sampleRate * seconds),
+    c.sampleRate,
+  );
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  return src;
+}
+
+function envelope(
+  c: AudioContext,
+  start: number,
+  peak: number,
+  attack: number,
+  release: number,
+) {
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, start);
+  g.gain.linearRampToValueAtTime(peak, start + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + attack + release);
+  g.connect(c.destination);
+  return g;
+}
+
+function filtered(
+  c: AudioContext,
+  type: BiquadFilterType,
+  freq: number,
+  q = 1,
+) {
+  const f = c.createBiquadFilter();
+  f.type = type;
+  f.frequency.value = freq;
+  f.Q.value = q;
+  return f;
+}
+
+function watch(c: AudioContext, t: number, pitch: number) {
+  const n = noise(c, 0.03);
+  n.connect(filtered(c, "bandpass", 4200 * pitch, 5)).connect(
+    envelope(c, t, 0.07, 0.001, 0.014),
+  );
+  n.start(t);
+  const ring = c.createOscillator();
+  ring.type = "sine";
+  ring.frequency.value = 2900 * pitch;
+  ring.connect(envelope(c, t, 0.018, 0.001, 0.07));
+  ring.start(t);
+  ring.stop(t + 0.1);
+  const body = c.createOscillator();
+  body.frequency.setValueAtTime(900 * pitch, t);
+  body.frequency.exponentialRampToValueAtTime(420 * pitch, t + 0.02);
+  body.connect(envelope(c, t, 0.03, 0.001, 0.025));
+  body.start(t);
+  body.stop(t + 0.05);
+}
+
+const play: Record<SoundName, (c: AudioContext, t: number) => void> = {
+  chime: (c, t) => {
+    for (const [hz, peak] of [
+      [1568, 0.08],
+      [2349, 0.04],
+      [3136, 0.02],
+    ]) {
+      const o = c.createOscillator();
+      o.frequency.value = hz;
+      o.connect(envelope(c, t, peak, 0.01, 1.6));
+      o.start(t);
+      o.stop(t + 1.7);
+    }
+  },
+  tap: (c, t) => {
+    const n = noise(c, 0.06);
+    n.connect(filtered(c, "bandpass", 2600, 4)).connect(
+      envelope(c, t, 0.12, 0.003, 0.05),
+    );
+    n.start(t);
+  },
+  pen: (c, t) => {
+    for (let i = 0, at = t; i < 26; i++, at += 0.05 + Math.random() * 0.09) {
+      const n = noise(c, 0.08);
+      n.connect(filtered(c, "highpass", 3800, 0.7)).connect(
+        envelope(c, at, 0.018 + Math.random() * 0.02, 0.01, 0.06),
+      );
+      n.start(at);
+    }
+  },
+  page: (c, t) => {
+    const n = noise(c, 0.7);
+    const f = filtered(c, "bandpass", 900, 0.8);
+    f.frequency.setValueAtTime(900, t);
+    f.frequency.exponentialRampToValueAtTime(3200, t + 0.35);
+    n.connect(f).connect(envelope(c, t, 0.09, 0.08, 0.5));
+    n.start(t);
+  },
+  thread: (c, t) => {
+    const n = noise(c, 0.9);
+    const f = filtered(c, "bandpass", 1800, 1.2);
+    f.frequency.setValueAtTime(1400, t);
+    f.frequency.exponentialRampToValueAtTime(2600, t + 0.7);
+    n.connect(f).connect(envelope(c, t, 0.05, 0.25, 0.55));
+    n.start(t);
+    const bell = c.createOscillator();
+    bell.frequency.value = 2637;
+    bell.connect(envelope(c, t + 0.75, 0.06, 0.005, 1.2));
+    bell.start(t + 0.75);
+    bell.stop(t + 2);
+  },
+  turn: (c, t) => {
+    const knock = c.createOscillator();
+    knock.type = "sine";
+    knock.frequency.setValueAtTime(180, t);
+    knock.frequency.exponentialRampToValueAtTime(90, t + 0.12);
+    knock.connect(envelope(c, t, 0.16, 0.004, 0.18));
+    knock.start(t);
+    knock.stop(t + 0.25);
+    const rush = noise(c, 0.6);
+    rush
+      .connect(filtered(c, "bandpass", 3200, 0.8))
+      .connect(envelope(c, t + 0.08, 0.012, 0.05, 0.4));
+    rush.start(t + 0.08);
+  },
+  shell: (c, t) => {
+    const n = noise(c, 0.05);
+    n.connect(filtered(c, "bandpass", 1800, 1.5)).connect(
+      envelope(c, t, 0.05, 0.004, 0.06),
+    );
+    n.start(t);
+    for (const [hz, at, peak] of [
+      [1760, 0.02, 0.03],
+      [2637, 0.09, 0.022],
+    ]) {
+      const o = c.createOscillator();
+      o.frequency.value = hz;
+      o.connect(envelope(c, t + at, peak, 0.006, 1.1));
+      o.start(t + at);
+      o.stop(t + at + 1.2);
+    }
+  },
+  tick: (c, t) => watch(c, t, 1),
+  tock: (c, t) => watch(c, t, 0.82),
+  compass: (c, t) => {
+    const o = c.createOscillator();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(1900, t);
+    o.frequency.exponentialRampToValueAtTime(700, t + 0.9);
+    const trem = c.createGain();
+    trem.gain.value = 0.5;
+    const lfo = c.createOscillator();
+    lfo.frequency.setValueAtTime(38, t);
+    lfo.frequency.exponentialRampToValueAtTime(6, t + 0.9);
+    lfo.connect(trem.gain);
+    o.connect(trem).connect(envelope(c, t, 0.02, 0.05, 0.85));
+    o.start(t);
+    lfo.start(t);
+    o.stop(t + 1);
+    lfo.stop(t + 1);
+    const click = noise(c, 0.03);
+    click
+      .connect(filtered(c, "bandpass", 4200, 3))
+      .connect(envelope(c, t + 0.95, 0.1, 0.002, 0.03));
+    click.start(t + 0.95);
+  },
+  pin: (c, t) => {
+    const thud = c.createOscillator();
+    thud.frequency.setValueAtTime(220, t);
+    thud.frequency.exponentialRampToValueAtTime(110, t + 0.1);
+    thud.connect(envelope(c, t, 0.12, 0.004, 0.14));
+    thud.start(t);
+    thud.stop(t + 0.2);
+    for (const [hz, peak] of [
+      [2093, 0.05],
+      [3136, 0.025],
+    ]) {
+      const o = c.createOscillator();
+      o.frequency.value = hz;
+      o.connect(envelope(c, t + 0.08, peak, 0.005, 0.9));
+      o.start(t + 0.08);
+      o.stop(t + 1.1);
+    }
+  },
+  pencil: (c, t) => {
+    for (let i = 0; i < 18; i++) {
+      const at = t + i * 0.08;
+      const n = noise(c, 0.03);
+      n.connect(filtered(c, "bandpass", 3000, 2)).connect(
+        envelope(c, at, 0.03, 0.003, 0.025),
+      );
+      n.start(at);
+    }
+  },
+  whoosh: (c, t) => {
+    const n = noise(c, 1.8);
+    const f = filtered(c, "lowpass", 300, 0.9);
+    f.frequency.setValueAtTime(300, t);
+    f.frequency.exponentialRampToValueAtTime(1600, t + 0.8);
+    f.frequency.exponentialRampToValueAtTime(260, t + 1.7);
+    n.connect(f).connect(envelope(c, t, 0.12, 0.7, 1));
+    n.start(t);
+  },
+};
+
+/** Plays a sound if the guest has sound on. Never throws or delays the action. */
+export function playSound(name: SoundName) {
+  if (!on || !ctx || document.hidden || !document.hasFocus()) return;
+  try {
+    play[name](ctx, ctx.currentTime + 0.01);
+  } catch {}
+}
+
+const loops = new Map<
+  LoopName,
+  { src: AudioBufferSourceNode; gain: GainNode }
+>();
+const wanted = new Set<LoopName>();
+
+function begin(name: LoopName) {
+  if (!ctx || loops.has(name)) return;
+  const src = noise(ctx, 2);
+  src.loop = true;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0, ctx.currentTime);
+  gain.gain.linearRampToValueAtTime(0.0013, ctx.currentTime + 0.8);
+  src
+    .connect(filtered(ctx, "bandpass", 5200, 0.6))
+    .connect(gain)
+    .connect(ctx.destination);
+  src.start();
+  loops.set(name, { src, gain });
+}
+
+function end(name: LoopName) {
+  const loop = loops.get(name);
+  if (!loop || !ctx) return;
+  loop.gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.4);
+  loop.src.stop(ctx.currentTime + 0.45);
+  loops.delete(name);
+}
+
+/** A quiet looping sound while its section is on screen (follows the sound button). */
+export function startLoop(name: LoopName) {
+  wanted.add(name);
+  if (on) begin(name);
+}
+
+export function stopLoop(name: LoopName) {
+  wanted.delete(name);
+  end(name);
+}
+
+onSoundChange((isOn) => {
+  for (const name of wanted) {
+    if (isOn) begin(name);
+    else end(name);
+  }
+});
+
+/** Silence everything while the guest is on another tab or window; pick up again when they return. */
+function follow() {
+  if (!ctx) return;
+  if (on && !document.hidden && document.hasFocus()) ctx.resume();
+  else ctx.suspend();
+}
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", follow);
+  window.addEventListener("blur", follow);
+  window.addEventListener("focus", follow);
+}
+
+// A finger dragged through sand while the story line is drawn: loudness follows the drawing speed.
+let drag: { gain: GainNode } | null = null;
+let dragTimer = 0;
+
+/** level 0..1: how fast the line is being drawn right now. It fades out by itself when drawing stops. */
+export function dragSand(level: number) {
+  if (!on || !ctx || document.hidden) return;
+  if (!drag) {
+    const src = noise(ctx, 2);
+    src.loop = true;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    src
+      .connect(filtered(ctx, "bandpass", 2200, 0.7))
+      .connect(gain)
+      .connect(ctx.destination);
+    src.start();
+    drag = { gain };
+  }
+  const now = ctx.currentTime;
+  drag.gain.gain.cancelScheduledValues(now);
+  drag.gain.gain.linearRampToValueAtTime(
+    0.005 + Math.min(1, level) * 0.03,
+    now + 0.05,
+  );
+  clearTimeout(dragTimer);
+  dragTimer = window.setTimeout(() => {
+    if (!drag || !ctx) return;
+    const t = ctx.currentTime;
+    drag.gain.gain.cancelScheduledValues(t);
+    drag.gain.gain.linearRampToValueAtTime(0, t + 0.25);
+  }, 120);
+}

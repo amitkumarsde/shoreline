@@ -1,0 +1,251 @@
+/* Venue: map fills the top half, text info fills the bottom; the whole section fits one phone screen. */
+.venue {
+  position: relative;
+  min-height: 100cqh;
+  padding: 4cqh 6cqw 5cqh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  gap: 0;
+  /* fresh start: background removed, to be redesigned
+  background: var(--bg-venue);
+  --blend-from: var(--bg-celebrations);
+  */
+}
+
+/* Google Maps embed fills the frame; the gold pin overlays it */
+.v-frame {
+  position: relative;
+}
+.v-map {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.9rem;
+  box-shadow:
+    0 0 0 1px rgb(184 146 74 / 0.7),
+    0 0 0 6px var(--bg-venue, #edf3f6),
+    0 0 0 7px rgb(184 146 74 / 0.4),
+    0 18px 30px -18px rgb(23 54 79 / 0.45);
+  overflow: hidden;
+  background: #8fd0db;
+}
+.v-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* Venue pin */
+.v-pin {
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  width: 2rem;
+  translate: -50% -100%;
+  filter: drop-shadow(0 3px 3px rgb(60 40 10 / 0.35));
+}
+.v-pin svg {
+  display: block;
+  width: 100%;
+}
+.v-pin-shadow {
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  width: 1.1rem;
+  height: 0.35rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: rgb(30 40 20 / 0.35);
+}
+
+/* Simple content below */
+.v-text {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.6rem;
+  padding: 1.4rem 1rem 0;
+  text-align: center;
+}
+.v-head {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+}
+.v-eyebrow {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+.v-name {
+  margin: 0;
+  font-family: var(--font-pinyon), cursive;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 11cqw, 2.8rem);
+  line-height: 1.15;
+  color: #1d4566;
+}
+.v-address {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ink-soft);
+}
+.v-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
+  gap: 0.5rem;
+}
+
+/* Shared button style for venue action buttons */
+.e-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.9rem;
+  border: 1px solid rgb(184 146 74 / 0.6);
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--gold-deep);
+  cursor: pointer;
+  text-decoration: none;
+  line-height: 1;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.e-btn:hover {
+  background: rgb(184 146 74 / 0.08);
+}
+.e-btn svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  stroke-width: 1.8;
+  flex-shrink: 0;
+}
+/* Getting there: horizontal swipe, one route at a time */
+.v-travel-carousel {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+.v-travel-title {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+.v-travel-track {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  width: 100%;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.v-travel-track::-webkit-scrollbar {
+  display: none;
+}
+.v-travel-item {
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.3rem 1.5rem 0.4rem;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  text-align: center;
+}
+.v-travel-dots {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.v-travel-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  padding: 0;
+  border: 1px solid rgb(184 146 74 / 0.75);
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+.v-travel-dot::after {
+  content: "";
+  position: absolute;
+  inset: -0.6rem;
+}
+.v-travel-dot.is-on {
+  background: var(--gold-light);
+}
+.v-mode {
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.v-route-name {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.v-note {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .v-map:not(.is-live) .v-pin,
+  .v-map:not(.is-live) .v-pin-shadow {
+    opacity: 0;
+  }
+  .v-map.is-live .v-pin {
+    animation: v-drop 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) 0.8s both;
+  }
+  .v-map.is-live .v-pin-shadow {
+    animation: v-shadow 0.9s var(--ease-silk) 0.8s both;
+  }
+}
+@keyframes v-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-3.5rem);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes v-shadow {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}

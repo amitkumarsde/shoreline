@@ -1,0 +1,173 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./effects.css";
+@import "./sections/welcome.css";
+@import "./sections/story.css";
+@import "./sections/family.css";
+@import "./sections/countdown.css";
+@import "./sections/celebrations.css";
+@import "./sections/venue.css";
+@import "./sections/wishes.css";
+@import "./sections/rsvp.css";
+@import "./sections/moments.css";
+@import "./sections/contacts.css";
+@import "./sections/closing.css";
+@import "./sections/opening.css";
+
+@theme inline {
+  --color-ivory: var(--ivory);
+  --color-ink: var(--ink);
+  --color-gold: var(--gold);
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-body: var(--font-figtree), system-ui, sans-serif;
+  --font-script: var(--font-pinyon), cursive;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background: var(--ivory);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--gold-deep);
+    outline-offset: 3px;
+  }
+}
+
+/* The phone: .stage > .phone (frame) > .device (display) > #screen (scrolls). See PHONE-STRUCTURE.md */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overflow: clip;
+}
+.stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overflow: clip;
+}
+.phone {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  container-name: screen;
+  z-index: 2;
+}
+.device {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overflow: clip;
+  isolation: isolate;
+  background: var(--ivory);
+  border-radius: inherit;
+  transform: translateZ(0);
+  contain: layout paint;
+}
+#screen {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
+  scrollbar-width: none;
+}
+#screen::-webkit-scrollbar {
+  display: none;
+}
+.content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Paper: still background inside the phone */
+.paper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+.paper-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 90% 70% at 50% 20%,
+    rgb(255 255 255 / 0.5),
+    transparent 70%
+  );
+}
+.paper-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  background-size: 180px 180px;
+}
+
+/* Tablet or computer: the phone (375 x 667) in a slim pearl rim on a plain soft sky */
+@media (width >= 37.5rem) and (height >= 36rem) {
+  .phone {
+    --ph: min(100dvh - 3rem - 10px, 667px);
+    box-sizing: content-box;
+    width: calc(var(--ph) * 375 / 667);
+    height: var(--ph);
+    padding: 5px;
+    border-radius: 2.4rem;
+    background: linear-gradient(
+      150deg,
+      #f4f8fb,
+      #9fb7c9 28%,
+      #ffffff 52%,
+      #a9c0d1 76%,
+      #f4f8fb
+    );
+    box-shadow:
+      0 0 0 1px rgb(60 90 120 / 0.45),
+      inset 0 0 0 1px rgb(255 255 255 / 0.7),
+      0 60px 100px -40px rgb(10 25 50 / 0.45),
+      0 30px 60px -30px rgb(10 25 50 / 0.3);
+  }
+  .phone::before,
+  .phone::after {
+    content: "";
+    position: absolute;
+    width: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #7f9bb2, #e3edf3);
+  }
+  .phone::before {
+    left: -3px;
+    top: 16%;
+    height: 3.2rem;
+    box-shadow: 0 4.2rem 0 #a9c0d1;
+  }
+  .phone::after {
+    right: -3px;
+    top: 20%;
+    height: 4.5rem;
+  }
+  .device {
+    border-radius: 2.05rem;
+    box-shadow: 0 0 0 1px rgb(40 70 100 / 0.35);
+  }
+}

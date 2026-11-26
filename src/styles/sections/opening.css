@@ -1,0 +1,82 @@
+/* Opening: one calm ivory screen with soft sea light, then it fades away into Welcome. */
+.op {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.75rem;
+  background:
+    radial-gradient(
+      80% 50% at 50% 110%,
+      rgb(143 208 219 / 0.55),
+      transparent 70%
+    ),
+    radial-gradient(70% 45% at 85% 0%, rgb(255 236 210 / 0.7), transparent 70%),
+    var(--ivory);
+  transition:
+    opacity 1s var(--ease-silk),
+    visibility 1s;
+}
+.op.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+}
+.op-inner {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  text-align: center;
+}
+.op-for {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+.op-guest {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-size: 1.4rem;
+  color: var(--ink);
+}
+.op-rule {
+  width: 3rem;
+  height: 1px;
+  margin: 0.4rem 0;
+  background: var(--gold);
+}
+.op-names {
+  margin: 0;
+  font-family: var(--font-pinyon), cursive;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 13cqw, 3.4rem);
+  line-height: 1.15;
+  color: #1d4566;
+}
+.op-amp {
+  color: var(--gold);
+}
+.op-heading {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.op-open {
+  margin-top: 1.4rem;
+}
+.op-hint {
+  margin: 0.4rem 0 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}

@@ -1,0 +1,93 @@
+/* Closing: deep sea blue; the floral border returns softly on both sides; simple words. */
+.closing {
+  min-height: 100cqh;
+  padding: 10cqh 16cqw 9cqh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  overflow: hidden;
+  overflow: clip;
+  /* fresh start: background removed, to be redesigned
+  background: radial-gradient(
+    90% 60% at 50% 35%,
+    #2b5f86,
+    var(--bg-closing) 70%,
+    #163a56
+  );
+  --blend-from: var(--bg-contacts);
+  */
+  scroll-snap-align: start;
+}
+/* fresh start: background removed, to be redesigned
+.cl-border {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.7;
+}
+.cl-border .w-border-side {
+  width: 20cqw;
+}
+*/
+.closing::before {
+  height: 8cqh;
+}
+.cl-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+.cl-signoff {
+  margin: 0.6rem 0 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: #e9e1d3;
+}
+.cl-names {
+  margin: 0;
+  font-family: var(--font-pinyon), cursive;
+  font-size: clamp(2rem, 10cqw, 2.6rem);
+  line-height: 1.2;
+  color: var(--gold-light);
+}
+.cl-for {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+}
+.cl-rule {
+  width: 2.5rem;
+  height: 1px;
+  margin-bottom: 0.5rem;
+  background: rgb(231 207 150 / 0.7);
+}
+.cl-for-label {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgb(233 225 211 / 0.75);
+}
+.cl-guest {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-size: 1.45rem;
+  color: #fbf6ee;
+}
+.cl-credit {
+  margin: 1.4rem 0 0;
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(233 225 211 / 0.6);
+}

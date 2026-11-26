@@ -1,0 +1,419 @@
+/* Welcome: the couple seen through an arch. Behind it, pale sky meets glassy water (all code); in front, one frame image. */
+/* its layers stay inside it, so the clouds of Story (the next section) can lie over its bottom edge */
+.welcome {
+  position: relative;
+  isolation: isolate;
+  height: 100cqh;
+  min-height: 36rem;
+  overflow: hidden;
+  overflow: clip;
+  background: #eef6fb;
+}
+
+/* ---------- The view: sky above, water below, horizon at 58% of the scene ---------- */
+.w-scene {
+  position: absolute;
+  inset: -6% 0 -10% 0;
+  will-change: transform;
+}
+.w-scene > span {
+  position: absolute;
+  display: block;
+}
+.w-sky {
+  inset: 0 0 42% 0;
+  background: linear-gradient(
+    180deg,
+    #b4d4e9 0%,
+    #cfe4f1 36%,
+    #eaf4fa 74%,
+    #fbfdff 100%
+  );
+}
+.w-sun {
+  left: -14%;
+  top: -4%;
+  width: 84%;
+  height: 46%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 254 247 / 0.95),
+    rgb(255 252 240 / 0.45) 48%,
+    transparent
+  );
+}
+
+/* Soft clouds: wide blurred ellipses with a couple of puffs each */
+.w-cloud {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 255 255 / 0.95),
+    rgb(255 255 255 / 0)
+  );
+  filter: blur(12px);
+}
+.w-cloud::before,
+.w-cloud::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+}
+.w-cloud::before {
+  left: 12%;
+  top: -55%;
+  width: 46%;
+  height: 120%;
+}
+.w-cloud::after {
+  right: 10%;
+  top: -35%;
+  width: 38%;
+  height: 100%;
+}
+.w-cloud-a {
+  right: -16%;
+  top: 9%;
+  width: 78%;
+  height: 8%;
+}
+.w-cloud-b {
+  left: -20%;
+  top: 22%;
+  width: 66%;
+  height: 6%;
+  opacity: 0.85;
+}
+.w-cloud-c {
+  right: 2%;
+  top: 36%;
+  width: 52%;
+  height: 4.5%;
+  opacity: 0.7;
+}
+
+.w-water {
+  inset: 58% 0 0 0;
+  background: linear-gradient(
+    180deg,
+    #d4e8f2 0%,
+    #a8d1e4 14%,
+    #8dbfd9 30%,
+    #cfe4ef 50%,
+    #e3eef5 66%,
+    #e3eef5 100%
+  );
+}
+
+/* Glassy water: fine light ripples, a column of sun glitter, a pale sheen in each lower corner */
+.w-ripples {
+  left: -15%;
+  width: 130%;
+  top: 59%;
+  bottom: 0;
+  opacity: 0.3;
+  filter: blur(0.6px);
+  -webkit-mask-image: linear-gradient(180deg, #000 4%, transparent 52%);
+  mask-image: linear-gradient(180deg, #000 4%, transparent 52%);
+}
+.w-ripples-a {
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 11px,
+    rgb(255 255 255 / 0.5) 11px 12px,
+    transparent 12px 27px
+  );
+}
+.w-ripples-b {
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 17px,
+    rgb(255 255 255 / 0.4) 17px 18px,
+    transparent 18px 37px
+  );
+  opacity: 0.2;
+}
+.w-glint {
+  left: 6%;
+  top: 59%;
+  width: 34%;
+  height: 28%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 252 240 / 0.8),
+    rgb(255 252 240 / 0.25) 55%,
+    transparent
+  );
+  mix-blend-mode: soft-light;
+}
+.w-sheen {
+  bottom: 0;
+  width: 64%;
+  height: 24%;
+  background: linear-gradient(
+    115deg,
+    transparent 22%,
+    rgb(255 255 255 / 0.6) 44%,
+    rgb(255 255 255 / 0.15) 58%,
+    transparent 72%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse at 50% 60%,
+    #000 20%,
+    transparent 72%
+  );
+  mask-image: radial-gradient(ellipse at 50% 60%, #000 20%, transparent 72%);
+}
+.w-sheen-l {
+  left: -10%;
+}
+.w-sheen-r {
+  right: -10%;
+  scale: -1 1;
+  opacity: 0.7;
+}
+
+/* A bright haze where sky meets water */
+.w-haze {
+  left: 0;
+  right: 0;
+  top: 52%;
+  height: 12%;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgb(255 255 255 / 0.7) 50%,
+    transparent
+  );
+  filter: blur(6px);
+}
+
+/* ---------- The frame image ---------- */
+.w-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.w-frame-img {
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+/* ---------- Shared with the Closing section: the side border strip (one image, mirrored) ---------- */
+.w-border-side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 30cqw;
+  opacity: 0.92;
+  -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, #000 70%, transparent);
+}
+.w-border-l {
+  left: 0;
+}
+.w-border-r {
+  right: 0;
+  scale: -1 1;
+}
+.w-border-img {
+  object-fit: cover;
+  object-position: 0% 50%;
+}
+
+/* ---------- Text, inside the arch opening ---------- */
+.w-center {
+  position: absolute;
+  inset: 21cqh 21cqw auto;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.w-day {
+  margin: 0;
+  font-family: var(--font-pinyon), cursive;
+  font-size: clamp(1.5rem, 7.4cqw, 1.95rem);
+  line-height: 1.2;
+  color: var(--gold-deep);
+}
+.w-date {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+.w-names {
+  margin: clamp(1.6rem, 6cqh, 3rem) 0 0;
+  font-weight: 400;
+}
+.w-names-btn {
+  display: grid;
+  justify-items: center;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.w-name {
+  display: block;
+  font-family: var(--font-pinyon), cursive;
+  font-size: clamp(2.8rem, min(17cqw, 8cqh), 4.3rem);
+  line-height: 1.15;
+  padding-inline: 0.15em;
+  color: var(--gold-deep);
+  background: linear-gradient(170deg, #8f6b2e 0%, #c9a257 48%, #8f6b2e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.6));
+}
+.w-names .gold-amp {
+  margin-block: -0.2rem;
+}
+.w-place {
+  margin: 0.9rem 0 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.w-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 15cqh;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  translate: -50% 0;
+  color: var(--ink);
+}
+
+/* The bottom of Welcome melts into Story's opening colour, so the two sections read as one */
+.welcome::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 11cqh;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, var(--bg-welcome-end) 94%);
+}
+.w-cue-text {
+  font-family: var(--font-pinyon), cursive;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.w-cue-icon {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .w-cloud-a {
+    animation: w-drift 48s ease-in-out infinite alternate;
+  }
+  .w-cloud-b {
+    animation: w-drift 62s ease-in-out infinite alternate-reverse;
+  }
+  .w-cloud-c {
+    animation: w-drift 40s ease-in-out infinite alternate;
+  }
+  .w-ripples-a {
+    animation: w-ripple 14s ease-in-out infinite alternate;
+  }
+  .w-ripples-b {
+    animation: w-ripple 19s ease-in-out infinite alternate-reverse;
+  }
+  .w-glint {
+    animation: w-glint 5s ease-in-out infinite alternate;
+  }
+
+  .w-day {
+    animation: w-in 1.4s var(--ease-silk) 0.3s both;
+  }
+  .w-date {
+    animation: w-in 1.2s var(--ease-silk) 0.9s both;
+  }
+  .w-name {
+    animation: w-write 2.2s cubic-bezier(0.55, 0.1, 0.45, 1) both;
+  }
+  .w-name-1 {
+    animation-delay: 1.6s;
+  }
+  .w-name-2 {
+    animation-delay: 3.4s;
+  }
+  .w-names .gold-amp {
+    animation: w-in 1s var(--ease-silk) 3s both;
+  }
+  .w-place {
+    animation: w-in 1.2s var(--ease-silk) 5.3s both;
+  }
+  .w-cue {
+    animation: w-cue 2.6s ease-in-out 5.8s infinite both;
+  }
+
+  .welcome.is-off * {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes w-drift {
+  from {
+    transform: translateX(-5%);
+  }
+  to {
+    transform: translateX(7%);
+  }
+}
+@keyframes w-ripple {
+  from {
+    transform: translateX(-3%);
+  }
+  to {
+    transform: translateX(3%);
+  }
+}
+@keyframes w-glint {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes w-in {
+  from {
+    opacity: 0;
+    translate: 0 0.7rem;
+  }
+}
+@keyframes w-write {
+  from {
+    clip-path: inset(-20% 100% -30% 0);
+  }
+  to {
+    clip-path: inset(-20% 0 -30% 0);
+  }
+}
+@keyframes w-cue {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(0.4rem);
+  }
+}

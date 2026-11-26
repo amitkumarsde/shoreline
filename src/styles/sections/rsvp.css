@@ -1,0 +1,188 @@
+/* RSVP: warm ivory; the form is written on an unrolled paper scroll drawn in code. */
+.rsvp {
+  min-height: 100cqh;
+  padding: 8cqh 1.25rem 9cqh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.6rem;
+  /* fresh start: background removed, to be redesigned
+  background: var(--bg-rsvp);
+  --blend-from: var(--bg-wishes);
+  */
+  scroll-snap-align: start;
+}
+.r-scroll {
+  position: relative;
+  width: min(88cqw, 21rem);
+  padding: 1.8rem 1.5rem 1.6rem;
+  background: linear-gradient(170deg, #fffdf6, #f6ecda 70%, #efe2ca);
+  box-shadow: -0.4rem 0.8rem 1.4rem -0.8rem rgb(60 44 24 / 0.4);
+}
+/* the two rolled ends of the scroll */
+.r-scroll::before,
+.r-scroll::after {
+  content: "";
+  position: absolute;
+  left: -0.6rem;
+  right: -0.6rem;
+  height: 1.1rem;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, #f3e8d2, #fffaf0 40%, #d9c8a8);
+  box-shadow: 0 2px 4px rgb(60 44 24 / 0.25);
+}
+.r-scroll::before {
+  top: -0.55rem;
+}
+.r-scroll::after {
+  bottom: -0.55rem;
+}
+.r-deadline,
+.r-closed {
+  margin: 0 0 1rem;
+  text-align: center;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+.r-wrap,
+.r-stage {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+.r-stage {
+  min-height: 24rem;
+  align-items: center;
+}
+.r-dear {
+  margin: 0;
+  font-family: var(--font-pinyon), cursive;
+  font-size: 1.9rem;
+  line-height: 1.2;
+  color: #1d4566;
+}
+.r-letter {
+  margin: 0.4rem 0 1.2rem;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.05rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+/* the two answers are lines of handwriting on the letter, not buttons */
+.r-lines {
+  display: grid;
+  gap: 0.5rem;
+}
+.r-line {
+  position: relative;
+  padding: 0.35rem 0 0.7rem;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-family: var(--font-pinyon), cursive;
+  font-size: 1.55rem;
+  line-height: 1.2;
+  color: #1d4566;
+  cursor: pointer;
+  transition: opacity 0.6s var(--ease-silk);
+}
+.r-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.45rem;
+  border-bottom: 1px dotted rgb(143 107 46 / 0.45);
+}
+.r-line svg {
+  position: absolute;
+  left: -0.2rem;
+  right: -0.2rem;
+  bottom: 0.1rem;
+  width: calc(100% + 0.4rem);
+  height: 0.8rem;
+  overflow: visible;
+}
+.r-line path {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.r-line:disabled {
+  cursor: default;
+}
+.r-line.is-faded {
+  opacity: 0.3;
+}
+.r-hint {
+  margin: 1.1rem 0 0;
+  text-align: center;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+/* after the reply: the bottle floats away over a moving line of sea */
+.r-sea {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 100%;
+  min-height: 16rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+.r-bottle {
+  width: min(40cqw, 9.5rem);
+}
+.r-bottle-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.r-waves {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6.1rem;
+  height: 0.9rem;
+  opacity: 0.6;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 12'%3E%3Cpath d='M0 6c10-6 20-6 30 0s20 6 30 0' fill='none' stroke='%235f8fa8' stroke-width='1.4'/%3E%3C/svg%3E")
+    repeat-x 0 0 / 3.75rem 100%;
+  animation: r-wave 4s linear infinite;
+  z-index: -1;
+}
+@keyframes r-wave {
+  to {
+    background-position-x: -3.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r-waves {
+    animation: none;
+  }
+}
+.r-done {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 1.4rem 0.5rem;
+  text-align: center;
+}
+.r-done-mark {
+  font-size: 1.8rem;
+  color: var(--gold);
+}
+.r-done p {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
