@@ -13,7 +13,13 @@
   overflow: hidden;
   overflow: clip;
   overflow-clip-margin: 16cqh; /* the top clouds may reach up over the border into Family */
-  background: linear-gradient(180deg, #f3f9fd 0%, #ffffff 42%, #ffffff 62%, #fcfdfe 100%);
+  background: linear-gradient(
+    180deg,
+    #f3f9fd 0%,
+    #ffffff 42%,
+    #ffffff 62%,
+    #fcfdfe 100%
+  );
   --blend-from: var(--bg-family);
   scroll-snap-align: start;
 }
@@ -96,12 +102,78 @@
 
 /* The big glass hourglass is the backdrop; days, clock and h/m/s sit on it */
 .c-body {
+  position: relative;
   align-self: stretch;
   justify-self: stretch;
   min-height: 0;
   container-type: size;
   display: grid;
   place-items: center;
+}
+/* Rotating celestial brass astrolabe ring behind the hourglass */
+.c-astrolabe {
+  position: absolute;
+  width: min(88cqw, 86cqh);
+  aspect-ratio: 1;
+  pointer-events: none;
+  opacity: 0.52;
+  animation: c-astro-spin 90s linear infinite;
+}
+.c-astrolabe-inner {
+  animation: c-astro-spin 64s linear infinite reverse;
+  transform-origin: 150px 150px;
+}
+@keyframes c-astro-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Royal date plaque & quick save-the-date pill */
+.c-plaque {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgb(184 146 74 / 0.45);
+  background: rgb(255 253 248 / 0.9);
+  box-shadow: 0 8px 20px -10px rgb(23 54 79 / 0.25);
+}
+.c-plaque-date {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.c-plaque-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #c9a257, #8f6b2e);
+  color: #fffaf0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.c-plaque-btn svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .c-astrolabe,
+  .c-astrolabe-inner {
+    animation: none;
+  }
 }
 /* the largest 400:700 glass that fits the space left under the heading */
 .c-stage {
@@ -151,17 +223,29 @@
   pointer-events: none;
 }
 .c-days {
-  top: 12%;
+  top: 9.5%;
+  padding: 0.25rem 0.9rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.72);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgb(184 146 74 / 0.28);
 }
 .c-days .c-number {
-  font-size: clamp(2.6rem, 15cqw, 3.4rem);
+  font-size: clamp(2.4rem, 13cqw, 3.1rem);
 }
 .c-clockwrap {
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 66%;
+  width: 52%;
   aspect-ratio: 1;
-  filter: drop-shadow(0 0.35rem 0.4rem rgb(40 60 80 / 0.28));
+  border-radius: 50%;
+  padding: 3%;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12));
+  box-shadow:
+    0 0 0 1px rgb(184 146 74 / 0.45),
+    0 0 0 4px rgb(255 255 255 / 0.55),
+    0 10px 24px -8px rgb(23 54 79 / 0.35);
 }
 .c-clock,
 .c-clock svg {
@@ -176,10 +260,17 @@
   transition: transform 0.32s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 .c-hms {
-  top: 76%;
+  top: 75%;
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.76);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgb(184 146 74 / 0.32);
+  box-shadow: 0 8px 18px -10px rgb(23 54 79 / 0.22);
 }
 .c-hms .c-number {
   font-size: clamp(1.4rem, 7cqw, 1.8rem);

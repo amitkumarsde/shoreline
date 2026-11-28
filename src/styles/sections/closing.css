@@ -1,5 +1,6 @@
-/* Closing: deep sea blue; the floral border returns softly on both sides; simple words. */
+/* Closing: deep sea blue; a breathing glow, gold shimmer names, elegant text reveals. */
 .closing {
+  position: relative;
   min-height: 100cqh;
   padding: 10cqh 16cqw 9cqh;
   display: grid;
@@ -7,29 +8,26 @@
   justify-items: center;
   overflow: hidden;
   overflow: clip;
-  /* fresh start: background removed, to be redesigned
   background: radial-gradient(
     90% 60% at 50% 35%,
     #2b5f86,
     var(--bg-closing) 70%,
     #163a56
   );
-  --blend-from: var(--bg-contacts);
-  */
   scroll-snap-align: start;
 }
-/* fresh start: background removed, to be redesigned
-.cl-border {
+/* Breathing ambient glow */
+.closing::after {
+  content: "";
   position: absolute;
   inset: 0;
-  z-index: 0;
+  background: radial-gradient(
+    ellipse 70% 50% at 50% 40%,
+    rgb(231 207 150 / 0.12),
+    transparent 70%
+  );
   pointer-events: none;
-  opacity: 0.7;
 }
-.cl-border .w-border-side {
-  width: 20cqw;
-}
-*/
 .closing::before {
   height: 8cqh;
 }
@@ -38,22 +36,181 @@
   z-index: 1;
   display: grid;
   justify-items: center;
-  gap: 1rem;
+  gap: 1.2rem;
+  width: 100%;
   text-align: center;
 }
+/* Faint monograms & four gold corners echoing Opening */
+.cl-depth {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.cl-mono {
+  position: absolute;
+  font-family: var(--font-pinyon), cursive;
+  font-size: clamp(12rem, 48cqh, 24rem);
+  line-height: 0.8;
+  color: rgb(231 207 150 / 0.06);
+  user-select: none;
+}
+.cl-mono-a {
+  left: -6cqw;
+  top: 4cqh;
+}
+.cl-mono-b {
+  right: -8cqw;
+  bottom: 4cqh;
+}
+.cl-corner {
+  position: absolute;
+  width: 2rem;
+  height: 2rem;
+  border: 0 solid rgb(231 207 150 / 0.5);
+  pointer-events: none;
+}
+.cl-corner-tl {
+  top: 1.4rem;
+  left: 1.4rem;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.cl-corner-tr {
+  top: 1.4rem;
+  right: 1.4rem;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.cl-corner-bl {
+  bottom: 1.4rem;
+  left: 1.4rem;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+.cl-corner-br {
+  bottom: 1.4rem;
+  right: 1.4rem;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+/* Keepsake invitation card */
+.cl-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.85rem;
+  width: min(100%, 22rem);
+  padding: 2.2rem 1.4rem 1.8rem;
+  border: 1px solid rgb(231 207 150 / 0.35);
+  border-radius: 1.4rem 1.4rem 0.7rem 0.7rem;
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.05),
+    rgb(255 255 255 / 0.015)
+  );
+  box-shadow:
+    0 24px 48px -20px rgb(8 22 36 / 0.65),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+  --mx: 50%;
+  --my: 30%;
+}
+.cl-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle 12rem at var(--mx) var(--my),
+    rgb(241 223 174 / 0.14),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+.cl-crest {
+  position: absolute;
+  top: -1.15rem;
+  left: 50%;
+  width: 6.5rem;
+  height: auto;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.cl-crest path {
+  stroke: rgb(231 207 150 / 0.65);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+html:not(.js) .cl-crest path {
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-crest path {
+    stroke-dashoffset: 0;
+  }
+}
+.cl-seal {
+  position: absolute;
+  top: -0.45rem;
+  left: 50%;
+  width: 0.9rem;
+  height: 0.9rem;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #fff7dc 0 18%,
+    #f2e0a8 42%,
+    #cda75a 76%,
+    #a8803d
+  );
+  box-shadow: 0 2px 6px rgb(8 22 36 / 0.5);
+}
+.cl-date {
+  margin: -0.2rem 0 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgb(231 207 150 / 0.82);
+  white-space: nowrap;
+}
+/* Signoff: center wipe reveal */
 .cl-signoff {
   margin: 0.6rem 0 0;
   font-family: var(--font-cormorant), Georgia, serif;
   font-style: italic;
   font-size: 1.05rem;
   color: #e9e1d3;
+  clip-path: inset(0 50%);
+  transition: clip-path 1.2s var(--ease-silk);
 }
+.cl-signoff.is-in {
+  clip-path: inset(0 0);
+}
+/* Names: gold shimmer */
 .cl-names {
   margin: 0;
   font-family: var(--font-pinyon), cursive;
   font-size: clamp(2rem, 10cqw, 2.6rem);
   line-height: 1.2;
   color: var(--gold-light);
+  background: linear-gradient(
+    100deg,
+    #c9a257 0%,
+    #f1dfae 34%,
+    #e7cf96 50%,
+    #f1dfae 66%,
+    #c9a257 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 .cl-for {
   display: grid;
@@ -61,11 +218,18 @@
   gap: 0.35rem;
   margin-top: 0.6rem;
 }
+/* Rule line draws from center */
 .cl-rule {
   width: 2.5rem;
   height: 1px;
   margin-bottom: 0.5rem;
   background: rgb(231 207 150 / 0.7);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 1.2s var(--ease-silk) 0.4s;
+}
+.cl-for.is-in .cl-rule {
+  transform: scaleX(1);
 }
 .cl-for-label {
   margin: 0;
@@ -90,4 +254,54 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: rgb(233 225 211 / 0.6);
+}
+
+/* no-JS fallbacks */
+html:not(.js) .cl-signoff {
+  clip-path: none;
+}
+html:not(.js) .cl-rule {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Breathing glow */
+  .closing::after {
+    animation: cl-breathe 8s ease-in-out infinite alternate;
+  }
+  /* Gold shimmer on names */
+  .cl-names {
+    animation: cl-shimmer 9s ease-in-out 1.5s infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-signoff {
+    clip-path: none;
+    transition: none;
+  }
+  .cl-rule {
+    transform: none;
+    transition: none;
+  }
+}
+
+@keyframes cl-breathe {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+@keyframes cl-shimmer {
+  0%,
+  45% {
+    background-position: 100% 0;
+  }
+  80%,
+  100% {
+    background-position: 0% 0;
+  }
 }

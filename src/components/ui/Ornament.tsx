@@ -50,7 +50,7 @@ export function PearlDivider({ className = "" }: { className?: string }) {
   return (
     <span className={`gold-divider ${className}`} aria-hidden="true">
       <span className="gold-line gold-line-l" />
-      <span className="gold-pearl" />
+      <span className="gold-pearl" data-pearl />
       <span className="gold-line gold-line-r" />
     </span>
   );

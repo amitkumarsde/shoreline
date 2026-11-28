@@ -135,7 +135,7 @@ export const userData: UserData = {
       },
       image: "/images/events/haldi.webp",
     },
-      {
+    {
       id: "mehendi",
       name: "Mehendi",
       start: "2027-02-18T10:00:00+05:30",

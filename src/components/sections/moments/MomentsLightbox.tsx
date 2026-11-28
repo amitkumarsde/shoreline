@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { getScreen } from "@/lib/screen";
-import { type Moment, TONES } from "./MomentsGrid";
+import { type Moment, MomentPlate } from "./MomentsGrid";
 
 // Full-screen viewer inside the phone: swipe, arrows or keys to move; Escape or the cross to close.
 export function MomentsLightbox(p: {
@@ -51,10 +51,7 @@ export function MomentsLightbox(p: {
       }}
     >
       <figure className="mo-big">
-        <span
-          className="mo-photo"
-          style={{ background: TONES[at % TONES.length] }}
-        />
+        <MomentPlate index={at} />
         <figcaption>{m.alt}</figcaption>
       </figure>
       <div className="mo-bar">

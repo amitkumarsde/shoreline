@@ -5,7 +5,7 @@ import { useState } from "react";
 import { mapsUrl } from "@/lib/links";
 import { playSound } from "@/lib/sound";
 
-// Directions (opens maps) and Copy address (with a short "copied" note).
+// Two plain icons: copy the address, and open the directions in the maps app.
 export function VenueActions({
   address,
   mapsQuery,
@@ -29,11 +29,27 @@ export function VenueActions({
   };
 
   return (
-    <div className="v-actions">
-      <button type="button" className="e-btn" onClick={copy}>
+    <div className="e-icons v-actions">
+      <button
+        type="button"
+        className="e-icon"
+        onClick={copy}
+        aria-label={copied ? t.copied : t.copyAddress}
+        title={copied ? t.copied : t.copyAddress}
+      >
         {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-        {copied ? t.copied : t.copyAddress}
       </button>
+      <a
+        className="e-icon"
+        href={mapsUrl(mapsQuery)}
+        target="_blank"
+        rel="noreferrer"
+        onClick={() => playSound("tap")}
+        aria-label={t.directions}
+        title={t.directions}
+      >
+        <Navigation aria-hidden="true" />
+      </a>
       <span className="sr-only" aria-live="polite">
         {copied ? t.copied : ""}
       </span>

@@ -14,7 +14,8 @@ export type SoundName =
   | "tock"
   | "compass"
   | "pin"
-  | "pencil";
+  | "pencil"
+  | "pearl";
 export type LoopName = "sand";
 
 const KEY = "shoreline-sound";
@@ -195,6 +196,21 @@ const play: Record<SoundName, (c: AudioContext, t: number) => void> = {
       o.stop(t + at + 1.2);
     }
   },
+  // a pearl touched: a soft, glassy plink
+  pearl: (c, t) => {
+    for (const [hz, at, peak, ring] of [
+      [2093, 0, 0.034, 0.55],
+      [3136, 0.012, 0.014, 0.35],
+      [4186, 0.02, 0.006, 0.2],
+    ]) {
+      const o = c.createOscillator();
+      o.type = "sine";
+      o.frequency.value = hz;
+      o.connect(envelope(c, t + at, peak, 0.003, ring));
+      o.start(t + at);
+      o.stop(t + at + ring + 0.1);
+    }
+  },
   tick: (c, t) => watch(c, t, 1),
   tock: (c, t) => watch(c, t, 0.82),
   compass: (c, t) => {
@@ -264,6 +280,15 @@ export function playSound(name: SoundName) {
   try {
     play[name](ctx, ctx.currentTime + 0.01);
   } catch {}
+}
+
+let lastPearl = 0;
+/** The pearl sound, at most once every 350 ms, so several pearls arriving together sound as one. */
+export function playPearl() {
+  const now = typeof performance === "undefined" ? 0 : performance.now();
+  if (now - lastPearl < 350) return;
+  lastPearl = now;
+  playSound("pearl");
 }
 
 const loops = new Map<

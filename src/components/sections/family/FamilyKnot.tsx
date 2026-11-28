@@ -62,7 +62,7 @@ export function FamilyKnot({ label }: { label: string }) {
           d="M146 58c-14-2-18-18-6-20 8-1 10 10 10 20 0-10 2-21 10-20 12 2 8 18-6 20M150 58c-6 10-14 18-22 22M150 58c6 10 14 18 22 22"
         />
       </svg>
-      <span className="f-knot-pearl" />
+      <span className="f-knot-pearl" data-pearl />
       <span className="f-ring" />
       <span className="f-ring f-ring-2" />
     </button>

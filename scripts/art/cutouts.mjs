@@ -7,7 +7,8 @@ const smooth = (a, b, x) => {
 const clamp = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
 const lum = (d, i, c) => (d[i * c] + d[i * c + 1] + d[i * c + 2]) / 3;
 const spread = (d, i, c) =>
-  Math.max(d[i * c], d[i * c + 1], d[i * c + 2]) - Math.min(d[i * c], d[i * c + 1], d[i * c + 2]);
+  Math.max(d[i * c], d[i * c + 1], d[i * c + 2]) -
+  Math.min(d[i * c], d[i * c + 1], d[i * c + 2]);
 
 /** What kind of background the image has: real transparency, a painted checkerboard, or solid black/white. */
 export function backgroundKind(d, w, h, c) {
@@ -51,7 +52,8 @@ export function cutSolid(d, w, h, c, bg) {
  *  With `everywhere`, every light neutral pixel goes (for see-through glass, where checkers hide inside). */
 export function cutChecker(d, w, h, c, everywhere = false) {
   const isBg = new Uint8Array(w * h);
-  for (let i = 0; i < w * h; i++) if (spread(d, i, c) < 12 && lum(d, i, c) >= 186) isBg[i] = 1;
+  for (let i = 0; i < w * h; i++)
+    if (spread(d, i, c) < 12 && lum(d, i, c) >= 186) isBg[i] = 1;
   const clear = everywhere ? Uint8Array.from(isBg) : new Uint8Array(w * h);
   const stack = [];
   for (let x = 0; x < w; x++) stack.push(x, (h - 1) * w + x);
@@ -67,14 +69,19 @@ export function cutChecker(d, w, h, c, everywhere = false) {
     if (i < w * (h - 1)) stack.push(i + w);
   }
   const out = Buffer.alloc(w * h * 4);
-  for (let i = 0; i < w * h; i++) out.set([d[i * c], d[i * c + 1], d[i * c + 2], clear[i] ? 0 : 255], i * 4);
+  for (let i = 0; i < w * h; i++)
+    out.set([d[i * c], d[i * c + 1], d[i * c + 2], clear[i] ? 0 : 255], i * 4);
   return out;
 }
 
 /** Keeps the file's own transparency. */
 export function keepAlpha(d, w, h, c) {
   const out = Buffer.alloc(w * h * 4);
-  for (let i = 0; i < w * h; i++) out.set([d[i * c], d[i * c + 1], d[i * c + 2], c === 4 ? d[i * c + 3] : 255], i * 4);
+  for (let i = 0; i < w * h; i++)
+    out.set(
+      [d[i * c], d[i * c + 1], d[i * c + 2], c === 4 ? d[i * c + 3] : 255],
+      i * 4,
+    );
   return out;
 }
 
@@ -97,7 +104,12 @@ export function removeSpecks(rgba, w, h, minFraction = 0.008) {
       const i = stack.pop();
       members.push(i);
       const x = i % w;
-      for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i >= w ? i - w : -1, i < w * (h - 1) ? i + w : -1]) {
+      for (const j of [
+        x > 0 ? i - 1 : -1,
+        x < w - 1 ? i + 1 : -1,
+        i >= w ? i - w : -1,
+        i < w * (h - 1) ? i + w : -1,
+      ]) {
         if (j < 0 || seen[j] || rgba[j * 4 + 3] < 40) continue;
         seen[j] = 1;
         stack.push(j);
@@ -109,10 +121,18 @@ export function removeSpecks(rgba, w, h, minFraction = 0.008) {
 
 /** Clears the glass: pale neutral leftovers between the posts, plus the glass lips and neck bits. */
 export function clearGlass(rgba, d, w, h, c) {
-  const rects = [[0.24, 0.145, 0.45, 0.23], [0.55, 0.145, 0.76, 0.23], [0.24, 0.45, 0.45, 0.57], [0.55, 0.45, 0.76, 0.57], [0.24, 0.8, 0.45, 0.855], [0.55, 0.8, 0.76, 0.855]];
+  const rects = [
+    [0.24, 0.145, 0.45, 0.23],
+    [0.55, 0.145, 0.76, 0.23],
+    [0.24, 0.45, 0.45, 0.57],
+    [0.55, 0.45, 0.76, 0.57],
+    [0.24, 0.8, 0.45, 0.855],
+    [0.55, 0.8, 0.76, 0.855],
+  ];
   for (const [x0, y0, x1, y1] of rects)
     for (let y = Math.round(h * y0); y < Math.round(h * y1); y++)
-      for (let x = Math.round(w * x0); x < Math.round(w * x1); x++) rgba[(y * w + x) * 4 + 3] = 0;
+      for (let x = Math.round(w * x0); x < Math.round(w * x1); x++)
+        rgba[(y * w + x) * 4 + 3] = 0;
   for (let y = Math.round(h * 0.16); y < Math.round(h * 0.855); y++) {
     for (let x = Math.round(w * 0.24); x < Math.round(w * 0.76); x++) {
       if (x > w * 0.46 && x < w * 0.54) continue;

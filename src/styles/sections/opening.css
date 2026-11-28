@@ -1,4 +1,5 @@
-/* Opening: one calm ivory screen with soft sea light, then it fades away into Welcome. */
+/* Opening: a calm white screen. The names are built from letter halves; the date and words open from the middle.
+   All movement is done with GSAP (see Opening.tsx); this file holds only the look and the safe resting state. */
 .op {
   position: fixed;
   inset: 0;
@@ -6,28 +7,102 @@
   display: grid;
   place-items: center;
   padding: 2rem 1.75rem;
+  overflow: hidden;
+}
+.op-bg {
+  position: absolute;
+  inset: 0;
   background:
     radial-gradient(
-      80% 50% at 50% 110%,
-      rgb(143 208 219 / 0.55),
+      80% 50% at 50% 108%,
+      rgb(176 210 235 / 0.45),
       transparent 70%
     ),
-    radial-gradient(70% 45% at 85% 0%, rgb(255 236 210 / 0.7), transparent 70%),
-    var(--ivory);
-  transition:
-    opacity 1s var(--ease-silk),
-    visibility 1s;
-}
-.op.is-leaving {
-  opacity: 0;
-  visibility: hidden;
+    linear-gradient(180deg, #fdfefe 0%, #f6fafd 60%, #eef6fb 100%);
 }
 .op-inner {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 0.7rem;
   text-align: center;
 }
+
+/* Until the animation is armed nothing shows, so there is no flash of unfinished content; if the page fails
+   to start, the screen steps aside after a few seconds so the invitation can still be read. */
+.op:not(.is-armed) .op-inner,
+.op:not(.is-armed) .op-depth,
+.op:not(.is-armed) .op-corner {
+  visibility: hidden;
+}
+.op:not(.is-armed) {
+  animation: op-failsafe 0.01s 6s forwards;
+}
+@keyframes op-failsafe {
+  to {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* ---------- Depth: two huge faint initials far behind the names ---------- */
+.op-depth {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  perspective: 900px;
+}
+.op-mono {
+  position: absolute;
+  font-family: var(--font-pinyon), cursive;
+  font-size: clamp(14rem, 58cqh, 30rem);
+  line-height: 0.8;
+  color: rgb(143 107 46 / 0.09);
+  user-select: none;
+}
+.op-mono-a {
+  left: -8cqw;
+  top: 4cqh;
+}
+.op-mono-b {
+  right: -10cqw;
+  bottom: 2cqh;
+}
+
+/* ---------- Four gold corners ---------- */
+.op-corner {
+  position: absolute;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0 solid var(--gold);
+  opacity: 0.7;
+}
+.op-corner-tl {
+  top: 1.6rem;
+  left: 1.6rem;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.op-corner-tr {
+  top: 1.6rem;
+  right: 1.6rem;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.op-corner-bl {
+  bottom: 1.6rem;
+  left: 1.6rem;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+.op-corner-br {
+  bottom: 1.6rem;
+  right: 1.6rem;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+/* ---------- Typography ---------- */
 .op-for {
   margin: 0;
   font-family: var(--font-cormorant), Georgia, serif;
@@ -49,17 +124,68 @@
   height: 1px;
   margin: 0.4rem 0;
   background: var(--gold);
+  transform-origin: center;
 }
+
+/* The names: each letter is two clipped halves of the same glyph. The halves overlap exactly when they rest. */
 .op-names {
   margin: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.2em;
+  perspective: 900px;
   font-family: var(--font-pinyon), cursive;
   font-weight: 400;
   font-size: clamp(2.6rem, 13cqw, 3.4rem);
   line-height: 1.15;
   color: #1d4566;
 }
+.op-word {
+  display: inline-flex;
+}
+.op-ch {
+  position: relative;
+  display: inline-block;
+}
+.op-ch i {
+  display: block;
+  font-style: normal;
+}
+.op-ch .a {
+  clip-path: inset(0 -1.4em 50% -1.4em);
+}
+.op-ch .b {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(50% -1.4em 0 -1.4em);
+}
+.op-ch .seam {
+  position: absolute;
+  left: -0.1em;
+  right: -0.1em;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  transform-origin: center;
+  opacity: 0;
+}
 .op-amp {
+  align-self: center;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-size: 0.72em;
   color: var(--gold);
+}
+.op-date {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  white-space: nowrap;
 }
 .op-heading {
   margin: 0;
@@ -71,7 +197,7 @@
   color: var(--ink-soft);
 }
 .op-open {
-  margin-top: 1.4rem;
+  margin-top: 1.2rem;
 }
 .op-hint {
   margin: 0.4rem 0 0;

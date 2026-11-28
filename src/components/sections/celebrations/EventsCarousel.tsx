@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { playPearl } from "@/lib/sound";
 import { EventDetails, type EventInfo } from "./EventDetails";
 
 type Labels = { dress: string; addToCalendar: string; directions: string };
@@ -17,7 +18,10 @@ function tint(swatches: string[]) {
     const v = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
     return Math.max(...v) - Math.min(...v);
   };
-  return swatches.reduce((best, c) => (chroma(c) > chroma(best) ? c : best), swatches[0]);
+  return swatches.reduce(
+    (best, c) => (chroma(c) > chroma(best) ? c : best),
+    swatches[0],
+  );
 }
 
 // One celebration at a time, swiped sideways. Behind it, a soft glow in that celebration's own colour fades from one
@@ -38,6 +42,7 @@ export function EventsCarousel({
   const line = useRef<HTMLDivElement>(null);
   const glows = useRef<(HTMLSpanElement | null)[]>([]);
   const [active, setActive] = useState(0);
+  const shown = useRef(true);
   const n = events.length;
 
   useEffect(() => {
@@ -68,6 +73,15 @@ export function EventsCarousel({
       cancelAnimationFrame(raf);
     };
   }, [n]);
+
+  // the pearl sound each time the item on screen changes (not when it first appears)
+  useEffect(() => {
+    if (shown.current) {
+      shown.current = false;
+      return;
+    }
+    playPearl();
+  }, [active]);
 
   const go = (i: number) => {
     const el = track.current;
@@ -100,7 +114,11 @@ export function EventsCarousel({
       </ul>
       {n > 1 && (
         <div ref={line} className="e-line">
-          <svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
+          <svg
+            viewBox="0 0 300 20"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
             <path d={`M${X0} 10H${X0 + X_SPAN}`} />
           </svg>
           {events.map((e, i) => (
@@ -113,7 +131,7 @@ export function EventsCarousel({
               onClick={() => go(i)}
             />
           ))}
-          <span className="e-pearl" aria-hidden="true" />
+          <span className="e-pearl" aria-hidden="true" data-pearl />
         </div>
       )}
     </>

@@ -13,6 +13,7 @@
 @import "./sections/contacts.css";
 @import "./sections/closing.css";
 @import "./sections/opening.css";
+@import "./sections/motion.css";
 
 @theme inline {
   --color-ivory: var(--ivory);

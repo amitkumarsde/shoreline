@@ -178,12 +178,12 @@ export const templateData: TemplateData = {
     },
     wishes: {
       eyebrow: "Your wishes",
-      title: "Messages in a bottle",
-      tap: "Tap the jar to read another",
+      title: "A pearl for every wish",
+      tap: "Swipe along the pearls to read more",
       messagePlaceholder: "Write your wish for us",
-      send: "Roll it into the jar",
-      empty: "The jar is waiting. Be the first to leave a wish.",
-      success: "Your wish is in the jar. Thank you.",
+      send: "Send your wish",
+      empty: "The string is waiting. Be the first to leave a wish.",
+      success: "Your wish is a pearl on the string. Thank you.",
     },
     rsvp: {
       eyebrow: "Will you join us?",

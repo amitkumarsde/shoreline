@@ -9,42 +9,124 @@ type Labels = { close: string; next: string; previous: string };
 
 // Soft sea tones for each print until the couple's own photos are added.
 export const TONES = [
-  "linear-gradient(160deg, #cfe6ee, #8fc6d6 60%, #e9ddc6)",
-  "linear-gradient(160deg, #f3e6d3, #d9c3a3 70%, #b9cfd6)",
-  "linear-gradient(160deg, #dfeaf0, #a9c9d8 55%, #f1e8dc)",
-  "linear-gradient(160deg, #eae0d0, #c9d8d4 60%, #92bccb)",
+  "linear-gradient(160deg, #d7ecf4, #95c8d8 60%, #efe2ca)",
+  "linear-gradient(160deg, #f6e7d4, #dec5a4 70%, #bfd4dc)",
+  "linear-gradient(160deg, #e1ecf2, #accbd9 55%, #f4ebe0)",
+  "linear-gradient(160deg, #ede2d1, #cbd9d5 60%, #98c0cf)",
 ];
 
-// Prints scattered in two columns, each gently tilted, no sideways scrolling; tap to open full screen.
+// Fine-art shoreline & Varanasi-inspired gold line engravings for each keepsake plate.
+export function MomentPlate({ index }: { index: number }) {
+  const num = String(index + 1).padStart(2, "0");
+  return (
+    <span
+      className="mo-photo"
+      style={{ background: TONES[index % TONES.length] }}
+    >
+      <svg className="mo-art" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <rect
+          x="7"
+          y="7"
+          width="106"
+          height="106"
+          stroke="#8f6b2e"
+          strokeWidth="0.6"
+          strokeOpacity="0.45"
+        />
+        <circle
+          cx="60"
+          cy="48"
+          r="22"
+          stroke="#b8924a"
+          strokeWidth="0.7"
+          strokeDasharray="2 3"
+          opacity="0.75"
+        />
+        {index % 3 === 0 && (
+          <path
+            d="M22 80 Q41 72 60 80 T98 80 M30 90 Q45 84 60 90 T90 90"
+            stroke="#17364f"
+            strokeWidth="0.85"
+            strokeOpacity="0.45"
+          />
+        )}
+        {index % 3 === 1 && (
+          <path
+            d="M60 28 C67 40, 67 54, 60 64 C53 54, 53 40, 60 28 Z M42 62 C52 54, 68 54, 78 62"
+            stroke="#8f6b2e"
+            strokeWidth="0.9"
+            strokeOpacity="0.65"
+          />
+        )}
+        {index % 3 === 2 && (
+          <path
+            d="M34 82 C34 46, 86 46, 86 82 M46 82 L74 82"
+            stroke="#8f6b2e"
+            strokeWidth="0.9"
+            strokeOpacity="0.6"
+          />
+        )}
+        <text
+          x="14"
+          y="104"
+          fill="#8f6b2e"
+          fillOpacity="0.65"
+          fontSize="7"
+          letterSpacing="1.6"
+        >
+          {num}
+        </text>
+      </svg>
+    </span>
+  );
+}
+
+// Opposing dual-column kinetic gallery: left column glides bottom-to-top, right column glides top-to-bottom.
 export function MomentsGrid({ moments, t }: { moments: Moment[]; t: Labels }) {
   const [open, setOpen] = useState<number | null>(null);
-  return (
-    <>
-      <ul className="mo-collage">
-        {moments.map((m, i) => (
+  const left = moments
+    .map((m, i) => ({ m, i }))
+    .filter(({ i }) => i % 2 === 0);
+  const right = moments
+    .map((m, i) => ({ m, i }))
+    .filter(({ i }) => i % 2 === 1);
+
+  const renderColumn = (
+    items: { m: Moment; i: number }[],
+    dir: "up" | "down",
+  ) => (
+    <div className="mo-col">
+      <ul className={`mo-stream mo-stream-${dir}`}>
+        {[...items, ...items].map(({ m, i }, idx) => (
           <li
-            key={m.alt}
-            data-reveal
-            style={{ rotate: `${[-4, 3, 2.5, -3, -2, 4][i % 6]}deg` }}
+            key={`${m.alt}-${idx}`}
+            aria-hidden={idx >= items.length || undefined}
           >
             <button
               type="button"
               className="mo-print"
+              tabIndex={idx >= items.length ? -1 : undefined}
               onClick={() => {
                 playSound("tap");
                 setOpen(i);
               }}
               aria-label={m.alt}
             >
-              <span
-                className="mo-photo"
-                style={{ background: TONES[i % TONES.length] }}
-              />
+              <MomentPlate index={i} />
               <span className="mo-caption">{m.alt}</span>
             </button>
           </li>
         ))}
       </ul>
+    </div>
+  );
+
+  return (
+    <>
+      <div className="mo-marquee">
+        {renderColumn(left, "up")}
+        {renderColumn(right, "down")}
+      </div>
       {open !== null && (
         <MomentsLightbox
           moments={moments}

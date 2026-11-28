@@ -1,17 +1,20 @@
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
+import { Petals } from "@/components/shell/effects/Petals";
 import { SectionTitle } from "@/components/ui/SectionTitle";
-import { WishJar } from "./WishJar";
+import { WishPearls } from "./WishPearls";
 
-// Section 7: a glass jar of rolled wishes over misty blue; notes rise and unroll one by one.
+// Section 7: every wish is a pearl on a string; swipe along it to read them. A feather icon leaves a wish of your own.
+// Blush pearl white, with a few petals drifting slowly.
 export function Wishes({ guestName }: { guestName: string }) {
   const t = templateData.labels.wishes;
   const { bride, groom, wishes, wedding } = userData;
   return (
     <section id="wishes" className="wishes" aria-labelledby="wishes-title">
+      <Petals />
       <SectionTitle id="wishes-title" eyebrow={t.eyebrow} title={t.title} />
       <div className="wi-wrap" data-reveal>
-        <WishJar
+        <WishPearls
           wishes={wishes}
           t={t}
           guestName={guestName}

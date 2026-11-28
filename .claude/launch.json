@@ -4,21 +4,19 @@
     {
       "name": "shoreline",
       "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "start"
-      ],
+      "runtimeArgs": ["run", "start"],
       "port": 3000
     },
     {
       "name": "shoreline-check",
       "runtimeExecutable": "npx",
-      "runtimeArgs": [
-        "next",
-        "start",
-        "-p",
-        "3002"
-      ],
+      "runtimeArgs": ["next", "start", "-p", "3002"],
+      "port": 3002
+    },
+    {
+      "name": "shoreline-dev",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["next", "dev", "-p", "3002"],
       "port": 3002
     }
   ]

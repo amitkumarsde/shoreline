@@ -24,6 +24,7 @@ export function Rsvp({ guest }: { guest: Guest }) {
             t={t}
             deadline={formatLongDate(wedding.rsvpDeadline, wedding.timeZone)}
             guestName={guest.name}
+            maxGuests={guest.maxGuests}
             phone={wedding.supportContact.whatsapp}
             couple={`${bride.firstName} & ${groom.firstName}`}
           />

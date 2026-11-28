@@ -2,10 +2,11 @@ import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
 import { VenueActions } from "./VenueActions";
 import { VenueMap } from "./VenueMap";
+import { VenueMotion } from "./VenueMotion";
 import { VenueTravel } from "./VenueTravel";
 
-// Section 6: the venue photo in a fine gold frame; a pin drops on the venue.
-// Name, address and how to get there stay simple.
+// Section 6: the venue on a map in an arch-shaped window; a pin drops on it. Then the name and address, two icons
+// (copy the address, directions), and the ways to get there, swiped one at a time.
 export function Venue() {
   const t = templateData.labels.venue;
   const { events, travel, wedding } = userData;
@@ -15,6 +16,10 @@ export function Venue() {
   return (
     <section id="venue" className="venue" aria-labelledby="venue-title">
       <div className="v-frame">
+        <span className="v-tick v-tick-tl" aria-hidden="true" />
+        <span className="v-tick v-tick-tr" aria-hidden="true" />
+        <span className="v-tick v-tick-bl" aria-hidden="true" />
+        <span className="v-tick v-tick-br" aria-hidden="true" />
         <VenueMap />
       </div>
       <div className="v-text">
@@ -32,6 +37,7 @@ export function Venue() {
         />
         <VenueTravel routes={travel} title={t.getThere} />
       </div>
+      <VenueMotion />
     </section>
   );
 }

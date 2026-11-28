@@ -8,7 +8,6 @@ import {
   m,
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { whatsappUrl } from "@/lib/links";
 import { playSound } from "@/lib/sound";
 import { BottleSvg } from "./BottleSvg";
 
@@ -32,11 +31,13 @@ export function RsvpScroll(p: {
   t: Labels;
   deadline: string;
   guestName: string;
+  maxGuests: number;
   phone: string;
   couple: string;
 }) {
   const { t } = p;
   const [choice, setChoice] = useState<boolean | null>(null);
+  const [guests, setGuests] = useState(1);
   const [phase, setPhase] = useState<Phase>("write");
   const timers = useRef<number[]>([]);
 
@@ -46,8 +47,6 @@ export function RsvpScroll(p: {
     if (choice !== null) return;
     setChoice(yes);
     playSound("pen");
-    const text = `RSVP for ${p.couple}\n${p.guestName}: ${yes ? t.yes : t.no}`;
-    window.open(whatsappUrl(p.phone, text), "_blank", "noopener");
     const at = (ms: number, fn: () => void) =>
       timers.current.push(window.setTimeout(fn, ms));
     at(1100, () => {
@@ -59,6 +58,13 @@ export function RsvpScroll(p: {
       playSound("whoosh");
     });
     at(5400, () => setPhase("done"));
+  };
+
+  const reset = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    setChoice(null);
+    setPhase("write");
   };
 
   const line = (yes: boolean, label: string) => (
@@ -104,10 +110,51 @@ export function RsvpScroll(p: {
                   {t.dear} {p.guestName},
                 </p>
                 <p className="r-letter">{t.letter}</p>
+                {p.maxGuests > 1 && (
+                  <div className="r-guests">
+                    <span className="r-guests-label">Guests attending</span>
+                    <div className="r-stepper">
+                      <button
+                        type="button"
+                        aria-label="Decrease guests"
+                        onClick={() => {
+                          playSound("tap");
+                          setGuests((n) => Math.max(1, n - 1));
+                        }}
+                        disabled={choice !== null || guests <= 1}
+                      >
+                        −
+                      </button>
+                      <span>{guests}</span>
+                      <button
+                        type="button"
+                        aria-label="Increase guests"
+                        onClick={() => {
+                          playSound("tap");
+                          setGuests((n) => Math.min(p.maxGuests, n + 1));
+                        }}
+                        disabled={choice !== null || guests >= p.maxGuests}
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                )}
                 <div className="r-lines">
                   {line(true, t.yes)}
                   {line(false, t.no)}
                 </div>
+                {choice !== null && (
+                  <m.span
+                    className="r-wax"
+                    aria-hidden="true"
+                    initial={{ scale: 1.8, opacity: 0, rotate: -18 }}
+                    animate={{ scale: 1, opacity: 1, rotate: -6 }}
+                    transition={{ duration: 0.45, ease: EASE }}
+                  >
+                    {p.couple.split("&")[0].trim()[0]}
+                  </m.span>
+                )}
                 <p className="r-hint">{t.hint}</p>
               </m.div>
             ) : (
@@ -120,6 +167,7 @@ export function RsvpScroll(p: {
               >
                 {phase === "sail" ? (
                   <m.div
+                    key="bottle"
                     className="r-bottle"
                     initial={{ x: "0%", y: 0, rotate: -6, scale: 0.8 }}
                     animate={{
@@ -134,16 +182,36 @@ export function RsvpScroll(p: {
                   </m.div>
                 ) : (
                   <m.div
-                    className="r-done"
+                    key="done"
+                    className="r-done r-pass"
                     role="status"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
                     transition={{ duration: 0.8, ease: EASE }}
                   >
                     <span className="r-done-mark" aria-hidden="true">
                       ❦
                     </span>
-                    <p>{choice ? t.success : t.declined}</p>
+                    <p className="r-pass-kicker">{p.couple}</p>
+                    <p className="r-pass-msg">
+                      {choice ? t.success : t.declined}
+                    </p>
+                    <p className="r-pass-meta">
+                      {p.guestName}
+                      {choice
+                        ? ` · ${guests} ${guests === 1 ? "Guest" : "Guests"}`
+                        : ""}
+                    </p>
+                    <button
+                      type="button"
+                      className="r-wa"
+                      onClick={() => {
+                        playSound("tap");
+                        reset();
+                      }}
+                    >
+                      Update response
+                    </button>
                   </m.div>
                 )}
                 <span className="r-waves" aria-hidden="true" />

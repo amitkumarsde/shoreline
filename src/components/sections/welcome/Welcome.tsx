@@ -4,11 +4,12 @@ import { ChevronDown } from "lucide-react";
 import { OffscreenPause } from "@/components/shell/effects/OffscreenPause";
 import { Petals } from "@/components/shell/effects/Petals";
 import { formatLongDate } from "@/lib/dates";
+import { WelcomeFold } from "./WelcomeFold";
 import { WelcomeFrame } from "./WelcomeFrame";
 import { WelcomeNames } from "./WelcomeNames";
 import { WelcomeScene } from "./WelcomeScene";
 
-// Section 1: the couple seen through an arch, with sky meeting water behind. Day, date, names, then a scroll cue.
+// Section 1: a closed invitation that unfolds. Its two doors open onto the arch with sky behind it; day, date, names, then a scroll cue.
 export function Welcome() {
   const { bride, groom, wedding } = userData;
   const t = templateData.labels.welcome;
@@ -17,9 +18,12 @@ export function Welcome() {
       <WelcomeScene />
       <Petals />
       <WelcomeFrame />
+      <WelcomeFold />
       <div className="w-center">
         <p className="w-day">{t.day}</p>
-        <p className="w-date">{formatLongDate(wedding.date, wedding.timeZone)}</p>
+        <p className="w-date">
+          {formatLongDate(wedding.date, wedding.timeZone)}
+        </p>
         <WelcomeNames
           bride={bride.firstName}
           groom={groom.firstName}

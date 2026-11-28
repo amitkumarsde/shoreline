@@ -7,7 +7,20 @@ import { playSound } from "@/lib/sound";
 // A hand-finished pocket-watch face on clear glass. It shows the time LEFT:
 // the hands travel anticlockwise as the wedding comes closer. Angles are never wrapped,
 // so a hand never spins backwards at 12.
-const ROMAN = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+const ROMAN = [
+  "XII",
+  "I",
+  "II",
+  "III",
+  "IV",
+  "V",
+  "VI",
+  "VII",
+  "VIII",
+  "IX",
+  "X",
+  "XI",
+];
 
 // A tiny deterministic wobble so the engraved marks feel hand-cut, not stamped.
 const wob = (i: number, k: number) => Math.sin(i * 12.9898 + k * 78.233) * 0.5;
@@ -47,7 +60,8 @@ export function Clock({ totalSeconds }: { totalSeconds: number }) {
       ([e]) => {
         visible = e.isIntersecting;
         clearTimeout(timer);
-        if (visible) timer = window.setTimeout(beat, 1000 - (Date.now() % 1000) + 5);
+        if (visible)
+          timer = window.setTimeout(beat, 1000 - (Date.now() % 1000) + 5);
       },
       { root: getScreen() },
     );
@@ -178,10 +192,24 @@ export function Clock({ totalSeconds }: { totalSeconds: number }) {
           <path d="M100 12 L101.5 98 L100 120 L98.5 98 Z" fill="#c9a257" />
         </g>
         {/* the centre is open: just a thin gold ring, so the glass shows through */}
-        <circle cx="100" cy="100" r="4.4" fill="none" stroke="#c9a257" strokeWidth="1.2" />
+        <circle
+          cx="100"
+          cy="100"
+          r="4.4"
+          fill="none"
+          stroke="#c9a257"
+          strokeWidth="1.2"
+        />
 
         {/* flat gold ring */}
-        <circle cx="100" cy="100" r="93" fill="none" stroke="#c9a257" strokeWidth="5" />
+        <circle
+          cx="100"
+          cy="100"
+          r="93"
+          fill="none"
+          stroke="#c9a257"
+          strokeWidth="5"
+        />
 
         {/* glass reflection */}
         <path

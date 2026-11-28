@@ -1,0 +1,147 @@
+/* Shared motion classes: cinematic reveals, perspective transforms, staggered entries.
+   These layer on top of the existing effects.css system and are used by multiple sections. */
+
+/* ---------- Clip-path reveals ---------- */
+
+/* Reveal from center outward (radial) */
+.mo-radial {
+  clip-path: circle(0% at 50% 50%);
+}
+.mo-radial.is-in {
+  clip-path: circle(100% at 50% 50%);
+  transition: clip-path 1.4s var(--ease-silk);
+}
+
+/* Reveal from left edge */
+.mo-wipe-l {
+  clip-path: inset(0 100% 0 0);
+}
+.mo-wipe-l.is-in {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1.2s var(--ease-silk);
+}
+
+/* Reveal from right edge */
+.mo-wipe-r {
+  clip-path: inset(0 0 0 100%);
+}
+.mo-wipe-r.is-in {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1.2s var(--ease-silk);
+}
+
+/* Reveal from bottom */
+.mo-wipe-up {
+  clip-path: inset(100% 0 0 0);
+}
+.mo-wipe-up.is-in {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1s var(--ease-silk);
+}
+
+/* ---------- 3D perspective card flips ---------- */
+.mo-perspective {
+  perspective: 800px;
+}
+.mo-fold {
+  transform: rotateX(12deg) translateY(1.5rem);
+  transform-origin: bottom center;
+  opacity: 0;
+}
+.mo-fold.is-in {
+  transform: rotateX(0) translateY(0);
+  opacity: 1;
+  transition:
+    transform 1.1s var(--ease-silk),
+    opacity 0.8s var(--ease-silk);
+}
+
+/* ---------- Scale reveal ---------- */
+.mo-scale {
+  transform: scale(0.85);
+  opacity: 0;
+}
+.mo-scale.is-in {
+  transform: scale(1);
+  opacity: 1;
+  transition:
+    transform 1s var(--ease-silk),
+    opacity 0.8s var(--ease-silk);
+}
+
+/* ---------- Letter stagger: each child letter gets a CSS custom property --i for delay ---------- */
+.mo-letters > span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.6em) rotateX(40deg);
+  transform-origin: bottom center;
+}
+.mo-letters.is-in > span {
+  opacity: 1;
+  transform: translateY(0) rotateX(0);
+  transition:
+    transform 0.7s var(--ease-silk),
+    opacity 0.5s var(--ease-silk);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+
+/* ---------- Draw line from center ---------- */
+.mo-draw {
+  transform: scaleX(0);
+  transform-origin: center;
+}
+.mo-draw.is-in {
+  transform: scaleX(1);
+  transition: transform 1.2s var(--ease-silk);
+}
+
+/* ---------- Breathing glow (for backgrounds) ---------- */
+@keyframes mo-breathe {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.06);
+  }
+}
+
+/* ---------- Gold shimmer sweep ---------- */
+@keyframes mo-shimmer {
+  0%,
+  70% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+/* ---------- Expanding clip circle for venue ---------- */
+@keyframes mo-circle-expand {
+  from {
+    clip-path: circle(8% at 50% 50%);
+  }
+  to {
+    clip-path: circle(100% at 50% 50%);
+  }
+}
+
+/* ---------- Reduced motion: skip all motion classes ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .mo-radial,
+  .mo-wipe-l,
+  .mo-wipe-r,
+  .mo-wipe-up,
+  .mo-fold,
+  .mo-scale,
+  .mo-letters > span,
+  .mo-draw {
+    clip-path: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+}

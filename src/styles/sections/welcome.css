@@ -226,8 +226,8 @@
 /* ---------- Text, inside the arch opening ---------- */
 .w-center {
   position: absolute;
-  inset: 21cqh 21cqw auto;
-  z-index: 3;
+  inset: 22cqh 10cqw auto;
+  z-index: 5;
   display: grid;
   justify-items: center;
   text-align: center;
@@ -235,26 +235,29 @@
 .w-day {
   margin: 0;
   font-family: var(--font-pinyon), cursive;
-  font-size: clamp(1.5rem, 7.4cqw, 1.95rem);
+  font-size: clamp(1.45rem, 6.8cqw, 1.85rem);
   line-height: 1.2;
   color: var(--gold-deep);
 }
 .w-date {
-  margin: 0.35rem 0 0;
+  margin: 0.3rem 0 0;
   font-family: var(--font-cormorant), Georgia, serif;
-  font-size: 0.9rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--gold-deep);
+  white-space: nowrap;
 }
 .w-names {
-  margin: clamp(1.6rem, 6cqh, 3rem) 0 0;
+  margin: clamp(1.4rem, 5.5cqh, 2.6rem) 0 0;
   font-weight: 400;
+  width: 100%;
 }
 .w-names-btn {
   display: grid;
   justify-items: center;
+  width: 100%;
   background: none;
   border: 0;
   padding: 0;
@@ -265,15 +268,24 @@
 .w-name {
   display: block;
   font-family: var(--font-pinyon), cursive;
-  font-size: clamp(2.8rem, min(17cqw, 8cqh), 4.3rem);
-  line-height: 1.15;
-  padding-inline: 0.15em;
+  font-size: clamp(2.4rem, min(13.5cqw, 7.2cqh), 3.6rem);
+  line-height: 1.18;
+  padding-inline: 0.35em;
+  white-space: nowrap;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.6));
+}
+.wn-ch {
+  display: inline-block;
   color: var(--gold-deep);
   background: linear-gradient(170deg, #8f6b2e 0%, #c9a257 48%, #8f6b2e 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.6));
+}
+/* the names stay unseen until the Opening’s letters have landed on them */
+html.is-shut .wn-ch,
+html.is-shut .gold-amp-mark {
+  visibility: hidden;
 }
 .w-names .gold-amp {
   margin-block: -0.2rem;
@@ -291,7 +303,7 @@
   position: absolute;
   left: 50%;
   bottom: 15cqh;
-  z-index: 3;
+  z-index: 5;
   display: grid;
   justify-items: center;
   gap: 0.1rem;
@@ -316,6 +328,68 @@
 }
 .w-cue-icon {
   display: block;
+  width: var(--icon);
+  height: var(--icon);
+}
+
+/* ---------- The closed invitation: two paper doors with a pearl at the seam ---------- */
+.w-fold {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  perspective: 1500px;
+  pointer-events: none;
+}
+.w-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  backface-visibility: hidden;
+  background: linear-gradient(100deg, #fdfefe 0%, #f1f6fa 100%);
+  box-shadow: 0 0 2.5rem rgb(23 54 79 / 0.12);
+}
+.w-door-l {
+  left: 0;
+  transform-origin: 0% 50%;
+}
+.w-door-r {
+  right: 0;
+  transform-origin: 100% 50%;
+  background: linear-gradient(260deg, #fdfefe 0%, #f1f6fa 100%);
+}
+/* the gold hairline on each door; the edges at the seam are left open so the two meet as one line */
+.w-door-in {
+  position: absolute;
+  inset: 1.4rem;
+  border: 1px solid rgb(184 146 74 / 0.55);
+}
+.w-door-l .w-door-in {
+  border-right: 0;
+  right: 0;
+}
+.w-door-r .w-door-in {
+  border-left: 0;
+  left: 0;
+}
+.w-shade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(90deg, rgb(23 54 79 / 0.5), transparent 70%);
+}
+.w-door-r .w-shade {
+  background: linear-gradient(270deg, rgb(23 54 79 / 0.5), transparent 70%);
+}
+.w-seal {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  width: 1.1rem;
+  height: 1.1rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgb(120 96 60 / 0.5);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -338,29 +412,8 @@
     animation: w-glint 5s ease-in-out infinite alternate;
   }
 
-  .w-day {
-    animation: w-in 1.4s var(--ease-silk) 0.3s both;
-  }
-  .w-date {
-    animation: w-in 1.2s var(--ease-silk) 0.9s both;
-  }
-  .w-name {
-    animation: w-write 2.2s cubic-bezier(0.55, 0.1, 0.45, 1) both;
-  }
-  .w-name-1 {
-    animation-delay: 1.6s;
-  }
-  .w-name-2 {
-    animation-delay: 3.4s;
-  }
-  .w-names .gold-amp {
-    animation: w-in 1s var(--ease-silk) 3s both;
-  }
-  .w-place {
-    animation: w-in 1.2s var(--ease-silk) 5.3s both;
-  }
   .w-cue {
-    animation: w-cue 2.6s ease-in-out 5.8s infinite both;
+    animation: w-cue 2.6s ease-in-out 3.2s infinite both;
   }
 
   .welcome.is-off * {

@@ -5,6 +5,8 @@ import { Sparkles } from "@/components/shell/effects/Sparkles";
 import { PearlDivider } from "@/components/ui/Ornament";
 import { FamilyGroup } from "./FamilyGroup";
 import { FamilyKnot } from "./FamilyKnot";
+import { FamilyPortraits } from "./FamilyPortraits";
+import { FamilyReveal } from "./FamilyReveal";
 
 // Clouds along the bottom of Family, drifting right to left like the clouds along the top of Countdown,
 // so the cloud bank carries on across the join. Small, pale ones are slower and look further away.
@@ -18,8 +20,26 @@ const CLOUDS = [
 
 // Two clouds sit exactly on the top border (half in Story, half in Family), each one a single cloud.
 const TOP_CLOUDS = [
-  { id: "t1", way: "rtl", edge: -3.25, w: 62, h: 6.5, o: 0.95, dur: 88, delay: 35 },
-  { id: "t2", way: "rtl", edge: -2.5, w: 44, h: 5, o: 0.8, dur: 102, delay: 80 },
+  {
+    id: "t1",
+    way: "rtl",
+    edge: -3.25,
+    w: 62,
+    h: 6.5,
+    o: 0.95,
+    dur: 88,
+    delay: 35,
+  },
+  {
+    id: "t2",
+    way: "rtl",
+    edge: -2.5,
+    w: 44,
+    h: 5,
+    o: 0.8,
+    dur: 102,
+    delay: 80,
+  },
 ] as const;
 
 // Section 3: the same sky as Story, carried on. Story’s gold line drops in through a slim gold arch, meets the two families
@@ -65,7 +85,7 @@ export function Family() {
       <Sparkles flip />
       <span className="f-arch" aria-hidden="true" />
       <span className="f-spine" aria-hidden="true">
-        <span className="f-spine-pearl" />
+        <span className="f-spine-pearl" data-pearl />
       </span>
       <div className="f-inner">
         <p className="f-invocation" data-reveal>
@@ -101,12 +121,61 @@ export function Family() {
             siblings={bride.siblings}
           />
         </div>
+        <div className="f-union" aria-hidden="true">
+          <svg
+            className="f-mandala"
+            viewBox="0 0 220 96"
+            fill="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="f-mandala-gold" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stopColor="#f3dfa3" />
+                <stop offset="0.5" stopColor="#c59b49" />
+                <stop offset="1" stopColor="#8f6b2e" />
+              </linearGradient>
+            </defs>
+            {/* Twin lineage threads curving from each family card into the sacred lotus */}
+            <path
+              className="f-lineage-thread"
+              d="M34 0 C34 40, 76 42, 110 56"
+              pathLength={1}
+            />
+            <path
+              className="f-lineage-thread"
+              d="M186 0 C186 40, 144 42, 110 56"
+              pathLength={1}
+            />
+            <path
+              className="f-union-arc"
+              d="M20 92 A90 76 0 0 1 200 92"
+              pathLength={1}
+            />
+            {/* Central 8-petal sacred lotus mandala */}
+            <g className="f-lotus" transform="translate(110 56)">
+              <circle r="21" className="f-lotus-ring" pathLength={1} />
+              <circle r="13" className="f-lotus-ring" pathLength={1} />
+              {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+                <path
+                  key={deg}
+                  className="f-lotus-petal"
+                  d="M0 -23 C6 -14, 6 -4, 0 0 C-6 -4, -6 -14, 0 -23 Z"
+                  transform={`rotate(${deg})`}
+                  pathLength={1}
+                />
+              ))}
+              <circle r="3.5" className="f-lotus-core" />
+            </g>
+          </svg>
+        </div>
         <FamilyKnot label={t.knot} />
         <p className="f-blessing" data-reveal>
           {inv.meaning}
         </p>
       </div>
-      <span className="f-tail" aria-hidden="true" />
+      <span className="f-tail" aria-hidden="true" data-pearl />
+      <FamilyPortraits />
+      <FamilyReveal />
       <OffscreenPause target="family" />
     </section>
   );

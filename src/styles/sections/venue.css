@@ -1,4 +1,4 @@
-/* Venue: map fills the top half, text info fills the bottom; the whole section fits one phone screen. */
+/* Venue: the map in an arch-shaped window with a thin gold line, then the name, address, two icons and the routes. */
 .venue {
   position: relative;
   min-height: 100cqh;
@@ -7,44 +7,190 @@
   grid-template-rows: auto 1fr;
   align-content: start;
   gap: 0;
-  /* fresh start: background removed, to be redesigned
-  background: var(--bg-venue);
-  --blend-from: var(--bg-celebrations);
-  */
+  background: linear-gradient(
+    180deg,
+    #fcfdfe 0%,
+    var(--bg-venue) 18%,
+    var(--bg-venue) 84%,
+    var(--bg-wishes) 100%
+  );
 }
 
-/* Google Maps embed fills the frame; the gold pin overlays it */
+/* Google Maps embed in an arch-shaped window; tinted blue and white; the gold pin sits on the venue */
 .v-frame {
   position: relative;
 }
+.v-tick {
+  position: absolute;
+  z-index: 2;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 0 solid rgb(184 146 74 / 0.7);
+  pointer-events: none;
+}
+.v-tick-tl {
+  top: -0.45rem;
+  left: -0.45rem;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.v-tick-tr {
+  top: -0.45rem;
+  right: -0.45rem;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.v-tick-bl {
+  bottom: -0.45rem;
+  left: -0.45rem;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+.v-tick-br {
+  bottom: -0.45rem;
+  right: -0.45rem;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
 .v-map {
   position: relative;
-  aspect-ratio: 4 / 3;
-  border-radius: 0.9rem;
+  isolation: isolate;
+  aspect-ratio: 6 / 5;
+  border-radius: 999px 999px 0.9rem 0.9rem;
   box-shadow:
     0 0 0 1px rgb(184 146 74 / 0.7),
-    0 0 0 6px var(--bg-venue, #edf3f6),
+    0 0 0 6px var(--ivory),
     0 0 0 7px rgb(184 146 74 / 0.4),
     0 18px 30px -18px rgb(23 54 79 / 0.45);
   overflow: hidden;
-  background: #8fd0db;
+  background: #d6e6f2;
+}
+html:not(.js) .v-map {
+  clip-path: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v-map {
+    clip-path: none;
+  }
 }
 .v-iframe {
   position: absolute;
   inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
   border: none;
+  pointer-events: none;
+  filter: saturate(0.3) contrast(0.95) brightness(1.06);
+}
+.v-map.is-explore .v-iframe {
+  pointer-events: auto;
+}
+/* the blue-and-white tint over the map */
+.v-tint {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #8fbbe0;
+  mix-blend-mode: color;
+  opacity: 0.85;
+  pointer-events: none;
 }
 
-/* Venue pin */
+/* Until the guest taps, a clear layer sits over the map so a swipe scrolls the page and does not move the map */
+.v-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: end center;
+  padding: 0 0 0.9rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.v-chip,
+.v-close {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.95);
+  color: var(--gold-deep);
+  box-shadow: 0 4px 12px -4px rgb(23 54 79 / 0.45);
+}
+.v-chip svg,
+.v-close svg {
+  width: var(--icon);
+  height: var(--icon);
+  stroke-width: 1.5;
+}
+.v-close {
+  position: absolute;
+  top: 0.75rem;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 20;
+  width: auto;
+  height: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgb(184 146 74 / 0.55);
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+/* when the guest explores the map, the pin steps aside: the map shows its own marker */
+.v-map.is-explore .v-pin,
+.v-map.is-explore .v-pin-shadow,
+.v-map.is-explore .v-ripple {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+/* If the map cannot load: the address instead */
+.v-fail {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 1.5rem;
+  text-align: center;
+  background: #f1f7fb;
+}
+.v-fail-text {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ink-soft);
+}
+.v-fail-address {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Venue pin: its tip is on the middle of the map, where the venue is */
 .v-pin {
   position: absolute;
   left: 50%;
-  top: 28%;
+  top: 50%;
   width: 2rem;
   translate: -50% -100%;
   filter: drop-shadow(0 3px 3px rgb(60 40 10 / 0.35));
+  pointer-events: none;
 }
 .v-pin svg {
   display: block;
@@ -53,15 +199,29 @@
 .v-pin-shadow {
   position: absolute;
   left: 50%;
-  top: 28%;
+  top: 50%;
   width: 1.1rem;
   height: 0.35rem;
   translate: -50% -50%;
   border-radius: 50%;
   background: rgb(30 40 20 / 0.35);
+  pointer-events: none;
+}
+/* two soft gold rings spreading from the pin */
+.v-ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.6rem;
+  height: 2.6rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px solid rgb(184 146 74 / 0.7);
+  opacity: 0;
+  pointer-events: none;
 }
 
-/* Simple content below */
+/* Simple content below — staggered reveals */
 .v-text {
   display: grid;
   justify-items: center;
@@ -74,6 +234,9 @@
   display: grid;
   justify-items: center;
   gap: 0.3rem;
+}
+.v-head[data-reveal] {
+  transition-delay: 0.3s;
 }
 .v-eyebrow {
   margin: 0;
@@ -140,6 +303,7 @@
 /* Getting there: horizontal swipe, one route at a time */
 .v-travel-carousel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 0.5rem;
   width: 100%;
@@ -179,27 +343,12 @@
   scroll-snap-stop: always;
   text-align: center;
 }
-.v-travel-dots {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-}
-.v-travel-dot {
-  width: 0.42rem;
-  height: 0.42rem;
-  padding: 0;
-  border: 1px solid rgb(184 146 74 / 0.75);
-  border-radius: 50%;
-  background: #fff;
-  cursor: pointer;
-}
-.v-travel-dot::after {
-  content: "";
-  position: absolute;
-  inset: -0.6rem;
-}
-.v-travel-dot.is-on {
-  background: var(--gold-light);
+.v-mode-icon {
+  width: var(--icon);
+  height: var(--icon);
+  margin-bottom: 0.1rem;
+  color: var(--gold-deep);
+  stroke-width: 1.4;
 }
 .v-mode {
   font-family: var(--font-figtree), system-ui, sans-serif;
@@ -233,6 +382,18 @@
   .v-map.is-live .v-pin-shadow {
     animation: v-shadow 0.9s var(--ease-silk) 0.8s both;
   }
+  .v-map.is-live .v-ripple {
+    animation: v-ring 3.6s ease-out 1.8s infinite;
+  }
+  .v-map.is-live .v-ripple-2 {
+    animation-delay: 3.6s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v-map {
+    clip-path: none;
+    transition: none;
+  }
 }
 @keyframes v-drop {
   from {
@@ -241,6 +402,16 @@
   }
   40% {
     opacity: 1;
+  }
+}
+@keyframes v-ring {
+  from {
+    opacity: 0.8;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
   }
 }
 @keyframes v-shadow {

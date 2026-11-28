@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { getScreen } from "@/lib/screen";
-import { playSound } from "@/lib/sound";
+import { playPearl } from "@/lib/sound";
 
 type Chapter = { when: string; title: string; text: string };
 
@@ -29,18 +29,24 @@ export function StoryTrail({ chapters }: { chapters: Chapter[] }) {
         screen.clientHeight * 0.64 -
         hostTop;
       // the line runs past the last memory to the section's end, where Family picks it up
-      const lh = fill.current?.parentElement?.clientHeight || host.clientHeight || 1;
+      const lh =
+        fill.current?.parentElement?.clientHeight || host.clientHeight || 1;
       const reach = Math.min(Math.max(tipY, 0), lh);
       if (fill.current) fill.current.style.transform = `scaleY(${reach / lh})`;
       items.current.forEach((el, i) => {
-        if (!el || shown.has(i)) return;
+        if (!el) return;
         const pearl = el.querySelector(".s-pearl");
         if (!pearl) return;
         const y = pearl.getBoundingClientRect().top - hostTop;
-        if (tipY < y) return;
-        shown.add(i);
-        el.classList.add("is-in");
-        if (!first) playSound("shell");
+        const reached = tipY >= y;
+        if (reached !== el.classList.contains("is-gold")) {
+          el.classList.toggle("is-gold", reached);
+          if (reached && !first) playPearl();
+        }
+        if (reached && !shown.has(i)) {
+          shown.add(i);
+          el.classList.add("is-in");
+        }
       });
       first = false;
     };

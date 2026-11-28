@@ -25,9 +25,24 @@
   inset: 0 0 auto 0;
   height: 70%;
   background:
-    linear-gradient(105deg, transparent 18%, rgb(255 255 255 / 0.7) 26%, transparent 34%),
-    linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.5) 46%, transparent 52%),
-    linear-gradient(105deg, transparent 62%, rgb(255 255 255 / 0.4) 66%, transparent 70%);
+    linear-gradient(
+      105deg,
+      transparent 18%,
+      rgb(255 255 255 / 0.7) 26%,
+      transparent 34%
+    ),
+    linear-gradient(
+      105deg,
+      transparent 40%,
+      rgb(255 255 255 / 0.5) 46%,
+      transparent 52%
+    ),
+    linear-gradient(
+      105deg,
+      transparent 62%,
+      rgb(255 255 255 / 0.4) 66%,
+      transparent 70%
+    );
   filter: blur(6px);
   opacity: 0.7;
   pointer-events: none;
@@ -78,6 +93,8 @@
   text-align: center;
   padding: 0 1.5rem;
 }
+
+/* ---------- Cinematic heading reveal ---------- */
 .s-heading {
   margin: 0;
   font-family: var(--font-pinyon), cursive;
@@ -90,6 +107,11 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
   padding-inline: 0.15em;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.4s var(--ease-silk);
+}
+.s-head.is-in .s-heading {
+  clip-path: inset(0 0 0 0);
 }
 .s-tagline {
   margin: 0;
@@ -97,6 +119,15 @@
   font-style: italic;
   font-size: 1.05rem;
   color: var(--ink-soft);
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition:
+    opacity 0.9s var(--ease-silk) 0.8s,
+    transform 0.9s var(--ease-silk) 0.8s;
+}
+.s-head.is-in .s-tagline {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* The trail: a fine gold line down the middle, filling as the guest scrolls */
@@ -117,16 +148,18 @@
   overflow: hidden;
   pointer-events: none;
 }
-/* A small light travelling slowly down the thread */
+/* A small light travelling slowly down the thread — wider band for visibility */
 .s-line::after {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(
     180deg,
-    transparent 44%,
-    rgb(255 244 200 / 0.95) 50%,
-    transparent 56%
+    transparent 40%,
+    rgb(255 244 200 / 0.95) 48%,
+    rgb(255 250 220 / 1) 50%,
+    rgb(255 244 200 / 0.95) 52%,
+    transparent 60%
   );
   transform: translateY(-100%);
 }
@@ -151,18 +184,17 @@
   height: 0.75rem;
   translate: -50% 0;
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 35% 30%,
-    #fffaf0,
-    var(--gold-light) 45%,
-    var(--gold)
-  );
-  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.75);
+  box-shadow: 0 1px 3px rgb(120 96 60 / 0.4);
   scale: 0.5;
   opacity: 0.45;
   transition:
     scale 0.8s var(--ease-silk),
-    opacity 0.8s var(--ease-silk);
+    opacity 0.8s var(--ease-silk),
+    box-shadow 0.8s var(--ease-silk),
+    --pa 0.7s ease,
+    --pb 0.7s ease,
+    --pc 0.7s ease,
+    --pd 0.7s ease;
 }
 .s-pearl::before,
 .s-pearl::after {
@@ -177,89 +209,24 @@
   scale: 1;
   opacity: 1;
 }
-
-/* Glass card, with a softly arched top and a small gold keystone */
-.s-card {
-  position: relative;
-  display: grid;
-  gap: 0.3rem;
-  width: 44%;
-  padding: 1.1rem 0.9rem 1rem;
-  border: 1px solid rgb(184 146 74 / 0.6);
-  border-radius: 1.6rem 1.6rem 0.9rem 0.9rem;
-  background: rgb(255 255 255 / 0.95);
+/* Pearl glow when gold */
+.s-chapter.is-gold .s-pearl {
   box-shadow:
-    0 18px 34px -14px rgb(18 58 100 / 0.55),
-    inset 0 1px 0 #fff;
-  text-align: center;
-  opacity: 0;
-  filter: blur(3px);
-  translate: 0 0.8rem;
-  transition:
-    opacity 0.9s var(--ease-silk),
-    filter 0.9s var(--ease-silk),
-    translate 0.9s var(--ease-silk);
-}
-.s-card::before {
-  content: "";
-  position: absolute;
-  top: -0.3rem;
-  left: 50%;
-  width: 0.5rem;
-  height: 0.5rem;
-  translate: -50% 0;
-  rotate: 45deg;
-  background: linear-gradient(135deg, #f0d98f, #b8924a);
-  box-shadow: 0 0 0 2px #fff;
-}
-.s-chapter.is-left .s-card {
-  margin-left: 4%;
-}
-.s-chapter.is-right .s-card {
-  margin-left: 52%;
-}
-.s-chapter.is-in .s-card {
-  opacity: 1;
-  filter: none;
-  translate: 0 0;
-}
-.s-when {
-  font-family: var(--font-pinyon), cursive;
-  font-size: clamp(2.2rem, 11.5cqw, 2.8rem);
-  line-height: 1.05;
-  color: var(--gold-deep);
-  background: linear-gradient(170deg, #7a5a22 0%, #a97f33 50%, #7a5a22 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  padding-inline: 0.1em;
-}
-.s-title {
-  margin: 0;
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-weight: 600;
-  font-size: 1.12rem;
-  line-height: 1.2;
-  color: var(--ink);
-}
-.s-text {
-  margin: 0;
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-style: italic;
-  font-weight: 500;
-  font-size: clamp(0.95rem, 4.2cqw, 1.05rem);
-  line-height: 1.35;
-  color: var(--ink-soft);
+    0 1px 3px rgb(120 96 60 / 0.4),
+    0 0 0.6rem rgb(184 146 74 / 0.5);
 }
 
-html:not(.js) .s-card {
-  opacity: 1;
-  filter: none;
-  translate: 0 0;
-}
+/* (the old timeline card rules were here; the cards, dates, titles and words are styled with the memories below) */
 html:not(.js) .s-pearl {
   scale: 1;
   opacity: 1;
+}
+html:not(.js) .s-heading {
+  clip-path: none;
+}
+html:not(.js) .s-tagline {
+  opacity: 1;
+  transform: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -289,12 +256,26 @@ html:not(.js) .s-pearl {
   .s-chapter.is-in .s-pearl::after {
     animation: s-ripple 2.6s ease-out 1.1s 2 both;
   }
+  /* Pearl glow pulse */
+  .s-chapter.is-gold .s-pearl {
+    animation: s-glow 2.4s ease-in-out infinite alternate;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .s-card,
   .s-pearl,
   .s-line-fill {
     transition: none;
+  }
+  .s-card {
+    clip-path: none;
+  }
+  .s-heading {
+    clip-path: none;
+  }
+  .s-tagline {
+    opacity: 1;
+    transform: none;
   }
 }
 @keyframes s-drift {
@@ -330,6 +311,18 @@ html:not(.js) .s-pearl {
     transform: scale(4.2);
   }
 }
+@keyframes s-glow {
+  from {
+    box-shadow:
+      0 1px 3px rgb(120 96 60 / 0.4),
+      0 0 0.4rem rgb(184 146 74 / 0.35);
+  }
+  to {
+    box-shadow:
+      0 1px 3px rgb(120 96 60 / 0.4),
+      0 0 0.9rem rgb(184 146 74 / 0.65);
+  }
+}
 
 /* Round buttons (also used by the Moments lightbox) */
 .s-arrow {
@@ -348,10 +341,220 @@ html:not(.js) .s-pearl {
   cursor: default;
 }
 .s-arrow svg {
-  width: 1.1rem;
+  width: var(--icon);
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* ---------- The memories: one arch-shaped frame, photographs that open inside it ---------- */
+.story {
+  padding-bottom: 4cqh;
+}
+.s-scroll {
+  position: relative;
+  z-index: 1;
+  --stage-w: min(80cqw, 19.5rem);
+  --stage-h: min(52cqh, 26rem);
+  --stage-top: 3cqh;
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 1.5rem;
+}
+/* With no scripting or no motion, every memory is shown one below the other */
+.s-panel {
+  display: contents;
+}
+.s-arch,
+.s-dots {
+  display: none;
+}
+.s-stage {
+  display: grid;
+  gap: 2.5rem;
+}
+.s-ch {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+}
+.s-photo {
+  position: relative;
+  margin: 0;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  border-radius: 999px 999px 1rem 1rem;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f4f9fd, #cfe3f1);
+  box-shadow: 0 18px 34px -14px rgb(18 58 100 / 0.5);
+}
+.s-img {
+  object-fit: cover;
+}
+.s-blank {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #ffffff, #cfe3f1);
+}
+.s-card {
+  position: relative;
+  width: min(86cqw, 22rem);
+  padding: 1.1rem 1rem 1rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  border: 1px solid rgb(184 146 74 / 0.6);
+  border-radius: 1.6rem 1.6rem 0.9rem 0.9rem;
+  background: rgb(255 255 255 / 0.95);
+  box-shadow:
+    0 18px 34px -14px rgb(18 58 100 / 0.5),
+    inset 0 1px 0 #fff;
+  text-align: center;
+}
+.s-card::before {
+  content: "";
+  position: absolute;
+  top: -0.3rem;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  translate: -50% 0;
+  rotate: 45deg;
+  background: linear-gradient(135deg, #f0d98f, #b8924a);
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* With motion: one unified arched frame fixed on screen while the memories go by */
+.s-scroll.is-scrolly {
+  display: block;
+  height: calc(100cqh + (var(--n) - 1) * 88cqh);
+  margin-top: 0;
+}
+.is-scrolly .s-panel {
+  display: block;
+  position: sticky;
+  top: 0;
+  height: 100cqh;
+  overflow: hidden;
+  overflow: clip;
+}
+.is-scrolly .s-stage {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.is-scrolly .s-ch {
+  position: absolute;
+  left: 50%;
+  top: var(--stage-top);
+  translate: -50% 0;
+  width: min(84cqw, 20.5rem);
+  display: grid;
+  grid-template-rows: min(44cqh, 21rem) auto;
+  border-radius: 999px 999px 1.15rem 1.15rem;
+  border: 1px solid rgb(184 146 74 / 0.65);
+  background: rgb(255 255 255 / 0.96);
+  box-shadow:
+    0 20px 38px -16px rgb(18 58 100 / 0.52),
+    inset 0 1px 0 #fff;
+  overflow: hidden;
+}
+.is-scrolly .s-photo {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+}
+.is-scrolly .s-card {
+  width: 100%;
+  min-height: 9.2rem;
+  padding: 0.95rem 1.05rem 1.15rem;
+  align-content: center;
+  border: 0;
+  border-top: 1px solid rgb(184 146 74 / 0.28);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.is-scrolly .s-card::before {
+  display: none;
+}
+/* one unified frame stays on screen; only the image and words inside it change */
+.is-scrolly .s-ch + .s-ch {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+/* the gold arch around the frame, drawn by scrolling */
+.is-scrolly .s-arch {
+  display: block;
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--stage-top) - 0.45rem);
+  left: 50%;
+  translate: -50% 0;
+  width: calc(var(--stage-w) + 0.9rem);
+  height: calc(var(--stage-h) + 0.9rem);
+  overflow: visible;
+  pointer-events: none;
+}
+/* (no non-scaling-stroke here: it would make the dash ignore pathLength) */
+.s-arch path {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.34;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.s-arch path + path {
+  opacity: 0.55;
+}
+.is-scrolly .s-dots {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 3.2cqh;
+  translate: -50% 0;
+  display: flex;
+  gap: 1.4rem;
+}
+.s-dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgb(120 96 60 / 0.4);
+  cursor: pointer;
+}
+.s-when {
+  font-family: var(--font-pinyon), cursive;
+  font-size: clamp(2.4rem, 12cqw, 3rem);
+  line-height: 1.05;
+  color: #8f6b2e;
+  background: linear-gradient(170deg, #6a4a14 0%, #8f6b2e 50%, #6a4a14 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding-inline: 0.1em;
+}
+.s-title {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-weight: 600;
+  font-size: 1.2rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.s-text {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
 }

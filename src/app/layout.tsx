@@ -3,9 +3,11 @@ import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
 import type { Metadata, Viewport } from "next";
 import { Paper } from "@/components/shell/background/Paper";
+import { PearlThread } from "@/components/shell/effects/PearlThread";
 // fresh start: floating light dots and light leaks are off
 // import { Bokeh } from "@/components/shell/effects/Bokeh";
 // import { LightLeaks } from "@/components/shell/effects/LightLeaks";
+import { PearlWatcher } from "@/components/shell/effects/PearlWatcher";
 import { Reveal } from "@/components/shell/effects/Reveal";
 import { SoundButton } from "@/components/shell/effects/SoundButton";
 import { formatLongDate } from "@/lib/dates";
@@ -57,7 +59,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               {/* <LightLeaks /> */}
               {/* <Bokeh /> */}
               <SoundButton />
+              <PearlThread />
               <Reveal />
+              <PearlWatcher />
             </div>
           </div>
         </div>

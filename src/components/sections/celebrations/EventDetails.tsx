@@ -60,23 +60,23 @@ export function EventDetails({
       <div className="e-icons">
         <button
           type="button"
-          className="e-icon"
+          className="e-pill"
           onClick={save}
           aria-label={t.addToCalendar}
-          title={t.addToCalendar}
         >
           <CalendarPlus aria-hidden="true" />
+          <span>{t.addToCalendar}</span>
         </button>
         <a
-          className="e-icon"
+          className="e-pill"
           href={mapsUrl(e.venue.mapsQuery)}
           target="_blank"
           rel="noreferrer"
           onClick={() => playSound("tap")}
           aria-label={t.directions}
-          title={t.directions}
         >
           <Navigation aria-hidden="true" />
+          <span>{t.directions}</span>
         </a>
       </div>
     </div>
