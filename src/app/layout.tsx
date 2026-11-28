@@ -5,9 +5,7 @@ import type { Metadata, Viewport } from "next";
 import { Paper } from "@/components/shell/background/Paper";
 import { Caustics } from "@/components/shell/background/Caustics";
 import { PearlThread } from "@/components/shell/effects/PearlThread";
-// fresh start: floating light dots and light leaks are off
-// import { Bokeh } from "@/components/shell/effects/Bokeh";
-// import { LightLeaks } from "@/components/shell/effects/LightLeaks";
+
 import { PearlWatcher } from "@/components/shell/effects/PearlWatcher";
 import { Reveal } from "@/components/shell/effects/Reveal";
 import { SoundButton } from "@/components/shell/effects/SoundButton";
@@ -59,8 +57,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Paper />
               <div id={SCREEN_ID}>{children}</div>
               <Caustics />
-              {/* <LightLeaks /> */}
-              {/* <Bokeh /> */}
               <Header />
               <SoundButton />
               <PearlThread />

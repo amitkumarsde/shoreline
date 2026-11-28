@@ -2,10 +2,11 @@
 
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
-import { Hand, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { getScreen } from "@/lib/screen";
 import { playSound } from "@/lib/sound";
+import { VenueActions } from "./VenueActions";
 
 // The venue on a Google Maps embed (no API key needed), shown in an arch-shaped window with a thin gold line.
 // The map is tinted blue and white to match the card. It does not catch the guest's finger until they tap it,
@@ -100,12 +101,14 @@ export function VenueMap() {
             playSound("tap");
             setExplore(true);
           }}
-        >
-          <span className="v-chip">
-            <Hand aria-hidden="true" />
-          </span>
-        </button>
+        />
       )}
+      <VenueActions
+        className="v-map-actions"
+        address={`${main.venue.name}, ${main.venue.address}`}
+        mapsQuery={main.venue.mapsQuery}
+        t={templateData.labels.venue}
+      />
       {explore && (
         <button
           type="button"

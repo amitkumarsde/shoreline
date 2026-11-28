@@ -2,7 +2,7 @@
 .moments {
   position: relative;
   min-height: 100cqh;
-  padding: 9cqh 0 10cqh;
+  padding: var(--section-py) 0;
   display: grid;
   align-content: center;
   justify-items: center;
@@ -62,8 +62,8 @@
 .mo-stream-down {
   animation: mo-down 24s linear infinite;
 }
-.mo-marquee:hover .mo-stream,
-.mo-marquee:active .mo-stream {
+.mo-col:hover .mo-stream,
+.mo-col:active .mo-stream {
   animation-play-state: paused;
 }
 @keyframes mo-up {
@@ -136,6 +136,9 @@
   width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
+}
+.mo-img {
+  object-fit: cover;
 }
 .mo-art {
   display: block;

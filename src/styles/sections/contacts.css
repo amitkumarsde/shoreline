@@ -1,17 +1,12 @@
-/* Contacts: pale sand; each person separated by a fine gold line. One screen. */
+/* Contacts: soft coastal mist matching the rest of the page. */
 .contacts {
   position: relative;
-  min-height: 100cqh;
-  padding: 8cqh 1.5rem 9cqh;
+  padding: var(--section-py) 1.5rem;
   display: grid;
   align-content: center;
   justify-items: center;
   gap: 1.2rem;
-  background: linear-gradient(
-    180deg,
-    var(--bg-contacts) 0%,
-    #eadcc7 100%
-  );
+  background: linear-gradient(180deg, var(--bg-contacts) 0%, #e3eef5 100%);
   scroll-snap-align: start;
 }
 .ct-list {

@@ -2,7 +2,7 @@
 .closing {
   position: relative;
   min-height: 100cqh;
-  padding: 10cqh 16cqw 9cqh;
+  padding: var(--section-py) 16cqw;
   display: grid;
   align-content: center;
   justify-items: center;

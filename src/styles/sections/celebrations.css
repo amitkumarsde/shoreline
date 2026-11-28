@@ -2,7 +2,7 @@
 .celebrations {
   position: relative;
   min-height: 100cqh;
-  padding: 7cqh 1.25rem 9cqh;
+  padding: var(--section-py) 1.25rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: center;

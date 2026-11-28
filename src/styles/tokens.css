@@ -25,8 +25,11 @@
   --bg-wishes: #dce9f1;
   --bg-rsvp: #f8f1e6;
   --bg-moments: #fdfcfa;
-  --bg-contacts: #efe6d8;
+  --bg-contacts: #edf3f6;
   --bg-closing: #1f4a6b;
+
+  /* Fixed vertical spacing (top & bottom) shared across sections */
+  --section-py: 4rem;
 
   /* every icon in the card is this size */
   --icon: 1.1rem;

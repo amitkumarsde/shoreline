@@ -93,16 +93,14 @@ export const templateData: TemplateData = {
   credit: "Woven with love by Utsavy",
 
   invocation: {
-    line: "Om Shri Ganeshaya Namah",
-    shloka:
-      "Vakratunda Mahakaya, Suryakoti Samaprabha. Nirvighnam Kuru Me Deva, Sarvakaryeshu Sarvada.",
-    meaning:
-      "O Lord of the curved trunk, bright as a million suns, clear our path and bless every beginning.",
+    line: "With love and grateful hearts",
+    shloka: "Where two lives meet like water and shore, may every day ahead be gentle, luminous, and whole.",
+    meaning: "Celebrating the union of two families and a lifetime together.",
   },
 
   opening: {
     heading: "A wedding on the shore",
-    hint: "Slip off your shoes. The tide is coming in.",
+    hint: "Take a quiet breath. Our celebration begins.",
     openButton: "Open the invitation",
     musicOn: "Play the waves",
     musicOff: "Hush the waves",
@@ -112,7 +110,7 @@ export const templateData: TemplateData = {
   nav: { menu: "Menu", close: "Close", back: "Back to shore" },
 
   notFound: {
-    title: "This tide took a wrong turn",
+    title: "This path drifted off course",
     text: "The link may be old or mistyped. Head back to the shore.",
     home: "Back to the invitation",
   },
@@ -129,7 +127,7 @@ export const templateData: TemplateData = {
     story: {
       eyebrow: "Our story",
       title: "Where our waves first met",
-      tagline: "Two hearts, one tide.",
+      tagline: "Two hearts, one horizon.",
       next: "Next memory",
       previous: "Previous memory",
     },
@@ -146,7 +144,7 @@ export const templateData: TemplateData = {
       knot: "Tie the knot again",
     },
     countdown: {
-      eyebrow: "Until the tide turns",
+      eyebrow: "Counting the moments",
       title: "Every wave brings us closer",
       days: "Days",
       hours: "Hours",
@@ -197,7 +195,7 @@ export const templateData: TemplateData = {
       deadline: "Please reply by",
       success: "Wonderful. We will save you a spot by the water.",
       declined: "You will be missed. Thank you for letting us know.",
-      closed: "The tide has gone out on replies. Please call us.",
+      closed: "Replies have now closed. Please call us.",
     },
     moments: {
       eyebrow: "Our moments",

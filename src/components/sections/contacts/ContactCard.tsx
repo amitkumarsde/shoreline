@@ -52,19 +52,6 @@ export function ContactCard({
         <span className="ct-name">{c.name}</span>
         <span className="ct-role">
           {c.relation}
-          <span className={`ct-copy-pill${copied ? " is-copied" : ""}`}>
-            {copied ? (
-              <>
-                <Check size={10} strokeWidth={2.2} aria-hidden="true" />
-                Copied
-              </>
-            ) : (
-              <>
-                <Copy size={10} strokeWidth={1.8} aria-hidden="true" />
-                {c.phone}
-              </>
-            )}
-          </span>
         </span>
       </button>
       <a

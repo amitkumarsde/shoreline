@@ -4,8 +4,9 @@
   position: relative;
   isolation: isolate;
   min-height: 100cqh;
-  padding: 9cqh 0 10cqh;
+  padding: var(--section-py) 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
   justify-items: center;
   gap: 1.8rem;
@@ -31,12 +32,16 @@
 }
 .wi-wrap {
   width: 100%;
+  min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
 }
 .wi-block {
   width: 100%;
+  min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 1.1rem;
 }
@@ -104,7 +109,10 @@
 .wi-string {
   position: relative;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   height: 3.8rem;
+  overflow: hidden;
 }
 .wi-curve {
   position: absolute;
@@ -247,6 +255,7 @@
   height: 0.95rem;
 }
 .wi-sent-box {
+  width: min(86cqw, 20rem);
   display: grid;
   justify-items: center;
   gap: 0.75rem;
@@ -254,11 +263,14 @@
 .wi-sent {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.5rem 1rem;
-  border-radius: 999px;
-  border: 1px solid rgb(184 146 74 / 0.4);
-  background: rgb(255 253 248 / 0.92);
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.65rem 1.1rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgb(184 146 74 / 0.42);
+  background: rgb(255 253 248 / 0.94);
+  box-shadow: 0 8px 20px -12px rgb(120 70 90 / 0.22);
   color: var(--gold-deep);
 }
 .wi-sent svg {

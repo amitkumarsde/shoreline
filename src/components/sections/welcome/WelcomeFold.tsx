@@ -63,19 +63,21 @@ export function WelcomeFold() {
           },
         });
         tl.add(() => playSound("page"), 0)
-          // the seal gives way
+          // the seal gives way and the two cloud banks part left and right
           .to(
             q(".w-seal"),
             { scale: 1.8, opacity: 0, duration: 0.8, ease: "power2.out" },
             0,
           )
-          // the doors open outward in 3D; their inner edges darken as they turn away
-          .to(q(".w-door-l"), { rotateY: -114, duration: 2.2 }, 0.2)
-          .to(q(".w-door-r"), { rotateY: 114, duration: 2.2 }, 0.2)
           .to(
-            q(".w-shade"),
-            { opacity: 0.7, duration: 1.4, ease: "power2.in" },
-            0.2,
+            q(".w-cloud-gate-l"),
+            { xPercent: -108, opacity: 0, duration: 2.2 },
+            0.18,
+          )
+          .to(
+            q(".w-cloud-gate-r"),
+            { xPercent: 108, opacity: 0, duration: 2.2 },
+            0.18,
           )
           // the camera pulls back from the scene while the arch widens out from the middle
           .to(
@@ -157,13 +159,15 @@ export function WelcomeFold() {
 
   return (
     <div ref={root} className="w-fold" aria-hidden="true">
-      <div className="w-door w-door-l">
-        <i className="w-door-in" />
-        <i className="w-shade" />
+      <div className="w-cloud-gate w-cloud-gate-l">
+        <span className="w-cg-puff w-cg-a" />
+        <span className="w-cg-puff w-cg-b" />
+        <span className="w-cg-puff w-cg-c" />
       </div>
-      <div className="w-door w-door-r">
-        <i className="w-door-in" />
-        <i className="w-shade" />
+      <div className="w-cloud-gate w-cloud-gate-r">
+        <span className="w-cg-puff w-cg-a" />
+        <span className="w-cg-puff w-cg-b" />
+        <span className="w-cg-puff w-cg-c" />
       </div>
       <span className="w-seal" data-pearl />
     </div>

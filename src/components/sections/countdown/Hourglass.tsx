@@ -27,7 +27,14 @@ const HALF = 0.5;
 const MARGIN = 9;
 const ROW = 4;
 
-type Slot = { x: number; y: number; kind: Kind; rot: number; s: number };
+type Slot = {
+  x: number;
+  y: number;
+  kind: Kind;
+  rot: number;
+  s: number;
+  phase: number;
+};
 type Flyer = {
   /** where across the glass it floats: -1 is the left wall, 0 the middle, 1 the right wall */
   u: number;
@@ -72,7 +79,8 @@ function makeSlots(
           y: sy,
           kind: pickKind(r),
           rot: r() * Math.PI * 2,
-          s: 0.78 + r() * 0.26,
+          s: 0.95 + r() * 0.25,
+          phase: r() * Math.PI * 2,
         });
     }
     for (let i = line.length - 1; i > 0; i--) {
@@ -187,23 +195,30 @@ export function Hourglass({
     const nTop = Math.round(HALF * topSlots.length);
     const nBot = Math.round(HALF * botSlots.length);
 
-    // the two piles never change, so they are painted once
-    const put = (c: CanvasRenderingContext2D, s: Slot) => {
+    // Draw both piles with a slow, gentle float inside the glass.
+    const put = (c: CanvasRenderingContext2D, s: Slot, t: number) => {
+      const dx = Math.sin(t * 0.55 + s.phase) * 2.2;
+      const dy = Math.cos(t * 0.45 + s.phase * 1.3) * 1.6;
+      const drot = Math.sin(t * 0.35 + s.phase) * 0.1;
       c.save();
-      c.translate(s.x, s.y);
-      c.rotate(s.rot);
+      c.translate(s.x + dx, s.y + dy);
+      c.rotate(s.rot + drot);
       c.scale(s.s, s.s);
       c.drawImage(sprites[s.kind], -SPRITE / 2, -SPRITE / 2, SPRITE, SPRITE);
       c.restore();
     };
-    g.save();
-    g.clip(topPath);
-    for (let i = nTop - 1; i >= 0; i--) put(g, topSlots[i]);
-    g.restore();
-    g.save();
-    g.clip(botPath);
-    for (let i = nBot - 1; i >= 0; i--) put(g, botSlots[i]);
-    g.restore();
+    const drawPiles = (t: number) => {
+      g.clearRect(0, 0, GLASS_W, GLASS_H);
+      g.save();
+      g.clip(topPath);
+      for (let i = nTop - 1; i >= 0; i--) put(g, topSlots[i], t);
+      g.restore();
+      g.save();
+      g.clip(botPath);
+      for (let i = nBot - 1; i >= 0; i--) put(g, botSlots[i], t);
+      g.restore();
+    };
+    drawPiles(0);
 
     const flyers: Flyer[] = [];
     const fr = rng(99);
@@ -240,7 +255,7 @@ export function Hourglass({
       fg.globalAlpha = Math.max(0, Math.min(1, f.alpha));
       fg.translate(f.x, f.y);
       fg.rotate(f.rot);
-      fg.scale(0.9, 0.9);
+      fg.scale(1, 1);
       fg.drawImage(sprites[f.kind], -SPRITE / 2, -SPRITE / 2, SPRITE, SPRITE);
       fg.restore();
     };
@@ -279,6 +294,7 @@ export function Hourglass({
         if (!done) release();
       }
       clearFly();
+      drawPiles(now * 0.001);
       for (let i = flyers.length - 1; i >= 0; i--) {
         const f = flyers[i];
         f.age += dt;

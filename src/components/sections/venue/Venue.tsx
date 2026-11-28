@@ -1,7 +1,6 @@
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
-import { ShoreBorder } from "@/components/ui/ShoreBorder";
-import { VenueActions } from "./VenueActions";
+import { SectionTitle } from "@/components/ui/SectionTitle";
 import { VenueMap } from "./VenueMap";
 import { VenueMotion } from "./VenueMotion";
 import { VenueTravel } from "./VenueTravel";
@@ -16,7 +15,6 @@ export function Venue() {
   const v = main.venue;
   return (
     <section id="venue" className="venue" aria-labelledby="venue-title">
-      <ShoreBorder fromColor="var(--bg-celebrations)" />
       <div className="v-frame">
         <span className="v-tick v-tick-tl" aria-hidden="true" />
         <span className="v-tick v-tick-tr" aria-hidden="true" />
@@ -25,18 +23,10 @@ export function Venue() {
         <VenueMap />
       </div>
       <div className="v-text">
-        <header className="v-head" data-reveal>
-          <p className="v-eyebrow">{t.eyebrow}</p>
-          <h2 id="venue-title" className="v-name">
-            {v.name}
-          </h2>
+        <div className="v-head" data-reveal>
+          <SectionTitle id="venue-title" eyebrow={t.eyebrow} title={v.name} />
           <p className="v-address">{v.address}</p>
-        </header>
-        <VenueActions
-          address={`${v.name}, ${v.address}`}
-          mapsQuery={v.mapsQuery}
-          t={t}
-        />
+        </div>
         <VenueTravel routes={travel} title={t.getThere} />
       </div>
       <VenueMotion />

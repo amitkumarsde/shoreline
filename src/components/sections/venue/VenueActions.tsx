@@ -10,10 +10,12 @@ export function VenueActions({
   address,
   mapsQuery,
   t,
+  className = "e-icons v-actions",
 }: {
   address: string;
   mapsQuery: string;
   t: { directions: string; copyAddress: string; copied: string };
+  className?: string;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -29,10 +31,10 @@ export function VenueActions({
   };
 
   return (
-    <div className="e-icons v-actions">
+    <div className={className}>
       <button
         type="button"
-        className="e-icon"
+        className="v-map-icon"
         onClick={copy}
         aria-label={copied ? t.copied : t.copyAddress}
         title={copied ? t.copied : t.copyAddress}
@@ -40,7 +42,7 @@ export function VenueActions({
         {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
       </button>
       <a
-        className="e-icon"
+        className="v-map-icon"
         href={mapsUrl(mapsQuery)}
         target="_blank"
         rel="noreferrer"

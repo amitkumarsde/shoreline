@@ -3,7 +3,7 @@
   position: relative;
   height: 100cqh;
   min-height: 34rem;
-  padding: 11cqh 1rem 3cqh;
+  padding: var(--section-py) 1rem;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   justify-items: center;
@@ -229,13 +229,7 @@
   pointer-events: none;
 }
 .c-days {
-  top: 9.5%;
-  padding: 0.25rem 0.9rem;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.72);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgb(184 146 74 / 0.28);
+  top: 6%;
 }
 .c-days .c-number {
   font-size: clamp(2.4rem, 13cqw, 3.1rem);
@@ -243,15 +237,13 @@
 .c-clockwrap {
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 52%;
+  width: 64%;
   aspect-ratio: 1;
   border-radius: 50%;
-  padding: 3%;
-  background: radial-gradient(circle, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12));
-  box-shadow:
-    0 0 0 1px rgb(184 146 74 / 0.45),
-    0 0 0 4px rgb(255 255 255 / 0.55),
-    0 10px 24px -8px rgb(23 54 79 / 0.35);
+  padding: 0;
+  background: transparent;
+  border: 1px solid rgb(184 146 74 / 0.55);
+  box-shadow: none;
 }
 .c-clock,
 .c-clock svg {
@@ -266,17 +258,10 @@
   transition: transform 0.32s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 .c-hms {
-  top: 75%;
+  top: 79%;
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
-  padding: 0.4rem 0.9rem;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.76);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgb(184 146 74 / 0.32);
-  box-shadow: 0 8px 18px -10px rgb(23 54 79 / 0.22);
 }
 .c-hms .c-number {
   font-size: clamp(1.4rem, 7cqw, 1.8rem);
@@ -302,7 +287,7 @@
   font-weight: 500;
   font-size: clamp(2rem, 10cqw, 2.6rem);
   line-height: 1;
-  color: var(--ink);
+  color: var(--gold-deep);
   font-variant-numeric: lining-nums tabular-nums;
 }
 .c-digit {

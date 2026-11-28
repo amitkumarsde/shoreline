@@ -81,7 +81,7 @@ export const userData: UserData = {
     siblings: ["Ishaan Rai"],
     contact: {
       name: "Ishaan Rai",
-      relation: "Brother of the bride",
+      relation: "Bride's brother",
       phone: "+919800000001",
       whatsapp: "+919800000001",
     },
@@ -95,7 +95,7 @@ export const userData: UserData = {
     siblings: ["Tara Raj"],
     contact: {
       name: "Tara Raj",
-      relation: "Sister of the groom",
+      relation: "Groom's sister",
       phone: "+919800000002",
       whatsapp: "+919800000002",
     },
@@ -209,7 +209,7 @@ export const userData: UserData = {
     },
     {
       when: "2020",
-      title: "Letters and tides",
+      title: "Letters across the miles",
       text: "Two cities, endless late-night calls.",
     },
     {

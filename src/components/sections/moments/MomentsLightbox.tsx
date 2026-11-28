@@ -68,7 +68,7 @@ export function MomentsLightbox(p: {
           setZoomed((z) => !z);
         }}
       >
-        <MomentPlate index={at} />
+        <MomentPlate index={at} sizes="(min-width: 600px) 320px, 84vw" />
         <figcaption>{m.alt}</figcaption>
       </figure>
       <div className="mo-strip" aria-label="Jump to moment">

@@ -107,8 +107,8 @@ export function Clock({ totalSeconds }: { totalSeconds: number }) {
           </linearGradient>
         </defs>
 
-        {/* clear glass face, the sand shows through */}
-        <circle cx="100" cy="100" r="90" fill="url(#k-face)" />
+        {/* transparent glass face, the hourglass & petals show through */}
+        <circle cx="100" cy="100" r="90" fill="none" />
 
         {/* engraved marks */}
         <g stroke="#2a4660" strokeLinecap="round">
@@ -124,15 +124,6 @@ export function Clock({ totalSeconds }: { totalSeconds: number }) {
             />
           ))}
         </g>
-        <circle
-          cx="100"
-          cy="100"
-          r="86.5"
-          fill="none"
-          stroke="#2a4660"
-          strokeOpacity=".35"
-          strokeWidth=".6"
-        />
 
         {/* roman numerals, set radially like the pocket watch */}
         <g

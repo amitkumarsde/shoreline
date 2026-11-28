@@ -2,11 +2,11 @@
 .venue {
   position: relative;
   min-height: 100cqh;
-  padding: 4cqh 6cqw 5cqh;
+  padding: var(--section-py) 6cqw;
   display: grid;
   grid-template-rows: auto 1fr;
   align-content: start;
-  gap: 0;
+  gap: 1.5rem;
   background: linear-gradient(
     180deg,
     #fcfdfe 0%,
@@ -19,14 +19,12 @@
 /* Google Maps embed in an arch-shaped window; tinted blue and white; the gold pin sits on the venue */
 .v-frame {
   position: relative;
+  width: 100%;
+  max-width: 20rem;
+  margin: 0 auto;
 }
 .v-tick {
-  position: absolute;
-  z-index: 2;
-  width: 1.1rem;
-  height: 1.1rem;
-  border: 0 solid rgb(184 146 74 / 0.7);
-  pointer-events: none;
+  display: none;
 }
 .v-tick-tl {
   top: -0.45rem;
@@ -55,13 +53,10 @@
 .v-map {
   position: relative;
   isolation: isolate;
-  aspect-ratio: 6 / 5;
-  border-radius: 999px 999px 0.9rem 0.9rem;
-  box-shadow:
-    0 0 0 1px rgb(184 146 74 / 0.7),
-    0 0 0 6px var(--ivory),
-    0 0 0 7px rgb(184 146 74 / 0.4),
-    0 18px 30px -18px rgb(23 54 79 / 0.45);
+  aspect-ratio: 4 / 3;
+  border-radius: 0.9rem;
+  border: 1px solid rgb(184 146 74 / 0.7);
+  box-shadow: 0 18px 30px -18px rgb(23 54 79 / 0.35);
   overflow: hidden;
   background: #d6e6f2;
 }
@@ -109,22 +104,52 @@ html:not(.js) .v-map {
   background: none;
   cursor: pointer;
 }
-.v-chip,
 .v-close {
   display: grid;
   place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
   border-radius: 50%;
   background: rgb(255 255 255 / 0.95);
   color: var(--gold-deep);
   box-shadow: 0 4px 12px -4px rgb(23 54 79 / 0.45);
 }
-.v-chip svg,
 .v-close svg {
-  width: var(--icon);
-  height: var(--icon);
-  stroke-width: 1.5;
+  width: 0.95rem;
+  height: 0.95rem;
+  stroke-width: 1.6;
+}
+.v-map-actions {
+  position: absolute;
+  inset: auto 0.65rem 0.65rem auto;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.v-map-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgb(184 146 74 / 0.55);
+  background: rgb(255 252 245 / 0.94);
+  color: var(--gold-deep);
+  box-shadow: 0 2px 8px -2px rgb(23 54 79 / 0.28);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    transform 0.2s var(--ease-silk),
+    background 0.2s;
+}
+.v-map-icon:active {
+  transform: scale(0.94);
+}
+.v-map-icon svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  stroke-width: 1.6;
 }
 .v-close {
   position: absolute;
@@ -227,7 +252,7 @@ html:not(.js) .v-map {
   justify-items: center;
   align-content: center;
   gap: 0.6rem;
-  padding: 1.4rem 1rem 0;
+  padding: 0 1rem;
   text-align: center;
 }
 .v-head {
@@ -268,6 +293,25 @@ html:not(.js) .v-map {
   justify-content: center;
   max-width: 100%;
   gap: 0.5rem;
+}
+.v-actions .e-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--gold-deep);
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-silk);
+}
+.v-actions .e-icon:active {
+  transform: scale(0.94);
+}
+.v-actions .e-icon svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  stroke-width: 1.6;
 }
 
 /* Shared button style for venue action buttons */
@@ -344,11 +388,11 @@ html:not(.js) .v-map {
   text-align: center;
 }
 .v-mode-icon {
-  width: var(--icon);
-  height: var(--icon);
+  width: 0.95rem;
+  height: 0.95rem;
   margin-bottom: 0.1rem;
   color: var(--gold-deep);
-  stroke-width: 1.4;
+  stroke-width: 1.6;
 }
 .v-mode {
   font-family: var(--font-figtree), system-ui, sans-serif;

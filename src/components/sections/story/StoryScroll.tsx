@@ -1,12 +1,13 @@
 "use client";
 
-import umbrella from "@content/images/story/1-umbrella.webp";
-import lodhi from "@content/images/story/2-lodhi.webp";
-import sketch from "@content/images/story/3-sketch.webp";
-import roka from "@content/images/story/4-roka.webp";
+import hello from "@content/images/story/1-hello.png";
+import letters from "@content/images/story/2-letters.png";
+import stars from "@content/images/story/3-stars.png";
+import forever from "@content/images/story/4-forever.png";
 import { useGSAP } from "@gsap/react";
 import Image from "next/image";
 import { useRef } from "react";
+import { SectionTitle } from "@/components/ui/SectionTitle";
 import { motion, reduced } from "@/lib/motion";
 import { getScreen } from "@/lib/screen";
 import { playPearl } from "@/lib/sound";
@@ -14,7 +15,7 @@ import { playPearl } from "@/lib/sound";
 type Chapter = { when: string; title: string; text: string };
 
 // The photograph for each memory, in order. A memory with no photograph shows a soft white-and-blue frame instead.
-const PHOTOS = [umbrella, lodhi, sketch, roka];
+const PHOTOS = [hello, letters, stars, forever];
 
 // How each photograph takes the place of the one before it: a different mask every time.
 const REVEAL = [
@@ -28,7 +29,15 @@ const REVEAL = [
 // photograph opens inside it through its own mask while the one before slowly pushes past, and the date, title and
 // words change in step with it. It is plain sticky scrolling (the page never stops), and with no motion or no
 // script every memory simply shows one below the other.
-export function StoryScroll({ chapters }: { chapters: Chapter[] }) {
+export function StoryScroll({
+  chapters,
+  eyebrow,
+  tagline,
+}: {
+  chapters: Chapter[];
+  eyebrow: string;
+  tagline: string;
+}) {
   const root = useRef<HTMLDivElement>(null);
   const n = chapters.length;
 
@@ -55,9 +64,9 @@ export function StoryScroll({ chapters }: { chapters: Chapter[] }) {
         }
       });
 
-      // the arrival: the arch draws itself and the whole frame settles in as the story comes up from Welcome
+      // the arrival: the circular ring draws itself and the whole frame settles in as the story comes up from Welcome
       g.fromTo(
-        q(".s-arch path"),
+        q(".s-arch circle"),
         { strokeDashoffset: 1 },
         {
           strokeDashoffset: 0,
@@ -87,18 +96,25 @@ export function StoryScroll({ chapters }: { chapters: Chapter[] }) {
         },
       );
 
-      // the memories, scrubbed by scroll
+      // the memories, scrubbed by scroll with start/end dwell so first & last chapters settle before unsticking
       let shown = 0;
       const dots = q(".s-dot") as HTMLElement[];
+      const START_DWELL = 0.25;
+      const END_DWELL = 0.35;
       const tl = g.timeline({
         defaults: { ease: "power2.inOut" },
         scrollTrigger: {
           trigger: el,
           start: "top top",
           end: "bottom bottom",
-          scrub: 0.8,
+          scrub: 0.35,
           onUpdate: (self) => {
-            const at = Math.round(self.progress * (n - 1));
+            const span = n - 1 + START_DWELL + END_DWELL;
+            const local = Math.max(
+              0,
+              Math.min(n - 1, self.progress * span - START_DWELL),
+            );
+            const at = Math.round(local);
             for (const [i, d] of dots.entries()) {
               d.classList.toggle("is-gold", i <= at);
             }
@@ -110,10 +126,11 @@ export function StoryScroll({ chapters }: { chapters: Chapter[] }) {
         },
       });
       dots[0]?.classList.add("is-gold");
+      tl.to({}, { duration: START_DWELL }, 0);
       for (let i = 1; i < n; i++) {
         const prev = chs[i - 1];
         const cur = chs[i];
-        const at = i - 1;
+        const at = START_DWELL + (i - 1);
         const dir = i % 2 ? 1 : -1;
         const out = [".s-when", ".s-title", ".s-text"].map((s) =>
           part(prev, s),
@@ -160,6 +177,7 @@ export function StoryScroll({ chapters }: { chapters: Chapter[] }) {
             at + 0.36,
           );
       }
+      tl.to({}, { duration: END_DWELL }, START_DWELL + (n - 1));
     },
     { scope: root, dependencies: [n] },
   );
@@ -174,8 +192,10 @@ export function StoryScroll({ chapters }: { chapters: Chapter[] }) {
       screen.scrollTop;
     const travel = el.offsetHeight - screen.clientHeight;
     if (travel <= 0) return;
+    const span = n - 1 + 0.25 + 0.35;
+    const progress = (0.25 + i) / span;
     screen.scrollTo({
-      top: top + (i / (n - 1)) * travel,
+      top: top + progress * travel,
       behavior: reduced() ? "auto" : "smooth",
     });
   };
@@ -183,43 +203,23 @@ export function StoryScroll({ chapters }: { chapters: Chapter[] }) {
   return (
     <div ref={root} className="s-scroll" style={{ ["--n" as string]: n }}>
       <div className="s-panel">
-        <svg
-          className="s-arch"
-          viewBox="0 0 100 130"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path d="M1 129V50A49 49 0 0 1 99 50V129" pathLength={1} />
-          <path d="M4 129V50A46 46 0 0 1 96 50V129" pathLength={1} />
-        </svg>
+        <SectionTitle id="story-title" eyebrow={eyebrow} title={tagline} />
         <div className="s-stage">
           {chapters.map((c, i) => {
             const photo = PHOTOS[i];
-            const jumpTo = (i: number) => {
-    const el = root.current;
-    const screen = getScreen();
-    if (!el || !screen || n < 2) return;
-    const top =
-      el.getBoundingClientRect().top -
-      screen.getBoundingClientRect().top +
-      screen.scrollTop;
-    const travel = el.offsetHeight - screen.clientHeight;
-    if (travel <= 0) return;
-    screen.scrollTo({
-      top: top + (i / (n - 1)) * travel,
-      behavior: reduced() ? "auto" : "smooth",
-    });
-  };
-
-  return (
+            return (
               <article key={c.when} className="s-ch" data-i={i}>
+                <div className="s-card">
+                  <span className="s-when">{c.when}</span>
+                  <h3 className="s-title">{c.title}</h3>
+                </div>
                 <figure className="s-photo">
                   {photo ? (
                     <Image
                       src={photo}
                       alt=""
                       fill
-                      sizes="(min-width: 600px) 320px, 82vw"
+                      sizes="(min-width: 600px) 260px, 64vw"
                       className="s-img"
                       priority={i === 0}
                     />
@@ -227,25 +227,37 @@ export function StoryScroll({ chapters }: { chapters: Chapter[] }) {
                     <span className="s-blank" />
                   )}
                 </figure>
-                <div className="s-card">
-                  <span className="s-when">{c.when}</span>
-                  <h3 className="s-title">{c.title}</h3>
-                  <p className="s-text">{c.text}</p>
-                </div>
+                <p className="s-text">{c.text}</p>
               </article>
             );
           })}
-        </div>
-        <div className="s-dots">
-          {chapters.map((c, i) => (
-            <button
-              key={c.when}
-              type="button"
-              className="s-dot"
-              aria-label={`${c.when}: ${c.title}`}
-              onClick={() => jumpTo(i)}
-            />
-          ))}
+          <div className="s-orbit" aria-hidden="false">
+            <svg
+              className="s-arch"
+              viewBox="0 0 100 100"
+              aria-hidden="true"
+            >
+              <circle cx="50" cy="50" r="49" pathLength={1} />
+              <circle cx="50" cy="50" r="46.5" pathLength={1} />
+            </svg>
+            <div className="s-dots">
+              {chapters.map((c, i) => {
+                const angle = Math.PI * 0.75 + (i / n) * Math.PI * 2;
+                const x = (50 + Math.cos(angle) * 55).toFixed(2);
+                const y = (50 + Math.sin(angle) * 55).toFixed(2);
+                return (
+                  <button
+                    key={c.when}
+                    type="button"
+                    className="s-dot"
+                    style={{ left: `${x}%`, top: `${y}%` }}
+                    aria-label={`${c.when}: ${c.title}`}
+                    onClick={() => jumpTo(i)}
+                  />
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </div>

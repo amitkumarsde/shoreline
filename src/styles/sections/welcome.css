@@ -230,9 +230,13 @@
 /* ---------- Text, inside the arch opening ---------- */
 .w-center {
   position: absolute;
-  inset: 22cqh 10cqw auto;
+  top: 22cqh;
+  left: 50%;
+  width: 80cqw;
+  translate: -50% 0;
   z-index: 5;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   text-align: center;
 }
@@ -260,17 +264,22 @@
 }
 .w-names-btn {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
+  place-items: center;
   width: 100%;
   background: none;
   border: 0;
   padding: 0;
   color: inherit;
+  text-align: center;
   cursor: pointer;
   font: inherit;
 }
 .w-name {
   display: block;
+  margin-inline: auto;
+  text-align: center;
   font-family: var(--font-pinyon), cursive;
   font-size: clamp(2.4rem, min(13.5cqw, 7.2cqh), 3.6rem);
   line-height: 1.18;
@@ -280,6 +289,8 @@
 }
 .wn-ch {
   display: inline-block;
+  padding: 0.22em 0.3em;
+  margin: -0.22em -0.3em;
   color: var(--gold-deep);
   background: linear-gradient(170deg, #8f6b2e 0%, #c9a257 48%, #8f6b2e 100%);
   -webkit-background-clip: text;
@@ -336,54 +347,84 @@ html.is-shut .gold-amp-mark {
   height: var(--icon);
 }
 
-/* ---------- The closed invitation: two paper doors with a pearl at the seam ---------- */
+/* ---------- The closed invitation: two soft cloud banks that part left & right ---------- */
 .w-fold {
   position: absolute;
   inset: 0;
   z-index: 4;
-  perspective: 1500px;
   pointer-events: none;
+  overflow: hidden;
 }
-.w-door {
+.w-cloud-gate {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  backface-visibility: hidden;
-  background: linear-gradient(100deg, #fdfefe 0%, #f1f6fa 100%);
-  box-shadow: 0 0 2.5rem rgb(23 54 79 / 0.12);
+  top: -8%;
+  bottom: -8%;
+  width: 66%;
+  background: linear-gradient(
+    90deg,
+    #f9fcfe 0%,
+    #eef5fa 62%,
+    rgb(238 245 250 / 0) 100%
+  );
 }
-.w-door-l {
-  left: 0;
-  transform-origin: 0% 50%;
+.w-cloud-gate-l {
+  left: -8%;
 }
-.w-door-r {
-  right: 0;
-  transform-origin: 100% 50%;
-  background: linear-gradient(260deg, #fdfefe 0%, #f1f6fa 100%);
+.w-cloud-gate-r {
+  right: -8%;
+  background: linear-gradient(
+    270deg,
+    #f9fcfe 0%,
+    #eef5fa 68%,
+    rgb(238 245 250 / 0) 100%
+  );
 }
-/* the gold hairline on each door; the edges at the seam are left open so the two meet as one line */
-.w-door-in {
+.w-cg-puff {
   position: absolute;
-  inset: 1.4rem;
-  border: 1px solid rgb(184 146 74 / 0.55);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 255 255 / 0.96),
+    rgb(225 239 249 / 0.82) 56%,
+    rgb(225 239 249 / 0) 100%
+  );
+  filter: blur(12px);
 }
-.w-door-l .w-door-in {
-  border-right: 0;
-  right: 0;
+.w-cloud-gate-l .w-cg-a {
+  right: -12%;
+  top: 4%;
+  width: 78%;
+  height: 46%;
 }
-.w-door-r .w-door-in {
-  border-left: 0;
-  left: 0;
+.w-cloud-gate-l .w-cg-b {
+  right: -18%;
+  top: 32%;
+  width: 84%;
+  height: 48%;
 }
-.w-shade {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: linear-gradient(90deg, rgb(23 54 79 / 0.5), transparent 70%);
+.w-cloud-gate-l .w-cg-c {
+  right: -8%;
+  bottom: 2%;
+  width: 76%;
+  height: 44%;
 }
-.w-door-r .w-shade {
-  background: linear-gradient(270deg, rgb(23 54 79 / 0.5), transparent 70%);
+.w-cloud-gate-r .w-cg-a {
+  left: -12%;
+  top: 8%;
+  width: 78%;
+  height: 46%;
+}
+.w-cloud-gate-r .w-cg-b {
+  left: -18%;
+  top: 36%;
+  width: 84%;
+  height: 48%;
+}
+.w-cloud-gate-r .w-cg-c {
+  left: -8%;
+  bottom: 4%;
+  width: 76%;
+  height: 44%;
 }
 .w-seal {
   position: absolute;

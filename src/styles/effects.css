@@ -405,6 +405,8 @@
 
 /* Shared section heading */
 .section-title {
+  position: relative;
+  z-index: 1;
   display: grid;
   justify-items: center;
   gap: 0.45rem;
@@ -421,10 +423,11 @@
 }
 .section-script {
   margin: 0;
-  font-family: var(--font-pinyon), cursive;
-  font-weight: 400;
-  font-size: clamp(2.2rem, 11cqw, 2.9rem);
-  line-height: 1.15;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.5rem, 7cqw, 1.9rem);
+  line-height: 1.2;
   color: #1d4566;
 }
 .section-title.is-light .section-eyebrow {

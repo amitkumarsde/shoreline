@@ -279,11 +279,19 @@ export function Opening({ guestName }: { guestName?: string }) {
     for (const el of q(".op-ch") as HTMLElement[]) {
       const dest = document.querySelector(`.wn-ch[data-k="${el.dataset.k}"]`);
       if (!dest) continue;
-      g.set(el, { transformOrigin: "center center", rotateX: 0 });
+      g.set(el, {
+        x: 0,
+        y: 0,
+        scale: 1,
+        transformOrigin: "center center",
+        rotateX: 0,
+      });
       const c = el.getBoundingClientRect();
       const r = dest.getBoundingClientRect();
       const i = Number(el.dataset.k?.slice(1));
-      const scale = c.height > 0 ? r.height / c.height : 1;
+      const elFs = Number.parseFloat(getComputedStyle(el).fontSize) || 1;
+      const destFs = Number.parseFloat(getComputedStyle(dest).fontSize) || elFs;
+      const scale = destFs / elFs;
       tl.to(
         el,
         {
@@ -291,19 +299,27 @@ export function Opening({ guestName }: { guestName?: string }) {
           y: r.top + r.height / 2 - (c.top + c.height / 2),
           scale,
           color: "#8f6b2e",
-          duration: 1.45,
+          duration: 1.25,
           ease: "power3.inOut",
         },
-        0.1 + (el.dataset.who === "g" ? 0.16 : 0) + i * 0.032,
+        0.08 + (el.dataset.who === "g" ? 0.12 : 0) + i * 0.025,
       );
     }
     const amp = document.querySelector(".gold-amp-mark");
     const opAmp = q(".op-amp")[0] as HTMLElement | undefined;
     if (amp && opAmp) {
-      g.set(opAmp, { transformOrigin: "center center", rotateY: 0 });
+      g.set(opAmp, {
+        x: 0,
+        y: 0,
+        scale: 1,
+        transformOrigin: "center center",
+        rotateY: 0,
+      });
       const c = opAmp.getBoundingClientRect();
       const r = amp.getBoundingClientRect();
-      const scale = c.height > 0 ? r.height / c.height : 1;
+      const elFs = Number.parseFloat(getComputedStyle(opAmp).fontSize) || 1;
+      const destFs = Number.parseFloat(getComputedStyle(amp).fontSize) || elFs;
+      const scale = destFs / elFs;
       tl.to(
         opAmp,
         {
@@ -311,10 +327,10 @@ export function Opening({ guestName }: { guestName?: string }) {
           y: r.top + r.height / 2 - (c.top + c.height / 2),
           scale,
           color: "#b8924a",
-          duration: 1.45,
+          duration: 1.25,
           ease: "power3.inOut",
         },
-        0.18,
+        0.14,
       );
     }
     // everything else is wiped away, each piece in its own direction
@@ -393,7 +409,7 @@ export function Opening({ guestName }: { guestName?: string }) {
       // the white screen thins away, and the closed invitation underneath comes to light
       .to(
         q(".op-bg"),
-        { opacity: 0, duration: 1.2, ease: "power2.inOut" },
+        { opacity: 0, duration: 1.15, ease: "power2.inOut" },
         0.3,
       );
   };

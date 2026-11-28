@@ -5,7 +5,7 @@
   position: relative;
   isolation: isolate;
   min-height: 100cqh;
-  padding: 11cqh 7cqw;
+  padding: var(--section-py) 7cqw;
   display: grid;
   align-content: center;
   --blend-from: var(--bg-story);

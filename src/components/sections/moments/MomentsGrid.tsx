@@ -1,11 +1,20 @@
 "use client";
 
+import moment1 from "@content/images/moment/1.png";
+import moment2 from "@content/images/moment/2.png";
+import moment3 from "@content/images/moment/3.png";
+import moment4 from "@content/images/moment/4.png";
+import moment5 from "@content/images/moment/5.png";
+import moment6 from "@content/images/moment/6.png";
+import Image from "next/image";
 import { useRef, useState } from "react";
 import { playSound } from "@/lib/sound";
 import { MomentsLightbox } from "./MomentsLightbox";
 
 export type Moment = { image: string; alt: string };
 type Labels = { close: string; next: string; previous: string };
+
+const PHOTOS = [moment1, moment2, moment3, moment4, moment5, moment6];
 
 // Soft sea tones for each print until the couple's own photos are added.
 export const TONES = [
@@ -16,14 +25,36 @@ export const TONES = [
 ];
 
 // Fine-art shoreline & Varanasi-inspired gold line engravings for each keepsake plate.
-export function MomentPlate({ index }: { index: number }) {
+export function MomentPlate({
+  index,
+  sizes = "(min-width: 600px) 180px, 42vw",
+}: {
+  index: number;
+  sizes?: string;
+}) {
+  const photo = PHOTOS[index];
+  if (photo) {
+    return (
+      <span
+        className="mo-photo"
+        style={{ background: TONES[index % TONES.length] }}
+      >
+        <Image src={photo} alt="" fill sizes={sizes} className="mo-img" />
+      </span>
+    );
+  }
   const num = String(index + 1).padStart(2, "0");
   return (
     <span
       className="mo-photo"
       style={{ background: TONES[index % TONES.length] }}
     >
-      <svg className="mo-art" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <svg
+        className="mo-art"
+        viewBox="0 0 120 120"
+        fill="none"
+        aria-hidden="true"
+      >
         <rect
           x="7"
           y="7"
@@ -85,9 +116,7 @@ export function MomentPlate({ index }: { index: number }) {
 export function MomentsGrid({ moments, t }: { moments: Moment[]; t: Labels }) {
   const [open, setOpen] = useState<number | null>(null);
   const drag = useRef<{ y: number; moved: boolean } | null>(null);
-  const left = moments
-    .map((m, i) => ({ m, i }))
-    .filter(({ i }) => i % 2 === 0);
+  const left = moments.map((m, i) => ({ m, i })).filter(({ i }) => i % 2 === 0);
   const right = moments
     .map((m, i) => ({ m, i }))
     .filter(({ i }) => i % 2 === 1);

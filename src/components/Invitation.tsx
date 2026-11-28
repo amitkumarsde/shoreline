@@ -27,8 +27,8 @@ export function Invitation({ guest }: { guest?: Guest }) {
         <Countdown />
         <Celebrations allowed={g.allowedEvents} />
         <Venue />
-        <Wishes guestName={g.name} />
-        <Rsvp guest={g} />
+        {/* <Wishes guestName={g.name} /> */}
+        {/* <Rsvp guest={g} /> */}
         <Moments />
         <Contacts />
         <Closing guestName={g.name} />
