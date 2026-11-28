@@ -32,7 +32,8 @@ void main() {
   vec3 warm = vec3(1.0, 0.97, 0.90);
   vec3 cool = vec3(0.84, 0.94, 0.99);
   vec3 col = mix(cool, warm, c);
-  gl_FragColor = vec4(col, c * 0.42);
+  float a = c * 0.32;
+  gl_FragColor = vec4(col * a, a);
 }
 `;
 

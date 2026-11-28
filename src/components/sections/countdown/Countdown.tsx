@@ -43,7 +43,6 @@ export function Countdown() {
       aria-labelledby="countdown-title"
     >
       <CloudBank className="c-cloud" />
-      <CloudBank anchor="bottom" reverse className="c-cloud" />
       <SectionTitle
         id="countdown-title"
         eyebrow={t.eyebrow}

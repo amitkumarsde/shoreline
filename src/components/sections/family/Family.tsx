@@ -14,7 +14,6 @@ export function Family() {
   return (
     <section id="family" className="family" aria-labelledby="family-title">
       <CloudBank reverse />
-      <CloudBank anchor="bottom" className="f-cloud" />
       <Sparkles flip />
       <div className="f-inner">
         <SectionTitle id="family-title" eyebrow={t.eyebrow} title={t.title} />
