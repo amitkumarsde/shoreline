@@ -1,5 +1,6 @@
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
+import { ShoreBorder } from "@/components/ui/ShoreBorder";
 import { VenueActions } from "./VenueActions";
 import { VenueMap } from "./VenueMap";
 import { VenueMotion } from "./VenueMotion";
@@ -15,6 +16,7 @@ export function Venue() {
   const v = main.venue;
   return (
     <section id="venue" className="venue" aria-labelledby="venue-title">
+      <ShoreBorder fromColor="var(--bg-celebrations)" />
       <div className="v-frame">
         <span className="v-tick v-tick-tl" aria-hidden="true" />
         <span className="v-tick v-tick-tr" aria-hidden="true" />

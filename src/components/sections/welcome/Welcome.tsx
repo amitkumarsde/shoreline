@@ -8,6 +8,7 @@ import { WelcomeFold } from "./WelcomeFold";
 import { WelcomeFrame } from "./WelcomeFrame";
 import { WelcomeNames } from "./WelcomeNames";
 import { WelcomeScene } from "./WelcomeScene";
+import { WelcomeTilt } from "./WelcomeTilt";
 
 // Section 1: a closed invitation that unfolds. Its two doors open onto the arch with sky behind it; day, date, names, then a scroll cue.
 export function Welcome() {
@@ -16,6 +17,7 @@ export function Welcome() {
   return (
     <section id="top" className="welcome" aria-labelledby="welcome-title">
       <WelcomeScene />
+      <WelcomeTilt />
       <Petals />
       <WelcomeFrame />
       <WelcomeFold />

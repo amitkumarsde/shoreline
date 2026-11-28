@@ -4,9 +4,10 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { getScreen } from "@/lib/screen";
+import { playSound } from "@/lib/sound";
 import { type Moment, MomentPlate } from "./MomentsGrid";
 
-// Full-screen viewer inside the phone: swipe, arrows or keys to move; Escape or the cross to close.
+// Full-screen viewer inside the phone: swipe, arrows, filmstrip, or double-tap zoom.
 export function MomentsLightbox(p: {
   moments: Moment[];
   start: number;
@@ -14,18 +15,28 @@ export function MomentsLightbox(p: {
   onClose: () => void;
 }) {
   const [at, setAt] = useState(p.start);
+  const [zoomed, setZoomed] = useState(false);
   const startX = useRef<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const n = p.moments.length;
-  const go = (step: number) => setAt((i) => (i + step + n) % n);
+  const go = (step: number) => {
+    setZoomed(false);
+    setAt((i) => (i + step + n) % n);
+  };
   const { onClose } = p;
 
   useEffect(() => {
     closeRef.current?.focus();
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") setAt((i) => (i + 1) % n);
-      if (e.key === "ArrowLeft") setAt((i) => (i - 1 + n) % n);
+      if (e.key === "ArrowRight") {
+        setZoomed(false);
+        setAt((i) => (i + 1) % n);
+      }
+      if (e.key === "ArrowLeft") {
+        setZoomed(false);
+        setAt((i) => (i - 1 + n) % n);
+      }
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -50,10 +61,34 @@ export function MomentsLightbox(p: {
         if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
       }}
     >
-      <figure className="mo-big">
+      <figure
+        className={`mo-big${zoomed ? " is-zoomed" : ""}`}
+        onDoubleClick={() => {
+          playSound("tap");
+          setZoomed((z) => !z);
+        }}
+      >
         <MomentPlate index={at} />
         <figcaption>{m.alt}</figcaption>
       </figure>
+      <div className="mo-strip" aria-label="Jump to moment">
+        {p.moments.map((item, i) => (
+          <button
+            key={item.alt}
+            type="button"
+            className={`mo-thumb${i === at ? " is-active" : ""}`}
+            onClick={() => {
+              playSound("tap");
+              setZoomed(false);
+              setAt(i);
+            }}
+            aria-label={item.alt}
+            aria-current={i === at ? "true" : undefined}
+          >
+            {String(i + 1).padStart(2, "0")}
+          </button>
+        ))}
+      </div>
       <div className="mo-bar">
         <button
           type="button"

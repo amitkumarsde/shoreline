@@ -1,6 +1,6 @@
 import { artUrl } from "@/lib/art-url";
 
-// The still background inside the phone: soft light over sand with a fine grain.
+// Still paper grain + warm light wash inside the phone.
 export function Paper() {
   return (
     <div aria-hidden="true" className="paper">

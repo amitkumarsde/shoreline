@@ -8,6 +8,8 @@
   overflow: hidden;
   overflow: clip;
   background: #eef6fb;
+  --tx: 0;
+  --ty: 0;
 }
 
 /* ---------- The view: sky above, water below, horizon at 58% of the scene ---------- */
@@ -15,6 +17,8 @@
   position: absolute;
   inset: -6% 0 -10% 0;
   will-change: transform;
+  translate: calc(var(--tx) * -5px) calc(var(--ty) * -4px);
+  transition: translate 0.45s var(--ease-silk);
 }
 .w-scene > span {
   position: absolute;

@@ -41,28 +41,62 @@ export function RsvpScroll(p: {
   const [phase, setPhase] = useState<Phase>("write");
   const timers = useRef<number[]>([]);
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("shoreline-rsvp");
+      if (saved) {
+        const parsed = JSON.parse(saved) as {
+          choice?: boolean;
+          guests?: number;
+        };
+        if (typeof parsed.choice === "boolean") {
+          setChoice(parsed.choice);
+          setGuests(
+            Math.max(1, Math.min(p.maxGuests, Number(parsed.guests) || 1)),
+          );
+          setPhase("done");
+        }
+      }
+    } catch {
+      // Ignore storage errors in private browsing.
+    }
+    return () => timers.current.forEach(clearTimeout);
+  }, [p.maxGuests]);
 
   const choose = (yes: boolean) => {
     if (choice !== null) return;
     setChoice(yes);
+    try {
+      localStorage.setItem(
+        "shoreline-rsvp",
+        JSON.stringify({ choice: yes, guests }),
+      );
+    } catch {
+      // Ignore storage errors.
+    }
     playSound("pen");
+    const fast = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const at = (ms: number, fn: () => void) =>
       timers.current.push(window.setTimeout(fn, ms));
-    at(1100, () => {
+    at(fast ? 80 : 1100, () => {
       setPhase("roll");
       playSound("page");
     });
-    at(2000, () => {
+    at(fast ? 160 : 2000, () => {
       setPhase("sail");
       playSound("whoosh");
     });
-    at(5400, () => setPhase("done"));
+    at(fast ? 260 : 5400, () => setPhase("done"));
   };
 
   const reset = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
+    try {
+      localStorage.removeItem("shoreline-rsvp");
+    } catch {
+      // Ignore storage errors.
+    }
     setChoice(null);
     setPhase("write");
   };

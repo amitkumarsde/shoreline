@@ -13,13 +13,19 @@
   overflow: hidden;
   overflow: clip;
   overflow-clip-margin: 16cqh; /* the top clouds may reach up over the border into Family */
-  background: linear-gradient(
-    180deg,
-    #f3f9fd 0%,
-    #ffffff 42%,
-    #ffffff 62%,
-    #fcfdfe 100%
-  );
+  background:
+    radial-gradient(
+      62% 42% at 50% 54%,
+      rgb(245 232 204 / 0.34),
+      transparent 72%
+    ),
+    linear-gradient(
+      180deg,
+      #f3f9fd 0%,
+      #ffffff 42%,
+      #ffffff 62%,
+      #f7fbfd 100%
+    );
   --blend-from: var(--bg-family);
   scroll-snap-align: start;
 }

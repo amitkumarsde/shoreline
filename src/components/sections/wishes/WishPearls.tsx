@@ -34,6 +34,26 @@ export function WishPearls(p: {
   const [list, setList] = useState<Item[]>(() =>
     p.wishes.map((w, i) => ({ ...w, id: i })),
   );
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("shoreline-wishes");
+      if (!saved) return;
+      const extra = JSON.parse(saved) as Wish[];
+      if (!Array.isArray(extra) || !extra.length) return;
+      setList((prev) => [
+        ...extra.map((w, idx) => ({
+          ...w,
+          id: p.wishes.length + idx + 1,
+          fresh: true,
+        })),
+        ...prev,
+      ]);
+      nextId.current = p.wishes.length + extra.length + 1;
+    } catch {
+      // Ignore storage errors.
+    }
+  }, [p.wishes.length]);
   const [at, setAt] = useState(0);
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
@@ -184,8 +204,16 @@ export function WishPearls(p: {
     if (!message) return;
     playSound("whoosh");
     nextId.current += 1;
+    const entry = { name: p.guestName, message };
+    try {
+      const saved = localStorage.getItem("shoreline-wishes");
+      const prev = saved ? (JSON.parse(saved) as Wish[]) : [];
+      localStorage.setItem("shoreline-wishes", JSON.stringify([entry, ...prev]));
+    } catch {
+      // Ignore storage errors.
+    }
     setList((l) => [
-      { name: p.guestName, message, id: nextId.current, fresh: true },
+      { ...entry, id: nextId.current, fresh: true },
       ...l,
     ]);
     setOpen(false);
@@ -219,8 +247,21 @@ export function WishPearls(p: {
           <ul
             ref={track}
             className="wi-track"
+            tabIndex={0}
+            aria-label="Guest wishes"
             onPointerDown={touch}
             onWheel={touch}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowRight") {
+                e.preventDefault();
+                touch();
+                scrollTo(n + ((at + 1) % n));
+              } else if (e.key === "ArrowLeft") {
+                e.preventDefault();
+                touch();
+                scrollTo(n + ((at - 1 + n) % n));
+              }
+            }}
           >
             {triple.map((w, i) => (
               <li

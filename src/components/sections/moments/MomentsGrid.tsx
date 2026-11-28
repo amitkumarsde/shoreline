@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { playSound } from "@/lib/sound";
 import { MomentsLightbox } from "./MomentsLightbox";
 
@@ -81,9 +81,10 @@ export function MomentPlate({ index }: { index: number }) {
   );
 }
 
-// Opposing dual-column kinetic gallery: left column glides bottom-to-top, right column glides top-to-bottom.
+// Opposing dual-column kinetic gallery with touch-scrubbable drift.
 export function MomentsGrid({ moments, t }: { moments: Moment[]; t: Labels }) {
   const [open, setOpen] = useState<number | null>(null);
+  const drag = useRef<{ y: number; moved: boolean } | null>(null);
   const left = moments
     .map((m, i) => ({ m, i }))
     .filter(({ i }) => i % 2 === 0);
@@ -95,7 +96,29 @@ export function MomentsGrid({ moments, t }: { moments: Moment[]; t: Labels }) {
     items: { m: Moment; i: number }[],
     dir: "up" | "down",
   ) => (
-    <div className="mo-col">
+    <div
+      className="mo-col"
+      onPointerDown={(e) => {
+        drag.current = { y: e.clientY, moved: false };
+      }}
+      onPointerMove={(e) => {
+        if (!drag.current) return;
+        const dy = e.clientY - drag.current.y;
+        if (Math.abs(dy) > 6) drag.current.moved = true;
+        const clamped = Math.max(-72, Math.min(72, dy * 0.55));
+        e.currentTarget.style.setProperty("--scrub-y", `${clamped}px`);
+      }}
+      onPointerUp={(e) => {
+        e.currentTarget.style.setProperty("--scrub-y", "0px");
+        window.setTimeout(() => {
+          drag.current = null;
+        }, 0);
+      }}
+      onPointerCancel={(e) => {
+        e.currentTarget.style.setProperty("--scrub-y", "0px");
+        drag.current = null;
+      }}
+    >
       <ul className={`mo-stream mo-stream-${dir}`}>
         {[...items, ...items].map(({ m, i }, idx) => (
           <li
@@ -107,6 +130,7 @@ export function MomentsGrid({ moments, t }: { moments: Moment[]; t: Labels }) {
               className="mo-print"
               tabIndex={idx >= items.length ? -1 : undefined}
               onClick={() => {
+                if (drag.current?.moved) return;
                 playSound("tap");
                 setOpen(i);
               }}

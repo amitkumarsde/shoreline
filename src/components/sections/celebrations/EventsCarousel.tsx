@@ -41,6 +41,7 @@ export function EventsCarousel({
   const track = useRef<HTMLUListElement>(null);
   const line = useRef<HTMLDivElement>(null);
   const glows = useRef<(HTMLSpanElement | null)[]>([]);
+  const slides = useRef<(HTMLLIElement | null)[]>([]);
   const [active, setActive] = useState(0);
   const shown = useRef(true);
   const n = events.length;
@@ -57,6 +58,12 @@ export function EventsCarousel({
       const at = p * (n - 1);
       glows.current.forEach((g, i) => {
         if (g) g.style.opacity = String(Math.max(0, 1 - Math.abs(at - i)));
+      });
+      slides.current.forEach((s, i) => {
+        if (!s) return;
+        const dist = Math.min(1, Math.abs(at - i));
+        s.style.transform = `scale(${(1 - dist * 0.06).toFixed(4)})`;
+        s.style.opacity = String((1 - dist * 0.25).toFixed(4));
       });
       setActive(Math.round(at));
     };
@@ -105,9 +112,29 @@ export function EventsCarousel({
           />
         ))}
       </div>
-      <ul ref={track} className="e-track">
-        {events.map((e) => (
-          <li key={e.id} className="e-item">
+      <ul
+        ref={track}
+        className="e-track"
+        tabIndex={0}
+        aria-label="Wedding celebrations"
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            go(Math.min(n - 1, active + 1));
+          } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            go(Math.max(0, active - 1));
+          }
+        }}
+      >
+        {events.map((e, i) => (
+          <li
+            key={e.id}
+            ref={(el) => {
+              slides.current[i] = el;
+            }}
+            className="e-item"
+          >
             <EventDetails e={e} t={t} timeZone={timeZone} couple={couple} />
           </li>
         ))}

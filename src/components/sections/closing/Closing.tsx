@@ -1,8 +1,11 @@
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
 import { SectionTitle } from "@/components/ui/SectionTitle";
+import { ShoreBorder } from "@/components/ui/ShoreBorder";
 import { formatLongDate } from "@/lib/dates";
 import { ClosingMotion } from "./ClosingMotion";
+import { ShareKeepsake } from "./ShareKeepsake";
+import { WaterShimmer } from "./WaterShimmer";
 
 // Section 11: the final keepsake invitation on deep sea-blue night, echoing the Opening's
 // gold corners, faint monograms, couple's names and wedding date.
@@ -11,6 +14,7 @@ export function Closing({ guestName }: { guestName: string }) {
   const { bride, groom, wedding } = userData;
   return (
     <section id="closing" className="closing" aria-labelledby="closing-title">
+      <ShoreBorder fromColor="var(--bg-contacts)" flip />
       <div className="cl-depth" aria-hidden="true">
         <span className="cl-mono cl-mono-a">{bride.firstName[0]}</span>
         <span className="cl-mono cl-mono-b">{groom.firstName[0]}</span>
@@ -59,8 +63,10 @@ export function Closing({ guestName }: { guestName: string }) {
             <p className="cl-guest">{guestName}</p>
           </div>
         </div>
+        <ShareKeepsake couple={`${bride.firstName} & ${groom.firstName}`} />
         <p className="cl-credit">{templateData.credit}</p>
       </div>
+      <WaterShimmer />
       <ClosingMotion />
     </section>
   );

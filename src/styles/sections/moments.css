@@ -44,6 +44,9 @@
 .mo-col {
   overflow: hidden;
   height: 100%;
+  touch-action: pan-x;
+  transform: translateY(var(--scrub-y, 0px));
+  transition: transform 0.45s var(--ease-silk);
 }
 .mo-stream {
   margin: 0;
@@ -94,6 +97,8 @@
   }
 }
 .mo-print {
+  position: relative;
+  overflow: hidden;
   display: grid;
   gap: 0.4rem;
   width: 100%;
@@ -103,6 +108,24 @@
   box-shadow: -0.3rem 0.6rem 1rem -0.4rem rgb(23 54 79 / 0.28);
   cursor: pointer;
   transition: transform 0.35s var(--ease-silk), box-shadow 0.35s var(--ease-silk);
+}
+.mo-print::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 28%,
+    rgb(255 252 242 / 0.55) 48%,
+    transparent 68%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.65s var(--ease-silk);
+  pointer-events: none;
+}
+.mo-print:hover::after,
+.mo-print:active::after {
+  transform: translateX(120%);
 }
 .mo-print:active {
   transform: scale(0.97);
@@ -143,6 +166,39 @@
   gap: 0.8rem;
   padding: 0.7rem 0.7rem 1rem;
   background: #fffefb;
+  cursor: zoom-in;
+  transition: transform 0.35s var(--ease-silk);
+}
+.mo-big.is-zoomed {
+  transform: scale(1.32);
+  cursor: zoom-out;
+}
+.mo-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  max-width: min(86cqw, 20rem);
+}
+.mo-thumb {
+  min-width: 1.9rem;
+  height: 1.65rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  border: 1px solid rgb(231 207 150 / 0.35);
+  background: rgb(255 255 255 / 0.08);
+  color: #f7efe2;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+.mo-thumb.is-active {
+  background: var(--gold);
+  border-color: var(--gold-light);
+  color: #fffaf0;
 }
 .mo-big figcaption {
   text-align: center;

@@ -1,6 +1,7 @@
 "use client";
 
 import { CalendarPlus, Navigation } from "lucide-react";
+import { useState } from "react";
 import { saveToCalendar } from "@/lib/calendar";
 import { formatEventDay, formatTimeRange } from "@/lib/dates";
 import { mapsUrl } from "@/lib/links";
@@ -29,6 +30,7 @@ export function EventDetails({
   timeZone: string;
   couple: string;
 }) {
+  const [picked, setPicked] = useState<string | null>(null);
   const save = () => {
     playSound("tap");
     saveToCalendar({
@@ -50,9 +52,20 @@ export function EventDetails({
       </p>
       <div className="e-dress">
         <span className="e-dress-label">{t.dress}</span>
-        <span className="e-swatches" aria-hidden="true">
+        <span className="e-swatches">
           {e.dress.swatches.map((c) => (
-            <i key={c} style={{ background: c }} />
+            <button
+              key={c}
+              type="button"
+              className={`e-swatch-btn${picked === c ? " is-picked" : ""}`}
+              style={{ background: c }}
+              aria-label={`Dress colour ${c}`}
+              aria-pressed={picked === c}
+              onClick={() => {
+                playSound("tap");
+                setPicked((prev) => (prev === c ? null : c));
+              }}
+            />
           ))}
         </span>
         <span className="e-dress-text">{e.dress.text}</span>

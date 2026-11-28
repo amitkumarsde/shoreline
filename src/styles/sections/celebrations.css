@@ -224,13 +224,25 @@
   display: flex;
   gap: 0.35rem;
 }
-.e-swatches i {
+.e-swatches i,
+.e-swatch-btn {
   width: 1rem;
   height: 1rem;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
   box-shadow:
     inset 0 0 0 1px rgb(23 54 79 / 0.15),
     0 1px 2px rgb(90 70 40 / 0.2);
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-silk), box-shadow 0.25s ease;
+}
+.e-swatch-btn.is-picked {
+  transform: scale(1.22);
+  box-shadow:
+    0 0 0 2px #fffaf0,
+    0 0 0 3.5px var(--gold),
+    0 3px 8px rgb(90 70 40 / 0.28);
 }
 .e-dress-text {
   font-family: var(--font-cormorant), Georgia, serif;
