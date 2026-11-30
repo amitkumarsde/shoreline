@@ -1,16 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { playPearl } from "@/lib/sound";
+import { Hint } from "@/components/ui/Hint";
+import { playSound } from "@/lib/sound";
 import { EventDetails, type EventInfo } from "./EventDetails";
 
-type Labels = { dress: string; addToCalendar: string; directions: string };
-
-// The straight line at the bottom: a 300-wide box, with the first and last events at its two ends.
-// The pearl's spot is set in CSS from --p, which runs from 0 (first event) to 1 (last event) as the guest swipes.
-const X0 = 24;
-const X_SPAN = 252;
-const dotLeft = (p: number) => `${((X0 + X_SPAN * p) / 300) * 100}%`;
+type Labels = { dress: string; addToCalendar: string; moreHint: string };
 
 /** The most colourful of an event’s dress colours, so a white or cream first swatch does not make the glow vanish. */
 function tint(swatches: string[]) {
@@ -39,10 +34,10 @@ export function EventsCarousel({
   couple: string;
 }) {
   const track = useRef<HTMLUListElement>(null);
-  const line = useRef<HTMLDivElement>(null);
   const glows = useRef<(HTMLSpanElement | null)[]>([]);
   const slides = useRef<(HTMLLIElement | null)[]>([]);
   const [active, setActive] = useState(0);
+  const [moved, setMoved] = useState(false);
   const shown = useRef(true);
   const n = events.length;
 
@@ -54,7 +49,6 @@ export function EventsCarousel({
       raf = 0;
       const max = el.scrollWidth - el.clientWidth;
       const p = max > 0 ? Math.min(1, Math.max(0, el.scrollLeft / max)) : 0;
-      line.current?.style.setProperty("--p", p.toFixed(4));
       const at = p * (n - 1);
       glows.current.forEach((g, i) => {
         if (g) g.style.opacity = String(Math.max(0, 1 - Math.abs(at - i)));
@@ -66,6 +60,7 @@ export function EventsCarousel({
         s.style.opacity = String((1 - dist * 0.25).toFixed(4));
       });
       setActive(Math.round(at));
+      if (el.scrollLeft > 12) setMoved(true); // the guest has swiped: the helper has done its job
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -81,14 +76,15 @@ export function EventsCarousel({
     };
   }, [n]);
 
-  // the pearl sound each time the item on screen changes (not when it first appears)
+  // the slide sound each time the item on screen changes (not when it first appears)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: it must run each time the celebration on screen changes
   useEffect(() => {
     if (shown.current) {
       shown.current = false;
       return;
     }
-    playPearl();
-  }, [active]);
+    playSound("slide");
+  }, [active, n]);
 
   const go = (i: number) => {
     const el = track.current;
@@ -115,6 +111,7 @@ export function EventsCarousel({
       <ul
         ref={track}
         className="e-track"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard
         tabIndex={0}
         aria-label="Wedding celebrations"
         onKeyDown={(e) => {
@@ -140,26 +137,11 @@ export function EventsCarousel({
         ))}
       </ul>
       {n > 1 && (
-        <div ref={line} className="e-line">
-          <svg
-            viewBox="0 0 300 20"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path d={`M${X0} 10H${X0 + X_SPAN}`} />
-          </svg>
-          {events.map((e, i) => (
-            <button
-              key={e.id}
-              type="button"
-              className={`e-dot${i === active ? " is-on" : ""}`}
-              style={{ left: dotLeft(i / (n - 1)) }}
-              aria-label={e.name}
-              onClick={() => go(i)}
-            />
-          ))}
-          <span className="e-pearl" aria-hidden="true" data-pearl />
-        </div>
+        <Hint
+          text={t.moreHint}
+          kind="swipe"
+          className={moved ? "is-off" : ""}
+        />
       )}
     </>
   );

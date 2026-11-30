@@ -1,392 +1,380 @@
-"use client";
+import Image from "next/image";
+import type { ReactNode } from "react";
+import glass from "@/assets/hourglass_glass.webp";
 
-import { useEffect, useRef } from "react";
-import { type Kind, makeSprites, pickKind, rng, SPRITE } from "@/lib/petals";
-import { getScreen } from "@/lib/screen";
+// The hourglass: the supplied glass picture (gold rim, base, glossy walls) on top, and in code behind it the marble
+// plinth, the glittering sand above and below, a thin stream through the neck, a starfish, a shell and pearls.
+// Drawing units are the glass picture's own pixels (848 x 1264); the box shows x 100-748, y 150-1230.
+// Children (the numbers and flowers) sit over everything.
+const CLIP =
+  "M218 248L216 256L213 264L211 272L209 280L207 288L206 296L218 304L214 312L214 320L214 328L216 336L216 344L218 352L220 360L225 368L212 376L216 384L233 392L237 400L240 408L244 416L248 424L252 432L257 440L262 448L268 456L274 464L279 472L285 480L292 488L298 496L304 504L312 512L319 520L326 528L334 536L342 544L349 552L357 560L366 568L374 576L382 584L389 592L395 600L400 608L404 616L405 624L404 632L402 640L399 648L394 656L380 664L371 672L362 680L352 688L344 696L336 704L326 712L320 720L311 728L304 736L298 744L282 752L276 760L268 768L263 776L268 784L251 792L245 800L253 808L248 816L244 824L240 832L236 840L233 848L230 856L227 864L222 872L218 880L215 888L212 896L203 904L202 912L206 920L208 928L213 936L214 944L215 952L214 960L216 968L218 976L222 984L226 992L229 1000L236 1008L242 1016L252 1038Q424 1054 596 1038L620 1016L612 1008L617 1000L621 992L624 984L627 976L630 968L632 960L634 952L635 944L639 936L640 928L647 920L650 912L650 904L648 896L646 888L644 880L641 872L638 864L619 856L616 848L627 840L623 832L619 824L614 816L609 808L604 800L598 792L592 784L585 776L578 768L567 760L561 752L554 744L546 736L534 728L526 720L519 712L511 704L503 696L495 688L486 680L478 672L468 664L460 656L453 648L448 640L444 632L442 624L444 616L448 608L453 600L460 592L466 584L473 576L480 568L488 560L496 552L505 544L514 536L525 528L533 520L540 512L547 504L554 496L560 488L566 480L570 472L575 464L580 456L585 448L590 440L596 432L600 424L604 416L608 408L612 400L616 392L619 384L622 376L625 368L628 360L642 352L644 344L638 336L640 328L636 320L630 312L629 304L642 296L642 288L640 280L638 272L636 264L634 256L631 248Z";
 
-// A large glass-only hourglass (no frame, no base) filled with small petals. Coordinates are in image units (400 x 700).
-//
-// The whole hourglass counts as 100%; the petals fill 50% of it, 25% in each glass (each glass half full).
-// This stays the same all the way to the wedding day, and the petals never stop moving:
-//  - every second one petal is released and floats down through the neck;
-//  - at the same time a new petal comes in from the top of the section, above the glass, and falls into the top pile;
-//  - when a petal lands on the bottom pile, an extra petal leaves through the bottom of the glass and falls on
-//    toward the bottom of the section, fading out.
-// Petals fall the way the Welcome petals do: slowly, drifting a little sideways, turning steadily.
-// Inside the glass they always stay between its walls; above and below it they float freely.
-export const GLASS_W = 400;
-export const GLASS_H = 700;
-const TOP_BULB =
-  "M14 14C14 7 20 4 28 4H372C380 4 386 7 386 14C386 190 244 290 222 346H178C156 290 14 190 14 14Z";
-const BOTTOM_BULB =
-  "M178 354H222C244 410 386 510 386 686C386 693 380 696 372 696H28C20 696 14 693 14 686C14 510 156 410 178 354Z";
-const NECK_Y = 350;
-const FLOOR_Y = 694;
-const MID_X = GLASS_W / 2;
-const HALF = 0.5;
-const MARGIN = 9;
-const ROW = 4;
-
-type Slot = {
-  x: number;
-  y: number;
-  kind: Kind;
-  rot: number;
-  s: number;
-  phase: number;
-};
-type Flyer = {
-  /** where across the glass it floats: -1 is the left wall, 0 the middle, 1 the right wall */
-  u: number;
-  x: number;
-  y: number;
-  vy: number;
-  age: number;
-  phase: number;
-  freq: number;
-  amp: number;
-  rot: number;
-  vr: number;
-  kind: Kind;
-  alpha: number;
-  mode: "fall" | "enter" | "exit";
-};
-
-/** Resting spots for the pile, in rows from the bottom up, shuffled inside each row. */
-function makeSlots(
-  path: Path2D,
-  probe: CanvasRenderingContext2D,
-  yTop: number,
-  yBase: number,
-  r: () => number,
-) {
-  const slots: Slot[] = [];
-  const step = 19;
-  const rowH = step * 0.86;
-  const inside = (x: number, y: number) =>
-    probe.isPointInPath(path, x, y) &&
-    probe.isPointInPath(path, x - 9, y) &&
-    probe.isPointInPath(path, x + 9, y) &&
-    probe.isPointInPath(path, x, y - 9);
-  for (let row = 0, y = yBase; y >= yTop; row++, y -= rowH) {
-    const line: Slot[] = [];
-    for (let x = 20 + (row % 2 ? step / 2 : 0); x <= 380; x += step) {
-      const sx = x + (r() - 0.5) * 8;
-      const sy = y + (r() - 0.5) * 6;
-      if (inside(sx, sy))
-        line.push({
-          x: sx,
-          y: sy,
-          kind: pickKind(r),
-          rot: r() * Math.PI * 2,
-          s: 0.95 + r() * 0.25,
-          phase: r() * Math.PI * 2,
-        });
-    }
-    for (let i = line.length - 1; i > 0; i--) {
-      const j = Math.floor(r() * (i + 1));
-      [line[i], line[j]] = [line[j], line[i]];
-    }
-    slots.push(...line);
-  }
-  return slots;
-}
-
-/** Height of the pile near x: the highest of the visible petals there. */
-function surface(
-  slots: Slot[],
-  count: number,
-  x: number,
-  spread: number,
-  empty: number,
-) {
-  let y = empty;
-  for (let i = 0; i < count; i++) {
-    const s = slots[i];
-    if (Math.abs(s.x - x) < spread && s.y - 7 < y) y = s.y - 7;
-  }
-  return y;
-}
-
-/** The inside width of the glass at every height, so a petal can never float out through the glass. */
-function makeBounds(paths: Path2D[], probe: CanvasRenderingContext2D) {
-  const rows = Math.ceil(GLASS_H / ROW) + 1;
-  const lo = new Float32Array(rows);
-  const hi = new Float32Array(rows);
-  for (let i = 0; i < rows; i++) {
-    const y = i * ROW;
-    let a = -1;
-    let b = -1;
-    for (let x = 0; x <= GLASS_W; x += ROW) {
-      if (paths.some((p) => probe.isPointInPath(p, x, y))) {
-        if (a < 0) a = x;
-        b = x;
-      }
-    }
-    if (a < 0) {
-      a = MID_X - 22; // the gap right at the neck
-      b = MID_X + 22;
-    }
-    lo[i] = a;
-    hi[i] = b;
-  }
-  // above and below the glass the opening is as wide as the glass is at its top and bottom
-  return (y: number) => {
-    const c = Math.min(GLASS_H - 14, Math.max(12, y));
-    const i = Math.min(rows - 1, Math.max(0, Math.round(c / ROW)));
-    return (hi[i] - lo[i]) / 2;
-  };
-}
+const GRAINS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+const SPARKS: [number, number, number][] = [
+  [330, 470, 0],
+  [390, 520, 1.1],
+  [424, 560, 0.5],
+  [470, 495, 1.7],
+  [510, 455, 2.2],
+  [360, 440, 0.8],
+  [492, 545, 1.4],
+  [270, 1018, 2],
+  [350, 1003, 0.9],
+  [470, 1018, 1.6],
+  [560, 1020, 0.4],
+  [520, 993, 1.9],
+];
+// uneven glitter, so the sand does not look printed
+const GLITTER: [number, number, number, string, number][] = [
+  [4, 6, 1.4, "#fff", 0.95],
+  [17, 3, 0.8, "#d4af68", 0.7],
+  [31, 11, 1.1, "#fff7de", 0.9],
+  [43, 5, 0.7, "#ecd197", 0.8],
+  [9, 21, 0.9, "#fff", 0.8],
+  [24, 17, 1.7, "#fff", 0.9],
+  [38, 24, 0.8, "#d4af68", 0.6],
+  [47, 19, 1.2, "#fff7de", 0.85],
+  [3, 34, 1, "#ecd197", 0.7],
+  [14, 41, 1.5, "#fff", 0.95],
+  [27, 33, 0.7, "#fff", 0.6],
+  [35, 44, 1.1, "#d4af68", 0.65],
+  [45, 37, 0.9, "#fff7de", 0.8],
+  [21, 28, 0.6, "#ecd197", 0.7],
+  [11, 13, 0.7, "#fff", 0.6],
+];
 
 export function Hourglass({
   done,
   children,
 }: {
   done: boolean;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }) {
-  const host = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const fly = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const el = canvas.current;
-    const fel = fly.current;
-    const box = host.current;
-    const g = el?.getContext("2d");
-    const fg = fel?.getContext("2d");
-    if (!el || !fel || !box || !g || !fg) return;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    const pxu = (box.clientWidth || 200) / GLASS_W;
-    const scale = pxu * dpr;
-    el.width = Math.round(GLASS_W * scale);
-    el.height = Math.round(GLASS_H * scale);
-    g.setTransform(scale, 0, 0, scale, 0, 0);
-
-    // The petals also travel outside the glass, above it and below it, so they get their own canvas
-    // that reaches from the top of the Countdown section to its bottom.
-    const section = box.closest(".countdown");
-    let above = 0;
-    let below = 0;
-    const fit = () => {
-      const b = box.getBoundingClientRect();
-      const sec = section?.getBoundingClientRect();
-      above = sec ? Math.min(700, Math.max(0, (b.top - sec.top) / pxu)) : 0;
-      below = sec
-        ? Math.min(240, Math.max(40, (sec.bottom - b.bottom) / pxu))
-        : 40;
-      fel.width = Math.round(GLASS_W * scale);
-      fel.height = Math.round((above + GLASS_H + below) * scale);
-      fel.style.top = `${-above * pxu}px`;
-      fel.style.height = `${(above + GLASS_H + below) * pxu}px`;
-      fg.setTransform(scale, 0, 0, scale, 0, above * scale);
-    };
-    fit();
-
-    const topPath = new Path2D(TOP_BULB);
-    const botPath = new Path2D(BOTTOM_BULB);
-    const probe = document.createElement("canvas").getContext("2d");
-    if (!probe) return;
-    const r = rng(7);
-    const topSlots = makeSlots(topPath, probe, 16, NECK_Y - 14, r);
-    const botSlots = makeSlots(botPath, probe, 372, FLOOR_Y - 12, r);
-    const halfWidth = makeBounds([topPath, botPath], probe);
-    const sprites = makeSprites(scale);
-    const nTop = Math.round(HALF * topSlots.length);
-    const nBot = Math.round(HALF * botSlots.length);
-
-    // Draw both piles with a slow, gentle float inside the glass.
-    const put = (c: CanvasRenderingContext2D, s: Slot, t: number) => {
-      const dx = Math.sin(t * 0.55 + s.phase) * 2.2;
-      const dy = Math.cos(t * 0.45 + s.phase * 1.3) * 1.6;
-      const drot = Math.sin(t * 0.35 + s.phase) * 0.1;
-      c.save();
-      c.translate(s.x + dx, s.y + dy);
-      c.rotate(s.rot + drot);
-      c.scale(s.s, s.s);
-      c.drawImage(sprites[s.kind], -SPRITE / 2, -SPRITE / 2, SPRITE, SPRITE);
-      c.restore();
-    };
-    const drawPiles = (t: number) => {
-      g.clearRect(0, 0, GLASS_W, GLASS_H);
-      g.save();
-      g.clip(topPath);
-      for (let i = nTop - 1; i >= 0; i--) put(g, topSlots[i], t);
-      g.restore();
-      g.save();
-      g.clip(botPath);
-      for (let i = nBot - 1; i >= 0; i--) put(g, botSlots[i], t);
-      g.restore();
-    };
-    drawPiles(0);
-
-    const flyers: Flyer[] = [];
-    const fr = rng(99);
-    const make = (
-      mode: Flyer["mode"],
-      u: number,
-      y: number,
-      vy: number,
-      amp: number,
-    ): Flyer => ({
-      u,
-      x: MID_X,
-      y,
-      vy,
-      age: 0,
-      phase: fr() * 6.28,
-      freq: 0.3 + fr() * 0.15,
-      amp,
-      rot: fr() * 6.28,
-      vr: (fr() < 0.5 ? -1 : 1) * (0.3 + fr() * 0.3),
-      kind: pickKind(fr),
-      alpha: mode === "enter" ? 0 : 1,
-      mode,
-    });
-    // keeps a petal between the glass walls: its sway shrinks to whatever room the glass leaves at that height
-    const place = (f: Flyer) => {
-      const hw = Math.max(4, halfWidth(f.y) - MARGIN);
-      const room = Math.max(0, (1 - Math.abs(f.u)) * hw);
-      const sway = Math.sin(f.phase + f.age * f.freq);
-      f.x = MID_X + f.u * hw + sway * Math.min(f.amp, room);
-    };
-    const draw = (f: Flyer) => {
-      fg.save();
-      fg.globalAlpha = Math.max(0, Math.min(1, f.alpha));
-      fg.translate(f.x, f.y);
-      fg.rotate(f.rot);
-      fg.scale(1, 1);
-      fg.drawImage(sprites[f.kind], -SPRITE / 2, -SPRITE / 2, SPRITE, SPRITE);
-      fg.restore();
-    };
-    const release = () => {
-      // one petal leaves the top pile and floats down through the neck
-      flyers.push(
-        make("fall", (fr() - 0.5) * 0.7, NECK_Y - 22, 58 + fr() * 16, 16),
-      );
-      // and a new one comes in from the top of the section, above the glass
-      flyers.push(
-        make("enter", (fr() - 0.5) * 1.7, -above + 4, 58 + fr() * 16, 26),
-      );
-    };
-    const leave = () => {
-      // a petal landed on the bottom pile: an extra one leaves through the bottom of the glass
-      flyers.push(
-        make("exit", (fr() - 0.5) * 1.8, FLOOR_Y - 14, 58 + fr() * 14, 18),
-      );
-    };
-
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let raf = 0;
-    let visible = false;
-    let last = 0;
-    let lastSec = Math.floor(Date.now() / 1000);
-    const clearFly = () =>
-      fg.clearRect(0, -above, GLASS_W, above + GLASS_H + below);
-    const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
-      if (now - last < 33) return;
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
-      const sec = Math.floor(Date.now() / 1000);
-      if (sec !== lastSec) {
-        lastSec = sec;
-        if (!done) release();
-      }
-      clearFly();
-      drawPiles(now * 0.001);
-      for (let i = flyers.length - 1; i >= 0; i--) {
-        const f = flyers[i];
-        f.age += dt;
-        f.rot += f.vr * dt;
-        if (f.mode === "exit") {
-          f.y += f.vy * dt;
-          place(f);
-          // visible while it is in the glass, then fading as it falls toward the bottom of the section
-          f.alpha = f.y < FLOOR_Y ? 1 : 1 - (f.y - FLOOR_Y) / (below * 0.95);
-          if (f.alpha <= 0 || f.y > GLASS_H + below) {
-            flyers.splice(i, 1);
-            continue;
-          }
-        } else {
-          f.y += f.vy * Math.min(1, f.age / 1.2) * dt;
-          place(f);
-          // coming in from the top of the section: fades in over its first stretch of the fall
-          if (f.mode === "enter") f.alpha = Math.min(1, (f.y + above) / 70);
-          const land =
-            f.mode === "enter"
-              ? surface(topSlots, nTop, f.x, 24, NECK_Y - 14)
-              : f.y > NECK_Y + 22
-                ? surface(botSlots, nBot, f.x, 24, FLOOR_Y - 8)
-                : Number.POSITIVE_INFINITY;
-          if (f.y >= land) {
-            if (f.mode === "fall") leave();
-            flyers.splice(i, 1);
-            continue;
-          }
-        }
-        draw(f);
-      }
-    };
-    const run = () => {
-      cancelAnimationFrame(raf);
-      if (visible && !still && !document.hidden)
-        raf = requestAnimationFrame(frame);
-      else clearFly();
-    };
-    const io = new IntersectionObserver(
-      ([e]) => {
-        visible = e.isIntersecting;
-        run();
-      },
-      { root: getScreen() },
-    );
-    io.observe(box);
-    const ro = new ResizeObserver(fit);
-    if (section) ro.observe(section);
-    document.addEventListener("visibilitychange", run);
-    return () => {
-      cancelAnimationFrame(raf);
-      io.disconnect();
-      ro.disconnect();
-      document.removeEventListener("visibilitychange", run);
-    };
-  }, [done]);
-
   return (
-    <div className="c-stage">
-      <div ref={host} className="c-glass" aria-hidden="true">
-        <svg className="c-glass-svg" viewBox={`0 0 ${GLASS_W} ${GLASS_H}`}>
-          <defs>
-            <linearGradient id="c-glassfill" x1="0" x2="1">
-              <stop offset="0" stopColor="#cfe3ee" stopOpacity=".55" />
-              <stop offset=".3" stopColor="#ffffff" stopOpacity=".25" />
-              <stop offset=".7" stopColor="#ffffff" stopOpacity=".12" />
-              <stop offset="1" stopColor="#b9d2e0" stopOpacity=".5" />
-            </linearGradient>
-          </defs>
-          <path d={TOP_BULB} fill="url(#c-glassfill)" />
-          <path d={BOTTOM_BULB} fill="url(#c-glassfill)" />
-        </svg>
-        <canvas ref={canvas} className="c-sand" />
-        <svg className="c-glass-svg" viewBox={`0 0 ${GLASS_W} ${GLASS_H}`}>
-          {/* only the curved sides are outlined: no line on top, bottom or at the neck */}
-          <g className="c-bulb">
-            <path d="M14 14C14 190 156 290 178 346" />
-            <path d="M386 14C386 190 244 290 222 346" />
-            <path d="M178 354C156 410 14 510 14 686" />
-            <path d="M222 354C244 410 386 510 386 686" />
+    <div className={`c-stage${done ? " is-done" : ""}`}>
+      <svg
+        className="c-glass"
+        viewBox="100 150 648 1080"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <linearGradient id="hg-sand" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#fdf4df" />
+            <stop offset=".5" stopColor="#f3e0b5" />
+            <stop offset="1" stopColor="#e4c88f" />
+          </linearGradient>
+          <radialGradient id="hg-sandlight" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stopColor="#fffaf0" stopOpacity=".9" />
+            <stop offset="1" stopColor="#fffaf0" stopOpacity="0" />
+          </radialGradient>
+          <pattern
+            id="hg-glitter"
+            width="50"
+            height="50"
+            patternUnits="userSpaceOnUse"
+          >
+            {GLITTER.map(([x, y, r, c, o]) => (
+              <circle
+                key={`${x}-${y}`}
+                cx={x}
+                cy={y}
+                r={r}
+                fill={c}
+                opacity={o}
+              />
+            ))}
+          </pattern>
+          <linearGradient id="hg-plinthside" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#ffffff" />
+            <stop offset=".55" stopColor="#f8f6f2" />
+            <stop offset="1" stopColor="#f0ede7" />
+          </linearGradient>
+          <radialGradient id="hg-plinthtop" cx=".5" cy=".25" r=".75">
+            <stop offset="0" stopColor="#ffffff" />
+            <stop offset=".65" stopColor="#f8f6f2" />
+            <stop offset="1" stopColor="#f0ede7" />
+          </radialGradient>
+          <radialGradient id="hg-pearl" cx=".35" cy=".3" r=".8">
+            <stop offset="0" stopColor="#ffffff" />
+            <stop offset=".7" stopColor="#efe9e4" />
+            <stop offset="1" stopColor="#cfc4bd" />
+          </radialGradient>
+          <linearGradient id="hg-shell" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#fffdf8" />
+            <stop offset="1" stopColor="#efe1cc" />
+          </linearGradient>
+          <linearGradient id="hg-streamfill" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#f7e6bc" />
+            <stop offset="1" stopColor="#e2c081" />
+          </linearGradient>
+          <linearGradient id="hg-star" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stopColor="#f8e2b6" />
+            <stop offset="1" stopColor="#e7c389" />
+          </linearGradient>
+          <linearGradient id="hg-sky-reflect" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#b2d6ee" stopOpacity=".18" />
+            <stop offset=".45" stopColor="#b2d6ee" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="hg-sheen" x1="0" x2="1" y1="0" y2=".18">
+            <stop offset=".2" stopColor="#ffffff" stopOpacity="0" />
+            <stop offset=".32" stopColor="#ffffff" stopOpacity=".7" />
+            <stop offset=".44" stopColor="#ffffff" stopOpacity="0" />
+            <stop offset=".6" stopColor="#ffffff" stopOpacity="0" />
+            <stop offset=".7" stopColor="#ffffff" stopOpacity=".52" />
+            <stop offset=".8" stopColor="#ffffff" stopOpacity="0" />
+          </linearGradient>
+          <filter id="hg-marble" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.0045 0.03"
+              numOctaves="4"
+              seed="11"
+            />
+            <feColorMatrix
+              type="matrix"
+              values="0 0 0 0 0.58 0 0 0 0 0.56 0 0 0 0 0.54 1 0 0 0 0"
+            />
+            <feComponentTransfer>
+              <feFuncA
+                type="table"
+                tableValues="0 0 0.05 0.34 0.05 0 0 0.04 0.28 0.04 0 0"
+              />
+            </feComponentTransfer>
+          </filter>
+          <clipPath id="hg-base-clip">
+            <path d="M118 1090A306 40 0 0 1 730 1090V1170A306 40 0 0 1 118 1170Z" />
+          </clipPath>
+          <filter id="hg-soft" x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur stdDeviation="9" />
+          </filter>
+          <clipPath id="hg-clip">
+            <path d={CLIP} />
+          </clipPath>
+        </defs>
+
+        {/* white round marble base: the hourglass stands on its top face */}
+        <ellipse
+          cx="424"
+          cy="1208"
+          rx="326"
+          ry="16"
+          fill="#4b5d70"
+          opacity=".34"
+          filter="url(#hg-soft)"
+        />
+        <path
+          d="M118 1090V1170A306 40 0 0 0 730 1170V1090Z"
+          fill="url(#hg-plinthside)"
+        />
+        <ellipse
+          cx="424"
+          cy="1090"
+          rx="306"
+          ry="40"
+          fill="url(#hg-plinthtop)"
+        />
+        <g clipPath="url(#hg-base-clip)">
+          <rect
+            x="118"
+            y="1050"
+            width="612"
+            height="160"
+            filter="url(#hg-marble)"
+          />
+          <rect
+            x="118"
+            y="1050"
+            width="612"
+            height="160"
+            fill="url(#hg-sky-reflect)"
+          />
+          <rect
+            x="118"
+            y="1050"
+            width="612"
+            height="160"
+            fill="url(#hg-sheen)"
+          />
+        </g>
+        <path
+          d="M118 1090V1170A306 40 0 0 0 730 1170V1090"
+          fill="none"
+          stroke="rgb(185 178 170 / 0.55)"
+          strokeWidth="2"
+        />
+        <ellipse
+          cx="424"
+          cy="1090"
+          rx="306"
+          ry="40"
+          fill="none"
+          stroke="rgb(185 178 170 / 0.45)"
+          strokeWidth="2"
+        />
+        <ellipse
+          cx="424"
+          cy="1096"
+          rx="240"
+          ry="18"
+          fill="#4b5d70"
+          opacity=".26"
+          filter="url(#hg-soft)"
+        />
+      </svg>
+      <Image
+        src={glass}
+        alt=""
+        className="c-glass-img"
+        sizes="(min-width: 600px) 340px, 92vw"
+        priority
+      />
+      {/* the sand, in front of the glass picture but inside its walls */}
+      <svg
+        className="c-glass c-sand"
+        viewBox="100 150 648 1080"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <g clipPath="url(#hg-clip)">
+          <path
+            d="M180 430C300 456 548 456 668 430V640H180Z"
+            fill="url(#hg-sand)"
+          />
+          <path
+            d="M180 430C300 456 548 456 668 430V640H180Z"
+            fill="url(#hg-glitter)"
+          />
+          <ellipse
+            cx="424"
+            cy="462"
+            rx="200"
+            ry="40"
+            fill="url(#hg-sandlight)"
+          />
+          <ellipse
+            className="c-dimple"
+            cx="424"
+            cy="508"
+            rx="40"
+            ry="7"
+            fill="#d9bb7e"
+            opacity=".5"
+          />
+          <path
+            d="M170 1040C250 1004 330 978 424 974C518 978 598 1004 678 1040V1068H170Z"
+            fill="url(#hg-sand)"
+          />
+          <path
+            d="M170 1040C250 1004 330 978 424 974C518 978 598 1004 678 1040V1068H170Z"
+            fill="url(#hg-glitter)"
+          />
+          <ellipse
+            className="c-splash"
+            cx="424"
+            cy="978"
+            rx="38"
+            ry="7"
+            fill="#fff8e4"
+            opacity=".7"
+          />
+          <path
+            className="c-stream"
+            d="M422 638H426L428 976H420Z"
+            fill="url(#hg-streamfill)"
+          />
+          {GRAINS.map((n) => (
+            <circle
+              key={n}
+              className="c-grain"
+              cx={424 + ((n * 5) % 7) - 3}
+              cy="636"
+              r={2.2 + (n % 3) * 0.7}
+              fill={n % 2 ? "#ecd197" : "#f7e6bc"}
+              style={{
+                animationDelay: `${(n * 0.29) % 2.4}s`,
+                animationDuration: `${1.7 + (n % 4) * 0.28}s`,
+              }}
+            />
+          ))}
+          {SPARKS.map(([x, y, d]) => (
+            <circle
+              key={`${x}-${y}`}
+              className="c-spark"
+              cx={x}
+              cy={y}
+              r="2.6"
+              fill="#fffdf2"
+              style={{ animationDelay: `${d}s` }}
+            />
+          ))}
+          {/* starfish, scallop shell and pearls resting on the heap */}
+          <g transform="translate(318 992) rotate(-14) scale(3.7)">
+            <path
+              d="M0 -11.2C0.9 -11.2 1 -5.1 2.8 -3.8C4.5 -2.5 10.4 -4.3 10.7 -3.5C10.9 -2.6 5.1 -0.6 4.5 1.5C3.8 3.5 7.3 8.5 6.6 9.1C5.8 9.6 2.2 4.7 0 4.7C-2.2 4.7 -5.8 9.6 -6.6 9.1C-7.3 8.5 -3.8 3.5 -4.5 1.5C-5.1 -0.6 -10.9 -2.6 -10.7 -3.5C-10.4 -4.3 -4.5 -2.5 -2.8 -3.8C-1 -5.1 -0.9 -11.2 0 -11.2Z"
+              fill="url(#hg-star)"
+              stroke="#c99f5e"
+              strokeWidth=".4"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M0 0L0 -8.6M0 0L8.2 -2.7M0 0L5.1 7M0 0L-5.1 7M0 0L-8.2 -2.7"
+              stroke="#c99f5e"
+              strokeOpacity=".55"
+              strokeWidth=".35"
+              strokeLinecap="round"
+              fill="none"
+            />
           </g>
-          <g className="c-glints">
-            <path d="M44 40C46 150 100 232 164 296" />
-            <path d="M358 52C356 130 306 200 268 252" />
-            <path d="M46 560C50 610 82 650 120 668" />
-            <path d="M350 590C348 626 322 652 296 666" />
+          <g transform="translate(500 998) rotate(8) scale(2.9)">
+            <path
+              d="M-14.1 4.9C-14.3 4.3 -15.6 2.1 -15.1 1.3C-14.7 0.6 -12.2 1.1 -11.6 0.3C-10.9 -0.5 -12 -2.9 -11.3 -3.5C-10.7 -4 -8.5 -2.7 -7.6 -3.2C-6.7 -3.7 -6.9 -6.3 -6 -6.6C-5.2 -6.9 -3.6 -4.9 -2.6 -5.1C-1.6 -5.2 -0.9 -7.7 0 -7.7C0.9 -7.7 1.6 -5.2 2.6 -5.1C3.6 -4.9 5.2 -6.9 6 -6.6C6.9 -6.3 6.7 -3.7 7.6 -3.2C8.5 -2.7 10.7 -4 11.3 -3.5C12 -2.9 10.9 -0.5 11.6 0.3C12.2 1.1 14.7 0.6 15.1 1.3C15.6 2.1 14.3 4.3 14.1 4.9L3.2 10.5L4.6 12.1L-4.6 12.1L-3.2 10.5Z"
+              fill="url(#hg-shell)"
+              stroke="#d9c4a3"
+              strokeWidth=".4"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M0 9.5L-13.9 5M0 9.5L-11.4 0.4M0 9.5L-7.5 -3M0 9.5L-2.6 -4.9M0 9.5L2.6 -4.9M0 9.5L7.5 -3M0 9.5L11.4 0.4M0 9.5L13.9 5"
+              stroke="#d3bb97"
+              strokeWidth=".4"
+              strokeLinecap="round"
+              fill="none"
+            />
+            {/* the glass in front of the sand: a soft bright inner edge */}
+            <path
+              d={CLIP}
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="16"
+              strokeOpacity=".55"
+              filter="url(#hg-soft)"
+            />
           </g>
-        </svg>
-      </div>
-      {/* the falling petals, on a canvas that reaches above and below the glass */}
-      <canvas ref={fly} className="c-fly" aria-hidden="true" />
+          <circle cx="408" cy="1012" r="17" fill="url(#hg-pearl)" />
+          <circle cx="402" cy="1005" r="4.2" fill="#fff" />
+          <circle cx="548" cy="1024" r="8" fill="url(#hg-pearl)" />
+          <circle cx="545" cy="1021" r="2" fill="#fff" />
+          {/* the glass in front of the sand: a soft bright inner edge */}
+          <path
+            d={CLIP}
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="10"
+            strokeOpacity=".28"
+            filter="url(#hg-soft)"
+          />
+          {/* the glass in front of the sand: a soft bright inner edge */}
+          <path
+            d={CLIP}
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="16"
+            strokeOpacity=".55"
+            filter="url(#hg-soft)"
+          />
+        </g>
+      </svg>
       {children}
     </div>
   );

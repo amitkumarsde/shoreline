@@ -5,12 +5,12 @@ import { join } from "node:path";
 import sharp from "sharp";
 import {
   backgroundKind,
+  clearGlass,
   clearMark,
   cutChecker,
   cutSolid,
   keepAlpha,
   removeSpecks,
-  clearGlass,
 } from "./art/cutouts.mjs";
 
 const SRC = "images/source";

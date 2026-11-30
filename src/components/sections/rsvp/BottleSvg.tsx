@@ -1,54 +1,77 @@
-// A small glass bottle lying on its side, corked, with the rolled reply tied in gold inside.
+// A crystal-clear glass bottle standing upright, corked, with the rolled reply tied with a gold ribbon inside.
 export function BottleSvg() {
   return (
-    <svg viewBox="0 0 170 70" className="r-bottle-svg" aria-hidden="true">
+    <svg viewBox="0 0 70 140" className="r-bottle-svg" aria-hidden="true">
       <defs>
-        <linearGradient id="btl-glass" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#d7ecf3" stopOpacity="0.85" />
-          <stop offset="0.5" stopColor="#9cc4d6" stopOpacity="0.45" />
-          <stop offset="1" stopColor="#5f8fa8" stopOpacity="0.7" />
+        <linearGradient id="btl-glass" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#cfe6f1" stopOpacity="0.8" />
+          <stop offset="0.3" stopColor="#ffffff" stopOpacity="0.28" />
+          <stop offset="0.7" stopColor="#ffffff" stopOpacity="0.16" />
+          <stop offset="1" stopColor="#b7d5e4" stopOpacity="0.75" />
         </linearGradient>
-        <linearGradient id="btl-paper" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fffaf0" />
+        <linearGradient id="btl-paper" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#e8d6b2" />
+          <stop offset="0.45" stopColor="#fffaf0" />
           <stop offset="1" stopColor="#dcc7a0" />
         </linearGradient>
-        <linearGradient id="btl-cork" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#c9a172" />
+        <linearGradient id="btl-cork" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#b88c5d" />
+          <stop offset="0.5" stopColor="#d9b88a" />
           <stop offset="1" stopColor="#8a6542" />
         </linearGradient>
       </defs>
-      <ellipse cx="72" cy="64" rx="58" ry="4" fill="#17364f" opacity="0.15" />
+      {/* the rolled reply, tied in gold */}
       <rect
-        x="26"
-        y="24"
-        width="78"
-        height="20"
-        rx="10"
+        x="22"
+        y="70"
+        width="26"
+        height="50"
+        rx="13"
         fill="url(#btl-paper)"
       />
-      <rect x="62" y="23" width="5" height="22" fill="#b8924a" />
+      <rect x="22" y="88" width="26" height="4" fill="#b8924a" />
       <path
-        d="M8 34c0-16 8-24 24-24h70c10 0 16 8 24 12h22v24h-22c-8 4-14 12-24 12H32C16 58 8 50 8 34z"
+        d="M35 90c-6 6-10 4-12 0M35 90c6 6 10 4 12 0"
+        stroke="#b8924a"
+        strokeWidth="1.4"
+        fill="none"
+      />
+      {/* the glass */}
+      <path
+        d="M26 22V44C26 54 8 58 8 82V122C8 132 14 136 24 136H46C56 136 62 132 62 122V82C62 58 44 54 44 44V22Z"
         fill="url(#btl-glass)"
-        stroke="#6f9ab2"
+        stroke="#8fb5c9"
         strokeWidth="1.6"
-      />
-      <rect
-        x="148"
-        y="24"
-        width="16"
-        height="20"
-        rx="3"
-        fill="url(#btl-cork)"
+        strokeLinejoin="round"
       />
       <path
-        d="M22 18c18-4 50-4 76-2"
+        d="M16 84C16 70 24 62 31 58"
         stroke="#fff"
-        strokeOpacity="0.75"
-        strokeWidth="3"
+        strokeOpacity="0.9"
+        strokeWidth="3.2"
         strokeLinecap="round"
         fill="none"
       />
+      <path
+        d="M55 90V118"
+        stroke="#fff"
+        strokeOpacity="0.55"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <ellipse cx="35" cy="132" rx="16" ry="2.4" fill="#fff" opacity="0.5" />
+      {/* the neck ring and the cork */}
+      <rect
+        x="24"
+        y="18"
+        width="22"
+        height="5"
+        rx="2"
+        fill="#dbe9f1"
+        stroke="#8fb5c9"
+        strokeWidth="1"
+      />
+      <rect x="27" y="4" width="16" height="16" rx="3" fill="url(#btl-cork)" />
     </svg>
   );
 }

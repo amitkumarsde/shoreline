@@ -3,20 +3,20 @@
 import { useEffect } from "react";
 import { getScreen } from "@/lib/screen";
 
-// Adds `is-off` to a section while it is far from view, so its endless animations pause.
-export function OffscreenPause({ target }: { target: string }) {
+// Every section gets `is-off` while it is far from view, so its endless CSS animations pause (see global.css).
+// One observer for the whole invitation, so the phone only animates what can be seen.
+export function OffscreenPause() {
   useEffect(() => {
-    const el = document.getElementById(target);
-    if (!el) return;
     const io = new IntersectionObserver(
-      ([e]) => el.classList.toggle("is-off", !e.isIntersecting),
-      {
-        root: getScreen(),
-        rootMargin: "50% 0px",
+      (entries) => {
+        for (const e of entries)
+          e.target.classList.toggle("is-off", !e.isIntersecting);
       },
+      { root: getScreen(), rootMargin: "50% 0px" },
     );
-    io.observe(el);
+    for (const s of document.querySelectorAll(".content > section"))
+      io.observe(s);
     return () => io.disconnect();
-  }, [target]);
+  }, []);
   return null;
 }

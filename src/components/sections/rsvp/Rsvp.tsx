@@ -1,11 +1,16 @@
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
+import Image from "next/image";
+import roses from "@/assets/families_roses_left.webp";
+import shellFlowers from "@/assets/left_shell_flowers.webp";
 import type { Guest } from "@/components/Invitation";
+import { SeaBackdrop } from "@/components/ui/SeaBackdrop";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { formatLongDate } from "@/lib/dates";
 import { RsvpScroll } from "./RsvpScroll";
 
-// Section 8: a letter to the invitee on a paper scroll (code). Their answer rolls into a bottle.
+// Section 8: a letter to the invitee on the shared ornate card. Their answer rolls into a bottle and sails away.
+// Sea behind, marble floor, shell flowers on the left and Family's roses on the right.
 export function Rsvp({ guest }: { guest: Guest }) {
   const t = templateData.labels.rsvp;
   const { bride, groom, wedding } = userData;
@@ -13,6 +18,19 @@ export function Rsvp({ guest }: { guest: Guest }) {
     Date.now() > Date.parse(`${wedding.rsvpDeadline}T23:59:59+05:30`);
   return (
     <section id="rsvp" className="rsvp" aria-labelledby="rsvp-title">
+      <SeaBackdrop />
+      <Image
+        src={shellFlowers}
+        alt=""
+        className="fx-corner fx-corner-l"
+        sizes="46vw"
+      />
+      <Image
+        src={roses}
+        alt=""
+        className="fx-corner fx-corner-r is-mirror"
+        sizes="46vw"
+      />
       <SectionTitle id="rsvp-title" eyebrow={t.eyebrow} title={t.title} />
       <div className="r-wrap" data-reveal>
         {closed ? (

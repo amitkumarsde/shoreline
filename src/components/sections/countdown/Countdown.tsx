@@ -3,27 +3,26 @@
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
 import { CalendarPlus } from "lucide-react";
-import { CloudBank } from "@/components/shell/effects/Clouds";
-import { OffscreenPause } from "@/components/shell/effects/OffscreenPause";
+import Image from "next/image";
+import flowersLeft from "@/assets/hourglass_flowers_left.webp";
+import flowersRight from "@/assets/hourglass_flowers_right.webp";
+import { SeaBackdrop } from "@/components/ui/SeaBackdrop";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { useCountdown } from "@/hooks/useCountdown";
 import { saveToCalendar } from "@/lib/calendar";
 import { formatLongDate } from "@/lib/dates";
 import { playSound } from "@/lib/sound";
-import { Clock } from "./Clock";
 import { CountdownUnit } from "./CountdownUnit";
 import { Hourglass } from "./Hourglass";
+import { SandSound } from "./SandSound";
 
-// Section 4: a large glass hourglass is the backdrop; its sand follows the days left. The days roll in
-// its upper glass; a clear-glass clock at the waist shows the hours, minutes and seconds left, hands moving anticlockwise.
+// Section 4: a glass hourglass on a marble plinth by the sea. The days left sit in its upper glass; the hours,
+// minutes and seconds in its lower glass. Below it, the month of the wedding and a save-the-date button.
 export function Countdown() {
   const t = templateData.labels.countdown;
   const { bride, groom, wedding } = userData;
   const left = useCountdown(wedding.countdownTarget);
   const done = left?.done ?? false;
-  const total = left
-    ? ((left.days * 24 + left.hours) * 60 + left.minutes) * 60 + left.seconds
-    : null;
   const saveWedding = () => {
     playSound("tap");
     saveToCalendar({
@@ -42,12 +41,22 @@ export function Countdown() {
       className="countdown"
       aria-labelledby="countdown-title"
     >
-      <CloudBank className="c-cloud" />
+      <SeaBackdrop />
       <SectionTitle
         id="countdown-title"
         eyebrow={t.eyebrow}
         title={done ? t.arrived : t.title}
       />
+      <div className="c-plaque">
+        <span className="c-plaque-date">
+          {formatLongDate(wedding.date, wedding.timeZone)}
+        </span>
+        <span className="c-plaque-rule" aria-hidden="true" />
+        <button type="button" className="c-plaque-btn" onClick={saveWedding}>
+          <CalendarPlus aria-hidden="true" />
+          <span>{t.saveDate}</span>
+        </button>
+      </div>
       <div className="c-body" data-reveal>
         <Hourglass done={done}>
           <div className="c-days">
@@ -57,11 +66,6 @@ export function Countdown() {
               digits={left && left.days > 99 ? 3 : 2}
             />
           </div>
-          {total !== null && (
-            <div className="c-clockwrap">
-              <Clock totalSeconds={total} />
-            </div>
-          )}
           <div className="c-hms">
             <CountdownUnit value={left?.hours ?? 0} label={t.hours} />
             <span className="c-sep" aria-hidden="true" />
@@ -69,18 +73,21 @@ export function Countdown() {
             <span className="c-sep" aria-hidden="true" />
             <CountdownUnit value={left?.seconds ?? 0} label={t.seconds} />
           </div>
+          <Image
+            src={flowersLeft}
+            alt=""
+            className="c-flowers c-flowers-l"
+            sizes="40vw"
+          />
+          <Image
+            src={flowersRight}
+            alt=""
+            className="c-flowers c-flowers-r"
+            sizes="30vw"
+          />
         </Hourglass>
       </div>
-      <div className="c-plaque" data-reveal>
-        <span className="c-plaque-date">
-          {formatLongDate(wedding.date, wedding.timeZone)}
-        </span>
-        <button type="button" className="c-plaque-btn" onClick={saveWedding}>
-          <CalendarPlus aria-hidden="true" />
-          <span>Save Date</span>
-        </button>
-      </div>
-      <OffscreenPause target="countdown" />
+      <SandSound target="countdown" />
       {left && (
         <p className="sr-only">
           {left.days} {t.days}, {left.hours} {t.hours}, {left.minutes}{" "}

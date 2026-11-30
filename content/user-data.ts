@@ -253,9 +253,46 @@ export const userData: UserData = {
   ],
 
   wishes: [
-    { name: "Nani", message: "May your life be as endless as the sea." },
-    { name: "Rhea & Kabir", message: "Can't wait to dance with you both!" },
-    { name: "Uncle Sunil", message: "Wishing you a lifetime of calm waters." },
+    {
+      name: "Nani",
+      message:
+        "May your life together be as endless, gentle, and radiant as the sea at dawn, carrying you through every season with warmth and grace.",
+    },
+    {
+      name: "Rhea & Kabir",
+      message:
+        "Can't wait to celebrate by the shore and dance under the stars with you both all night!",
+    },
+    {
+      name: "Uncle Sunil",
+      message:
+        "Wishing you a lifetime of calm waters, shared laughter, and quiet mornings together.",
+    },
+    {
+      name: "Meera & Dev",
+      message:
+        "From college corridors to Varca Beach—so thrilled to witness this beautiful next chapter of your lives.",
+    },
+    {
+      name: "Dadi",
+      message:
+        "May your home always be filled with kindness, patience, and the gentle joy you bring to everyone around you.",
+    },
+    {
+      name: "Ananya",
+      message:
+        "Counting down the days to sunset cocktails, bare feet in the sand, and celebrating the two of you!",
+    },
+    {
+      name: "Rohan & Priya",
+      message:
+        "Here is to endless adventures, warm evenings by the sea, and a love that only deepens with every passing year.",
+    },
+    {
+      name: "Vikram Mama",
+      message:
+        "Blessings for a joyful wedding and a lifetime of harmony, laughter, and togetherness.",
+    },
   ],
 
   invitee: {

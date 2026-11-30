@@ -1,7 +1,9 @@
 "use client";
 
-import { CalendarPlus, Navigation } from "lucide-react";
+import { CalendarDays, CalendarPlus, Clock, MapPin } from "lucide-react";
 import { useState } from "react";
+import { FitName } from "@/components/ui/FitName";
+import { ShellMark } from "@/components/ui/Ornament";
 import { saveToCalendar } from "@/lib/calendar";
 import { formatEventDay, formatTimeRange } from "@/lib/dates";
 import { mapsUrl } from "@/lib/links";
@@ -16,9 +18,9 @@ export type EventInfo = {
   dress: { text: string; swatches: string[] };
 };
 
-type Labels = { dress: string; addToCalendar: string; directions: string };
+type Labels = { dress: string; addToCalendar: string };
 
-// One celebration: name, day, time, place, what to wear, and two icons (save to calendar, directions).
+// One celebration on a cream card: name, day, time, place (a link to the map), what to wear, and a calendar button.
 export function EventDetails({
   e,
   t,
@@ -44,12 +46,38 @@ export function EventDetails({
   };
   return (
     <div className="e-details">
-      <h3 className="e-name">{e.name}</h3>
-      <p className="e-day">{formatEventDay(e.start, timeZone)}</p>
-      <p className="e-time">{formatTimeRange(e.start, e.end, timeZone)}</p>
-      <p className="e-place">
-        {e.venue.area} · {e.venue.name}
+      <span className="ornate-shape" aria-hidden="true">
+        <span className="ornate-card" />
+        <span className="ornate-bump" />
+      </span>
+      <ShellMark className="ornate-crest" />
+      <FitName as="h3" className="e-name" text={e.name} />
+      <p className="e-line-item e-day">
+        <CalendarDays aria-hidden="true" />
+        <span>{formatEventDay(e.start, timeZone)}</span>
       </p>
+      <p className="e-line-item e-time">
+        <Clock aria-hidden="true" />
+        <span>{formatTimeRange(e.start, e.end, timeZone)}</span>
+      </p>
+      <span className="e-rule" aria-hidden="true">
+        <i />
+      </span>
+      <a
+        className="e-line-item e-place"
+        href={mapsUrl(e.venue.mapsQuery)}
+        target="_blank"
+        rel="noreferrer"
+        onClick={() => playSound("tap")}
+      >
+        <MapPin aria-hidden="true" />
+        <span>
+          {e.venue.area} · {e.venue.name}
+        </span>
+      </a>
+      <span className="e-rule" aria-hidden="true">
+        <i />
+      </span>
       <div className="e-dress">
         <span className="e-dress-label">{t.dress}</span>
         <span className="e-swatches">
@@ -70,28 +98,15 @@ export function EventDetails({
         </span>
         <span className="e-dress-text">{e.dress.text}</span>
       </div>
-      <div className="e-icons">
-        <button
-          type="button"
-          className="e-pill"
-          onClick={save}
-          aria-label={t.addToCalendar}
-        >
-          <CalendarPlus aria-hidden="true" />
-          <span>{t.addToCalendar}</span>
-        </button>
-        <a
-          className="e-pill"
-          href={mapsUrl(e.venue.mapsQuery)}
-          target="_blank"
-          rel="noreferrer"
-          onClick={() => playSound("tap")}
-          aria-label={t.directions}
-        >
-          <Navigation aria-hidden="true" />
-          <span>{t.directions}</span>
-        </a>
-      </div>
+      <button
+        type="button"
+        className="e-save"
+        onClick={save}
+        aria-label={t.addToCalendar}
+      >
+        <CalendarPlus aria-hidden="true" />
+      </button>
+      <ShellMark className="ornate-seal" />
     </div>
   );
 }

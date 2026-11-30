@@ -2,12 +2,12 @@ import "@/styles/global.css";
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
 import type { Metadata, Viewport } from "next";
-import { Paper } from "@/components/shell/background/Paper";
 import { Caustics } from "@/components/shell/background/Caustics";
-import { PearlThread } from "@/components/shell/effects/PearlThread";
-
+import { Paper } from "@/components/shell/background/Paper";
+import { IdleHud } from "@/components/shell/effects/IdleHud";
 import { PearlWatcher } from "@/components/shell/effects/PearlWatcher";
 import { Reveal } from "@/components/shell/effects/Reveal";
+import { SkyLife } from "@/components/shell/effects/SkyLife";
 import { SoundButton } from "@/components/shell/effects/SoundButton";
 import { Header } from "@/components/shell/header/Header";
 import { formatLongDate } from "@/lib/dates";
@@ -57,9 +57,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Paper />
               <div id={SCREEN_ID}>{children}</div>
               <Caustics />
+              <SkyLife />
               <Header />
               <SoundButton />
-              <PearlThread />
+              <IdleHud />
               <Reveal />
               <PearlWatcher />
             </div>

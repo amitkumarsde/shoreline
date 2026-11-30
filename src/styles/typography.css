@@ -1,0 +1,527 @@
+/* One set of text rules and one button style for every section. Loaded last, so it decides.
+   Roles:  name (fitted by FitText) · sub (small caps label) · body (paragraph) · meta (date, time, place)
+           hint (side note) · script (big handwritten line) · button (gold pill) · icon button (round, gold outline) */
+
+/* The whole template scales with the phone: 14px at 375 x 667, a little smaller on smaller screens */
+/* :root wins over html; a browser without dvh drops the :root size and keeps the plain one on html */
+html {
+  font-size: 87.5%;
+}
+:root {
+  font-size: clamp(11px, min(3.733vw, 2.0989dvh), 14px);
+}
+@media (width >= 37.5rem) and (height >= 36rem) {
+  :root {
+    font-size: clamp(11px, calc((100dvh - 58px) * 0.020989), 14px);
+  }
+}
+
+:root {
+  --t-sub: 0.75rem; /* 10.5px small caps label */
+  --t-body: 0.95rem;
+  --t-meta: 0.857rem; /* 12px */
+  --t-hint: 0.857rem;
+  --t-script: 1.7rem;
+  --t-name: clamp(
+    1.8rem,
+    8cqw,
+    2.3rem
+  ); /* biggest size of a bride, groom, guest or event name */
+  --btn-h: 2.857rem; /* 40px */
+  --btn-icon: 2.5rem;
+}
+
+/* ---------- card sub-heading: small gold caps ---------- */
+.f-role,
+.v-travel-title,
+.e-dress-label,
+.r-pass-kicker,
+.cl-for-label,
+.op-for {
+  font-size: var(--t-sub);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* ---------- card paragraph ---------- */
+.s-text,
+.v-note,
+.v-card .v-note,
+.v-fail-text,
+.e-dress-text,
+.wi-text,
+.wi-card .wi-text,
+.wi-full-text,
+.ct-role,
+.cl-signoff,
+.f-parents,
+.f-of,
+.r-pass-msg {
+  font-size: var(--t-body);
+  line-height: 1.4;
+}
+
+/* ---------- date / time / place meta ---------- */
+.e-day,
+.e-time,
+.e-place,
+.c-plaque-date,
+.cl-date,
+.r-pass-meta,
+.v-route-name,
+.v-card .v-route-name,
+.op-date,
+.op-heading {
+  font-size: var(--t-meta);
+}
+
+/* ---------- side info and hints ---------- */
+.r-hint,
+.r-deadline,
+.r-scroll .r-deadline,
+.v-mode,
+.wi-empty,
+.cl-credit,
+.op-hint {
+  font-size: var(--t-hint);
+}
+
+/* ---------- big handwritten lines ---------- */
+.s-when,
+.wi-name,
+.wi-card .wi-name,
+.wi-full-name,
+.r-dear,
+.r-scroll .r-dear,
+.r-line,
+.r-scroll .r-line,
+.ct-name {
+  font-size: var(--t-script);
+}
+.ct-name {
+  font-size: 1.15rem;
+}
+
+/* ---------- names: one size, fitted by FitText (see ui/FitText.tsx) ---------- */
+.e-name,
+.f-name,
+.v-name,
+.v-card .v-name,
+.cl-names,
+.cl-guest,
+.op-guest,
+.r-dear,
+.r-scroll .r-dear {
+  font-size: var(--t-name);
+}
+.fit-name {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: none;
+  text-wrap: balance;
+}
+
+/* ---------- buttons: a gold pill with white caps ---------- */
+.op-open,
+.c-plaque-btn,
+.wi-more,
+.e-btn,
+.r-wa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: var(--btn-h);
+  margin-block: 0;
+  padding: 0 1.3rem;
+  border: 1px solid #b8924a;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d4b068, #9a7330);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 6px 14px -8px rgb(120 90 30 / 0.6);
+  color: #fff;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: var(--t-meta);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-shadow: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.op-open:hover,
+.c-plaque-btn:hover,
+.wi-more:hover,
+.e-btn:hover,
+.r-wa:hover {
+  background: linear-gradient(135deg, #dcb972, #a37b38);
+}
+.op-open svg,
+.c-plaque-btn svg,
+.wi-more svg,
+.e-btn svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: #fff;
+  stroke-width: 1.8;
+}
+.op-open {
+  margin-top: 1.2rem;
+}
+
+/* ---------- round icon buttons: gold outline ---------- */
+.e-save,
+.ct-icon,
+.wi-send-btn,
+.v-map-icon {
+  display: inline-grid;
+  place-items: center;
+  width: var(--btn-icon);
+  height: var(--btn-icon);
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #b8924a;
+  background: linear-gradient(180deg, #fffdf6, #f8efd9);
+  box-shadow: none;
+  color: var(--gold-deep);
+  cursor: pointer;
+}
+.e-save svg,
+.ct-icon svg,
+.wi-send-btn svg,
+.v-map-icon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  stroke-width: 1.7;
+}
+
+/* ---------- a shorter phone: tighter gaps ---------- */
+@media (height < 41rem) {
+  :root {
+    --section-py: 2rem;
+  }
+}
+
+/* ---------- every section fits the phone screen: tighter spacing, smaller small parts ---------- */
+/* Family: a shorter card */
+.f-group {
+  padding: 2.1rem 1.2rem 1.5rem;
+  row-gap: 0.1rem;
+}
+.f-rule {
+  margin-block: 0.4rem;
+}
+.f-role {
+  margin-top: 0.1rem;
+}
+
+/* Countdown: a smaller Save Date button */
+.c-plaque {
+  padding: 0.3rem 0.4rem 0.3rem 1rem;
+}
+.c-plaque-btn {
+  height: 2.3rem;
+  padding: 0 0.95rem;
+}
+
+/* Venue: a shorter map and a smaller name */
+.v-card {
+  gap: 0.2rem;
+}
+.v-card .v-map {
+  aspect-ratio: 1;
+}
+.v-name,
+.v-card .v-name {
+  margin-top: 0.4rem;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+
+/* Story: the stage already has its own top and bottom space */
+.story {
+  padding-block: 0;
+}
+
+/* ---------- one layout for every section ----------
+   One phone screen tall; the same space at the top and at the bottom (the floor); the heading in the same place in every
+   section; the content starts a short, equal distance below the heading. One swipe moves to the next section. */
+:root {
+  --section-pb: calc(var(--floor-h) + 0.8rem);
+  --title-gap: 1.6rem; /* the one space between a section title and the first visible thing under it */
+  --crest: 2.55rem; /* a card crest rises this far above its card */
+}
+#screen {
+  scroll-snap-type: y mandatory;
+}
+.welcome,
+.story,
+.family,
+.countdown,
+.celebrations,
+.venue,
+.wishes,
+.rsvp,
+.moments,
+.contacts,
+.closing {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.venue,
+.wishes,
+.rsvp,
+.moments,
+.contacts,
+.closing {
+  height: 100cqh;
+  min-height: 0;
+  padding: var(--section-py) 1.25rem var(--section-pb);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--title-gap);
+  overflow: hidden;
+  overflow: clip;
+}
+.venue > .section-title,
+.wishes > .section-title,
+.rsvp > .section-title,
+.moments > .section-title,
+.contacts > .section-title,
+.closing > .section-title {
+  flex: none;
+}
+.venue > :not(.section-title, .sea-backdrop, .fx-corner, img),
+.wishes > :not(.section-title, .sea-backdrop, .fx-corner, img),
+.rsvp > :not(.section-title, .sea-backdrop, .fx-corner, img),
+.moments > :not(.section-title, .sea-backdrop, .fx-corner, img),
+.contacts > :not(.section-title, .sea-backdrop, .fx-corner, img),
+.closing
+  > :not(
+    .section-title,
+    .sea-backdrop,
+    .fx-corner,
+    .cl-decor,
+    .cl-lanterns,
+    img
+  ) {
+  flex: none;
+  margin-block: 0;
+}
+
+/* Countdown keeps its own rows: heading, the date & Save Date button above the glass, then the hourglass resting on the floor */
+.countdown {
+  height: 100cqh;
+  min-height: 0;
+  padding: var(--section-py) 1rem calc(var(--floor-h) * 0.3);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: var(--title-gap);
+}
+.c-stage {
+  --sw: min(100cqw, 59cqh);
+  margin-bottom: 0;
+}
+.c-plaque {
+  position: static;
+  width: min(100%, 22rem);
+  margin: 0;
+}
+
+/* Story, Family and Celebrations are single screens too: the page never stops inside them */
+.s-scroll.is-scrolly,
+.f-scroll,
+.e-scroll {
+  height: 100cqh;
+}
+.is-scrolly .s-panel {
+  position: relative;
+  height: 100cqh;
+  justify-content: flex-start;
+  gap: var(--title-gap);
+  padding: var(--section-py) 0 var(--section-pb);
+}
+.f-panel {
+  height: 100cqh;
+  min-height: 0;
+  padding: var(--section-py) 0 var(--section-pb);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.f-inner {
+  gap: var(--title-gap);
+}
+.e-panel {
+  min-height: 0;
+  padding: var(--section-py) 1.25rem var(--section-pb);
+  gap: var(--title-gap);
+}
+
+/* Moments: the button sits just below the four prints, a little smaller */
+.moments .mo-stack {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+}
+.moments .mo-board {
+  margin-bottom: 0;
+  align-self: auto;
+}
+.mo-more {
+  position: static;
+  inset: auto;
+  height: 2.3rem;
+  padding: 0 1rem;
+  margin: 0;
+}
+
+/* Story: a sideways swipe over the picture changes the memory; up and down still scroll the page */
+.s-stage {
+  touch-action: pan-y;
+}
+
+/* Fixed gap (--title-gap) between section title and content across every section */
+.f-groups,
+.e-item,
+.wi-cards-slide,
+.v-card {
+  padding-top: 0;
+}
+.wi-card,
+.r-scroll,
+.r-done,
+.ct-card,
+.cl-card {
+  margin-top: 0;
+}
+.venue > .v-card,
+.wishes > .wi-wrap,
+.rsvp > .r-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+.wi-wrap > .wi-block {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 1.1rem;
+  width: 100%;
+}
+.r-wrap > .r-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: flex-start;
+}
+.closing {
+  justify-content: flex-start;
+}
+
+/* The same space under every title, measured to the first thing you can see: a card's crest counts as part of the card,
+   so the card starts one crest lower; the small extras below even out each section's own spacing. */
+.wi-card.wi-card,
+.r-scroll.r-scroll,
+.r-done.r-done,
+.ct-card.ct-card,
+.ct-card.is-in {
+  margin-top: var(--crest);
+}
+.f-groups.f-groups {
+  margin-top: var(--crest);
+}
+.e-item.e-item {
+  margin-top: calc(var(--crest) - 0.15rem);
+}
+.is-scrolly .s-stage {
+  margin-top: -0.7rem;
+}
+.c-plaque {
+  margin-top: 0;
+}
+.v-card.v-card {
+  margin-top: 0;
+}
+.moments .mo-stack {
+  margin-top: 0.3rem;
+}
+.cl-card.cl-card {
+  margin-top: -1.2rem;
+}
+
+/* ---------- helper chips: a small, clear hint of what to do (swipe, or tap to turn) ---------- */
+.hint-chip {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--floor-h) + 0.35rem);
+  margin: 0 auto;
+  width: max-content;
+  max-width: 88%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid rgb(184 146 74 / 0.7);
+  border-radius: 999px;
+  background: rgb(255 253 246 / 0.92);
+  color: var(--ink);
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.857rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease-silk);
+}
+.hint-chip .hint-icon {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--gold-deep);
+  stroke-width: 2;
+}
+.hint-swipe .hint-icon {
+  animation: hint-nudge 1.4s ease-in-out infinite;
+}
+.hint-turn .hint-icon {
+  animation: hint-turn 2.4s ease-in-out infinite;
+}
+@keyframes hint-nudge {
+  0%,
+  100% {
+    transform: translateX(-2px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+@keyframes hint-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.has-moved .hint-chip,
+.hint-chip.is-off {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hint-chip .hint-icon {
+    animation: none;
+  }
+}

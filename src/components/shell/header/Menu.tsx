@@ -37,6 +37,7 @@ export function Menu({
   if (!open) return null;
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: a tap outside closes it; Escape is handled for the whole window above
     <div
       id="chapters-drawer"
       className="hd-backdrop"

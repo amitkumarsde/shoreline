@@ -12,7 +12,7 @@
   --ty: 0;
 }
 
-/* ---------- The view: sky above, water below, horizon at 58% of the scene ---------- */
+/* ---------- The view: sky above, water below, horizon about 71% down the screen ---------- */
 .w-scene {
   position: absolute;
   inset: -6% 0 -10% 0;
@@ -24,25 +24,45 @@
   position: absolute;
   display: block;
 }
+.w-scene .fx-boats {
+  --horizon: 66.4%;
+}
 .w-sky {
-  inset: 0 0 42% 0;
+  inset: 0 0 33.6% 0;
   background: linear-gradient(
     180deg,
     #b4d4e9 0%,
-    #cfe4f1 36%,
-    #eaf4fa 74%,
-    #fbfdff 100%
+    #cfe4f1 40%,
+    #eaf1f7 70%,
+    #fbeedd 94%,
+    #fde6cc 100%
   );
 }
-.w-sun {
-  left: -14%;
-  top: -4%;
-  width: 84%;
-  height: 46%;
+/* The sun sits on the horizon: a wide peach glow, then a small bright core (half hidden by the water) */
+.w-sunglow {
+  left: -25%;
+  top: 52%;
+  width: 150%;
+  height: 28%;
   background: radial-gradient(
     closest-side,
-    rgb(255 254 247 / 0.95),
-    rgb(255 252 240 / 0.45) 48%,
+    rgb(255 226 184 / 0.85),
+    rgb(255 214 170 / 0.4) 55%,
+    transparent
+  );
+  filter: blur(10px);
+}
+.w-sun {
+  left: 52%;
+  top: 66.4%;
+  width: 34%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(
+    closest-side,
+    #fffef6 0%,
+    rgb(255 250 222 / 0.95) 14%,
+    rgb(255 238 200 / 0.5) 42%,
     transparent
   );
 }
@@ -52,10 +72,11 @@
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    rgb(255 255 255 / 0.95),
-    rgb(255 255 255 / 0)
+    rgb(255 255 255 / 0.98) 0%,
+    rgb(255 255 255 / 0.82) 48%,
+    rgb(255 255 255 / 0) 100%
   );
-  filter: blur(12px);
+  filter: blur(6px) drop-shadow(0 4px 8px rgb(165 202 228 / 0.35));
 }
 .w-cloud::before,
 .w-cloud::after {
@@ -87,26 +108,25 @@
   top: 22%;
   width: 66%;
   height: 6%;
-  opacity: 0.85;
+  opacity: 0.95;
 }
 .w-cloud-c {
   right: 2%;
   top: 36%;
   width: 52%;
   height: 4.5%;
-  opacity: 0.7;
+  opacity: 0.9;
 }
 
 .w-water {
-  inset: 58% 0 0 0;
+  inset: 66.4% 0 0 0;
   background: linear-gradient(
     180deg,
-    #d4e8f2 0%,
-    #a8d1e4 14%,
-    #8dbfd9 30%,
-    #cfe4ef 50%,
-    #e3eef5 66%,
-    #e3eef5 100%
+    #9ecbe0 0%,
+    #8dbfd9 22%,
+    #a8d1e4 52%,
+    #bfe0f0 78%,
+    #cde7f4 100%
   );
 }
 
@@ -114,7 +134,7 @@
 .w-ripples {
   left: -15%;
   width: 130%;
-  top: 59%;
+  top: 67.4%;
   bottom: 0;
   opacity: 0.3;
   filter: blur(0.6px);
@@ -138,18 +158,20 @@
   );
   opacity: 0.2;
 }
+/* a soft column of sunlight on the water */
 .w-glint {
-  left: 6%;
-  top: 59%;
-  width: 34%;
-  height: 28%;
+  left: 52%;
+  top: 66.8%;
+  width: 14%;
+  height: 26%;
+  translate: -50% 0;
   background: radial-gradient(
-    closest-side,
-    rgb(255 252 240 / 0.8),
-    rgb(255 252 240 / 0.25) 55%,
-    transparent
+    ellipse at 50% 0%,
+    rgb(255 248 224 / 0.7),
+    rgb(255 240 205 / 0.25) 55%,
+    transparent 75%
   );
-  mix-blend-mode: soft-light;
+  filter: blur(4px);
 }
 .w-sheen {
   bottom: 0;
@@ -182,8 +204,8 @@
 .w-haze {
   left: 0;
   right: 0;
-  top: 52%;
-  height: 12%;
+  top: 61%;
+  height: 11%;
   background: linear-gradient(
     180deg,
     transparent,
@@ -205,60 +227,62 @@
   object-position: 50% 50%;
 }
 
-/* ---------- Shared with the Closing section: the side border strip (one image, mirrored) ---------- */
-.w-border-side {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 30cqw;
-  opacity: 0.92;
-  -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent);
-  mask-image: linear-gradient(90deg, #000 70%, transparent);
-}
-.w-border-l {
-  left: 0;
-}
-.w-border-r {
-  right: 0;
-  scale: -1 1;
-}
-.w-border-img {
-  object-fit: cover;
-  object-position: 0% 50%;
-}
-
 /* ---------- Text, inside the arch opening ---------- */
 .w-center {
   position: absolute;
-  top: 22cqh;
-  left: 50%;
-  width: 80cqw;
-  translate: -50% 0;
+  top: 21cqh;
+  left: 14cqw;
+  width: 72cqw;
   z-index: 5;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   text-align: center;
 }
-.w-day {
+.w-eyebrow,
+.w-invite,
+.w-place {
   margin: 0;
-  font-family: var(--font-pinyon), cursive;
-  font-size: clamp(1.45rem, 6.8cqw, 1.85rem);
-  line-height: 1.2;
-  color: var(--gold-deep);
-}
-.w-date {
-  margin: 0.3rem 0 0;
   font-family: var(--font-cormorant), Georgia, serif;
-  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--gold-deep);
+  color: #5d5a55;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.w-eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  margin-right: -0.3em;
+}
+.w-div {
+  width: 100%;
+  margin-block: 0.45rem;
+}
+.w-div .gold-line {
+  width: min(5.5rem, 22cqw);
+}
+.w-div-a .gold-shell {
+  width: 1.7rem;
+}
+.w-title {
+  margin: 0;
+  max-width: 100%;
+  padding: 0.05em 0.2em;
+  font-family: var(--font-pinyon), cursive;
+  font-size: clamp(2.3rem, 11cqw, 3.2rem);
+  line-height: 1.15;
   white-space: nowrap;
+  color: #1c3d72;
+}
+.w-invite {
+  margin-top: 0.3rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.26em;
+  line-height: 1.75;
 }
 .w-names {
-  margin: clamp(1.4rem, 5.5cqh, 2.6rem) 0 0;
+  margin: 0.2rem 0 0;
   font-weight: 400;
   width: 100%;
 }
@@ -266,7 +290,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  place-items: center;
   width: 100%;
   background: none;
   border: 0;
@@ -279,12 +302,13 @@
 .w-name {
   display: block;
   margin-inline: auto;
+  max-width: 100%;
   text-align: center;
   font-family: var(--font-pinyon), cursive;
-  font-size: clamp(2.4rem, min(13.5cqw, 7.2cqh), 3.6rem);
+  font-size: clamp(2.1rem, min(11cqw, 5.8cqh), 3rem);
   line-height: 1.18;
   padding-inline: 0.35em;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.6));
 }
 .wn-ch {
@@ -298,32 +322,30 @@
   -webkit-text-fill-color: transparent;
 }
 /* the names stay unseen until the Opening’s letters have landed on them */
-html.is-shut .wn-ch,
-html.is-shut .gold-amp-mark {
+html.is-shut .welcome .wn-ch,
+html.is-shut .welcome .gold-amp-mark {
   visibility: hidden;
 }
 .w-names .gold-amp {
   margin-block: -0.2rem;
 }
 .w-place {
-  margin: 0.9rem 0 0;
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-size: 0.72rem;
-  font-weight: 600;
+  margin-top: 0.9rem;
+  font-size: 0.7rem;
   letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+  margin-right: -0.3em;
 }
 .w-cue {
   position: absolute;
   left: 50%;
-  bottom: 15cqh;
+  bottom: 11cqh;
   z-index: 5;
   display: grid;
   justify-items: center;
   gap: 0.1rem;
   translate: -50% 0;
-  color: var(--ink);
+  color: #fff;
+  text-shadow: 0 1px 6px rgb(40 90 130 / 0.5);
 }
 
 /* The bottom of Welcome melts into Story's opening colour, so the two sections read as one */
@@ -338,7 +360,7 @@ html.is-shut .gold-amp-mark {
 }
 .w-cue-text {
   font-family: var(--font-pinyon), cursive;
-  font-size: 1.25rem;
+  font-size: 1.1rem;
   line-height: 1.2;
 }
 .w-cue-icon {
@@ -426,16 +448,6 @@ html.is-shut .gold-amp-mark {
   width: 76%;
   height: 44%;
 }
-.w-seal {
-  position: absolute;
-  left: 50%;
-  top: 66%;
-  width: 1.1rem;
-  height: 1.1rem;
-  translate: -50% -50%;
-  border-radius: 50%;
-  box-shadow: 0 1px 4px rgb(120 96 60 / 0.5);
-}
 
 @media (prefers-reduced-motion: no-preference) {
   .w-cloud-a {
@@ -454,15 +466,11 @@ html.is-shut .gold-amp-mark {
     animation: w-ripple 19s ease-in-out infinite alternate-reverse;
   }
   .w-glint {
-    animation: w-glint 5s ease-in-out infinite alternate;
+    animation: w-glint 3.6s ease-in-out infinite alternate;
   }
 
   .w-cue {
     animation: w-cue 2.6s ease-in-out 3.2s infinite both;
-  }
-
-  .welcome.is-off * {
-    animation-play-state: paused;
   }
 }
 
@@ -494,14 +502,6 @@ html.is-shut .gold-amp-mark {
   from {
     opacity: 0;
     translate: 0 0.7rem;
-  }
-}
-@keyframes w-write {
-  from {
-    clip-path: inset(-20% 100% -30% 0);
-  }
-  to {
-    clip-path: inset(-20% 0 -30% 0);
   }
 }
 @keyframes w-cue {

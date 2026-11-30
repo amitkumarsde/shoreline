@@ -1,12 +1,16 @@
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
+import Image from "next/image";
+import cornerLeft from "@/assets/corner_flowers_left.webp";
+import roses from "@/assets/families_roses_left.webp";
+import { FitName } from "@/components/ui/FitName";
+import { SeaBackdrop } from "@/components/ui/SeaBackdrop";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { VenueMap } from "./VenueMap";
-import { VenueMotion } from "./VenueMotion";
 import { VenueTravel } from "./VenueTravel";
 
-// Section 6: the venue on a map in an arch-shaped window; a pin drops on it. Then the name and address, two icons
-// (copy the address, directions), and the ways to get there, swiped one at a time.
+// Section 6: the venue rendered directly over the shared sea backdrop and marble floor: the map, name, address,
+// and connectivity routes.
 export function Venue() {
   const t = templateData.labels.venue;
   const { events, travel, wedding } = userData;
@@ -15,21 +19,30 @@ export function Venue() {
   const v = main.venue;
   return (
     <section id="venue" className="venue" aria-labelledby="venue-title">
-      <div className="v-frame">
-        <span className="v-tick v-tick-tl" aria-hidden="true" />
-        <span className="v-tick v-tick-tr" aria-hidden="true" />
-        <span className="v-tick v-tick-bl" aria-hidden="true" />
-        <span className="v-tick v-tick-br" aria-hidden="true" />
-        <VenueMap />
-      </div>
-      <div className="v-text">
-        <div className="v-head" data-reveal>
-          <SectionTitle id="venue-title" eyebrow={t.eyebrow} title={v.name} />
-          <p className="v-address">{v.address}</p>
+      <SeaBackdrop />
+      <Image
+        src={cornerLeft}
+        alt=""
+        className="fx-corner fx-corner-l"
+        sizes="46vw"
+      />
+      <Image
+        src={roses}
+        alt=""
+        className="fx-corner fx-corner-r is-mirror"
+        sizes="46vw"
+      />
+      <SectionTitle id="venue-title" eyebrow={t.eyebrow} title={t.title} />
+      <div className="v-card" data-reveal>
+        <div className="v-frame">
+          <VenueMap />
         </div>
+        <FitName as="p" className="v-name" text={v.name} />
+        <span className="e-rule" aria-hidden="true">
+          <i />
+        </span>
         <VenueTravel routes={travel} title={t.getThere} />
       </div>
-      <VenueMotion />
     </section>
   );
 }

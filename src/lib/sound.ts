@@ -15,17 +15,16 @@ export type SoundName =
   | "compass"
   | "pin"
   | "pencil"
-  | "pearl";
+  | "pearl"
+  | "slideturn"
+  | "slide"
+  | "splash";
 export type LoopName = "sand";
 
 const KEY = "shoreline-sound";
 const listeners = new Set<(on: boolean) => void>();
 let ctx: AudioContext | null = null;
 let on = false;
-
-export function isSoundOn() {
-  return on;
-}
 
 /** Restores the guest's last choice (sound still needs a tap before it can play). */
 export function readSoundChoice() {
@@ -41,8 +40,16 @@ export function setSound(next: boolean) {
   try {
     localStorage.setItem(KEY, next ? "on" : "off");
   } catch {}
-  if (next) ctx ??= new AudioContext();
-  if (next && ctx?.state === "suspended") ctx.resume();
+  if (next && !ctx) {
+    try {
+      const Ctx =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
+      if (Ctx) ctx = new Ctx();
+    } catch {}
+  }
+  if (next && ctx?.state === "suspended") ctx.resume().catch(() => {});
   for (const fn of listeners) fn(on);
 }
 
@@ -211,6 +218,60 @@ const play: Record<SoundName, (c: AudioContext, t: number) => void> = {
       o.stop(t + at + ring + 0.1);
     }
   },
+  // Story: a page of a book turning: a soft paper rush that rises, and a small settle
+  slideturn: (c, t) => {
+    const n = noise(c, 0.6);
+    const f = filtered(c, "bandpass", 700, 0.9);
+    f.frequency.setValueAtTime(700, t);
+    f.frequency.exponentialRampToValueAtTime(2800, t + 0.3);
+    f.frequency.exponentialRampToValueAtTime(1200, t + 0.5);
+    n.connect(f).connect(envelope(c, t, 0.08, 0.1, 0.4));
+    n.start(t);
+    const settle = noise(c, 0.05);
+    settle
+      .connect(filtered(c, "lowpass", 900, 0.8))
+      .connect(envelope(c, t + 0.46, 0.05, 0.004, 0.06));
+    settle.start(t + 0.46);
+  },
+  // Celebrations, wishes, moments: a card slid sideways: a short, dry swish
+  slide: (c, t) => {
+    const n = noise(c, 0.35);
+    const f = filtered(c, "lowpass", 500, 0.7);
+    f.frequency.setValueAtTime(500, t);
+    f.frequency.exponentialRampToValueAtTime(2400, t + 0.12);
+    f.frequency.exponentialRampToValueAtTime(400, t + 0.3);
+    n.connect(f).connect(envelope(c, t, 0.1, 0.06, 0.22));
+    n.start(t);
+  },
+  // RSVP: the bottle going into the water: a plop, then small bubbles rising
+  splash: (c, t) => {
+    const plop = c.createOscillator();
+    plop.type = "sine";
+    plop.frequency.setValueAtTime(520, t);
+    plop.frequency.exponentialRampToValueAtTime(140, t + 0.16);
+    plop.connect(envelope(c, t, 0.14, 0.004, 0.2));
+    plop.start(t);
+    plop.stop(t + 0.3);
+    const wash = noise(c, 0.5);
+    wash
+      .connect(filtered(c, "bandpass", 1800, 0.7))
+      .connect(envelope(c, t, 0.05, 0.01, 0.4));
+    wash.start(t);
+    for (const [at, hz] of [
+      [0.45, 700],
+      [0.7, 900],
+      [0.95, 1100],
+      [1.25, 800],
+    ]) {
+      const b = c.createOscillator();
+      b.type = "sine";
+      b.frequency.setValueAtTime(hz, t + at);
+      b.frequency.exponentialRampToValueAtTime(hz * 1.7, t + at + 0.07);
+      b.connect(envelope(c, t + at, 0.035, 0.004, 0.09));
+      b.start(t + at);
+      b.stop(t + at + 0.15);
+    }
+  },
   tick: (c, t) => watch(c, t, 1),
   tock: (c, t) => watch(c, t, 0.82),
   compass: (c, t) => {
@@ -293,7 +354,7 @@ export function playPearl() {
 
 const loops = new Map<
   LoopName,
-  { src: AudioBufferSourceNode; gain: GainNode }
+  { src: AudioBufferSourceNode; gain: GainNode; trickle: OscillatorNode }
 >();
 const wanted = new Set<LoopName>();
 
@@ -303,13 +364,18 @@ function begin(name: LoopName) {
   src.loop = true;
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0, ctx.currentTime);
-  gain.gain.linearRampToValueAtTime(0.0013, ctx.currentTime + 0.8);
-  src
-    .connect(filtered(ctx, "bandpass", 5200, 0.6))
-    .connect(gain)
-    .connect(ctx.destination);
+  gain.gain.linearRampToValueAtTime(0.012, ctx.currentTime + 0.8);
+  // falling sand: a soft hiss of fine grains, with a slow, uneven trickle in its loudness
+  const hiss = filtered(ctx, "bandpass", 5200, 0.6);
+  const trickle = ctx.createOscillator();
+  const depth = ctx.createGain();
+  trickle.frequency.value = 7;
+  depth.gain.value = 0.004;
+  trickle.connect(depth).connect(gain.gain);
+  trickle.start();
+  src.connect(hiss).connect(gain).connect(ctx.destination);
   src.start();
-  loops.set(name, { src, gain });
+  loops.set(name, { src, gain, trickle });
 }
 
 function end(name: LoopName) {
@@ -317,6 +383,7 @@ function end(name: LoopName) {
   if (!loop || !ctx) return;
   loop.gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.4);
   loop.src.stop(ctx.currentTime + 0.45);
+  loop.trickle.stop(ctx.currentTime + 0.45);
   loops.delete(name);
 }
 
@@ -341,45 +408,12 @@ onSoundChange((isOn) => {
 /** Silence everything while the guest is on another tab or window; pick up again when they return. */
 function follow() {
   if (!ctx) return;
-  if (on && !document.hidden && document.hasFocus()) ctx.resume();
-  else ctx.suspend();
+  if (on && !document.hidden && document.hasFocus())
+    ctx.resume().catch(() => {});
+  else ctx.suspend().catch(() => {});
 }
 if (typeof document !== "undefined") {
   document.addEventListener("visibilitychange", follow);
   window.addEventListener("blur", follow);
   window.addEventListener("focus", follow);
-}
-
-// A finger dragged through sand while the story line is drawn: loudness follows the drawing speed.
-let drag: { gain: GainNode } | null = null;
-let dragTimer = 0;
-
-/** level 0..1: how fast the line is being drawn right now. It fades out by itself when drawing stops. */
-export function dragSand(level: number) {
-  if (!on || !ctx || document.hidden) return;
-  if (!drag) {
-    const src = noise(ctx, 2);
-    src.loop = true;
-    const gain = ctx.createGain();
-    gain.gain.value = 0;
-    src
-      .connect(filtered(ctx, "bandpass", 2200, 0.7))
-      .connect(gain)
-      .connect(ctx.destination);
-    src.start();
-    drag = { gain };
-  }
-  const now = ctx.currentTime;
-  drag.gain.gain.cancelScheduledValues(now);
-  drag.gain.gain.linearRampToValueAtTime(
-    0.005 + Math.min(1, level) * 0.03,
-    now + 0.05,
-  );
-  clearTimeout(dragTimer);
-  dragTimer = window.setTimeout(() => {
-    if (!drag || !ctx) return;
-    const t = ctx.currentTime;
-    drag.gain.gain.cancelScheduledValues(t);
-    drag.gain.gain.linearRampToValueAtTime(0, t + 0.25);
-  }, 120);
 }

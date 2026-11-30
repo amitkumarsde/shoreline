@@ -1,48 +1,72 @@
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
-import { CloudBank } from "@/components/shell/effects/Clouds";
-import { Sparkles } from "@/components/shell/effects/Sparkles";
+import Image from "next/image";
+import roses from "@/assets/families_roses_left.webp";
+import { Hint } from "@/components/ui/Hint";
+import { SeaBackdrop } from "@/components/ui/SeaBackdrop";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { FamilyGroup } from "./FamilyGroup";
-import { FamilyKnot } from "./FamilyKnot";
+import { FamilyScroll } from "./FamilyScroll";
 
-// Section 3: the same sky as Story, carried on. Story’s gold line drops in through a slim gold arch, meets the two families
-// (each in an arched white card), is tied into a knot, and carries on out of the bottom.
+// Section 3: the two families on one turning cream card (bride on front, groom on back), on a bright sea with roses in the corners.
 export function Family() {
   const { bride, groom } = userData;
   const t = templateData.labels.family;
   return (
     <section id="family" className="family" aria-labelledby="family-title">
-      <CloudBank reverse />
-      <Sparkles flip />
-      <div className="f-inner">
-        <SectionTitle id="family-title" eyebrow={t.eyebrow} title={t.title} />
-        <div className="f-groups" data-reveal>
-          <FamilyGroup
-            side="l"
-            role={t.groom}
-            name={groom.fullName}
-            childOf={t.sonOf}
-            parents={groom.parents}
-            grandchildOf={t.grandsonOf}
-            grandparents={groom.grandparents}
-            siblingsLabel={t.siblings}
-            siblings={groom.siblings}
+      <FamilyScroll>
+        <div className="f-panel">
+          <SeaBackdrop />
+          <Image
+            src={roses}
+            alt=""
+            className="f-roses f-roses-l"
+            sizes="46vw"
           />
-          <FamilyGroup
-            side="r"
-            role={t.bride}
-            name={bride.fullName}
-            childOf={t.daughterOf}
-            parents={bride.parents}
-            grandchildOf={t.granddaughterOf}
-            grandparents={bride.grandparents}
-            siblingsLabel={t.siblings}
-            siblings={bride.siblings}
+          <Image
+            src={roses}
+            alt=""
+            className="f-roses f-roses-r"
+            sizes="46vw"
           />
+          <div className="f-inner">
+            <SectionTitle
+              id="family-title"
+              eyebrow={t.eyebrow}
+              title={t.title}
+            />
+            <div className="f-groups">
+              <div className="f-card-scene">
+                <div className="f-card-flip">
+                  <FamilyGroup
+                    face="front"
+                    role={t.bride}
+                    name={bride.fullName}
+                    childOf={t.daughterOf}
+                    parents={bride.parents}
+                    grandchildOf={t.granddaughterOf}
+                    grandparents={bride.grandparents}
+                    siblingsLabel={t.siblings}
+                    siblings={bride.siblings}
+                  />
+                  <FamilyGroup
+                    face="back"
+                    role={t.groom}
+                    name={groom.fullName}
+                    childOf={t.sonOf}
+                    parents={groom.parents}
+                    grandchildOf={t.grandsonOf}
+                    grandparents={groom.grandparents}
+                    siblingsLabel={t.siblings}
+                    siblings={groom.siblings}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+          <Hint text={t.turnHint} kind="turn" />
         </div>
-        <FamilyKnot label={t.knot} />
-      </div>
+      </FamilyScroll>
     </section>
   );
 }

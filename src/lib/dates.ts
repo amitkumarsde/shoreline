@@ -12,28 +12,6 @@ export function formatLongDate(isoDate: string, timeZone: string) {
   }).format(at(isoDate));
 }
 
-/** "Saturday, 20th February 2027" for the invitation line. */
-export function formatInviteDate(isoDate: string, timeZone: string) {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone,
-  }).formatToParts(at(isoDate));
-  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
-  const day = Number(get("day"));
-  const suffix =
-    day % 10 === 1 && day !== 11
-      ? "st"
-      : day % 10 === 2 && day !== 12
-        ? "nd"
-        : day % 10 === 3 && day !== 13
-          ? "rd"
-          : "th";
-  return `${get("weekday")}, ${day}${suffix} ${get("month")} ${get("year")}`;
-}
-
 /** "Wednesday, 17 February" for an event start. */
 export function formatEventDay(iso: string, timeZone: string) {
   return new Intl.DateTimeFormat("en-GB", {

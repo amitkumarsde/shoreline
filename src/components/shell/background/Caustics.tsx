@@ -90,6 +90,7 @@ export function Caustics() {
     const locRes = gl.getUniformLocation(prog, "u_res");
     const locTime = gl.getUniformLocation(prog, "u_time");
 
+    // biome-ignore lint/correctness/useHookAtTopLevel: a WebGL call, not a React hook
     gl.useProgram(prog);
     gl.enableVertexAttribArray(locP);
     gl.vertexAttribPointer(locP, 2, gl.FLOAT, false, 0, 0);
@@ -110,20 +111,29 @@ export function Caustics() {
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
+    const shut = document.documentElement.classList;
     let raf = 0;
     let last = 0;
     const start = performance.now();
 
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
-      if (document.hidden || now - last < 45) return;
+      // nothing to draw while the tab is hidden or the Opening covers the screen (the light is invisible then)
+      if (document.hidden || shut.contains("is-shut") || now - last < 45)
+        return;
       last = now;
       gl.uniform1f(locTime, (now - start) * 0.001);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
     raf = requestAnimationFrame(loop);
+    const lost = (e: Event) => {
+      e.preventDefault();
+      cancelAnimationFrame(raf);
+    };
+    canvas.addEventListener("webglcontextlost", lost);
 
     return () => {
+      canvas.removeEventListener("webglcontextlost", lost);
       cancelAnimationFrame(raf);
       ro.disconnect();
       gl.deleteBuffer(buf);
@@ -133,5 +143,6 @@ export function Caustics() {
     };
   }, []);
 
+  // biome-ignore lint/a11y/noAriaHiddenOnFocusable: a canvas is never focusable; this one is decoration only
   return <canvas ref={canvasRef} className="fx-caustics" aria-hidden="true" />;
 }

@@ -24,6 +24,14 @@ export function MomentsLightbox(p: {
     setAt((i) => (i + step + n) % n);
   };
   const { onClose } = p;
+  const shown = useRef(at);
+
+  // the slide sound each time the picture changes (not when the viewer first opens)
+  useEffect(() => {
+    if (shown.current === at) return;
+    shown.current = at;
+    playSound("slide");
+  }, [at]);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -61,6 +69,7 @@ export function MomentsLightbox(p: {
         if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
       }}
     >
+      <p className="mo-big-caption">{m.alt}</p>
       <figure
         className={`mo-big${zoomed ? " is-zoomed" : ""}`}
         onDoubleClick={() => {
@@ -69,26 +78,7 @@ export function MomentsLightbox(p: {
         }}
       >
         <MomentPlate index={at} sizes="(min-width: 600px) 320px, 84vw" />
-        <figcaption>{m.alt}</figcaption>
       </figure>
-      <div className="mo-strip" aria-label="Jump to moment">
-        {p.moments.map((item, i) => (
-          <button
-            key={item.alt}
-            type="button"
-            className={`mo-thumb${i === at ? " is-active" : ""}`}
-            onClick={() => {
-              playSound("tap");
-              setZoomed(false);
-              setAt(i);
-            }}
-            aria-label={item.alt}
-            aria-current={i === at ? "true" : undefined}
-          >
-            {String(i + 1).padStart(2, "0")}
-          </button>
-        ))}
-      </div>
       <div className="mo-bar">
         <button
           type="button"

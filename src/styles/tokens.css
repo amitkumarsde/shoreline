@@ -18,7 +18,8 @@
   /* the one cloud colour, used by the clouds at the bottom of Family and the top of Countdown: pale sky-blue, light on the blue and soft on the white */
   --cloud-rgb: 190 217 238;
   --bg-story: #78afd6;
-  --bg-family: #78afd6;
+  --bg-family: #cfe5f4;
+  --bg-family-end: #e9e5df;
   --bg-countdown: #ffffff;
   --bg-celebrations: #e3f0ee;
   --bg-venue: #edf3f6;
@@ -29,7 +30,8 @@
   --bg-closing: #1f4a6b;
 
   /* Fixed vertical spacing (top & bottom) shared across sections */
-  --section-py: 4rem;
+  --section-py: 2.4rem;
+  --floor-h: 9.2cqh; /* = Welcome's frame: its marble starts 1250px down a 1376px picture */
 
   /* every icon in the card is this size */
   --icon: 1.1rem;

@@ -2,7 +2,6 @@
 
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
-import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { getScreen } from "@/lib/screen";
 import { playSound } from "@/lib/sound";
@@ -109,17 +108,6 @@ export function VenueMap() {
         mapsQuery={main.venue.mapsQuery}
         t={templateData.labels.venue}
       />
-      {explore && (
-        <button
-          type="button"
-          className="v-close"
-          aria-label="Back to the page"
-          onClick={() => setExplore(false)}
-        >
-          <X aria-hidden="true" />
-          <span>Done</span>
-        </button>
-      )}
       {failed && (
         <div className="v-fail">
           <p className="v-fail-text">{templateData.labels.venue.mapError}</p>

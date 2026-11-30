@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { GoldAmpersand } from "@/components/ui/Ornament";
 import { motion, reduced } from "@/lib/motion";
 import { playSound } from "@/lib/sound";
+import { useFitName } from "@/lib/useFitName";
 
 // A name as separate letters, so each one can be the landing place of the same letter in the Opening.
 function Word({ text, who }: { text: string; who: "b" | "g" }) {
@@ -30,6 +31,10 @@ export function WelcomeNames({
   replay: string;
 }) {
   const root = useRef<HTMLHeadingElement>(null);
+  const n1 = useRef<HTMLSpanElement>(null);
+  const n2 = useRef<HTMLSpanElement>(null);
+  useFitName(n1, bride);
+  useFitName(n2, groom);
 
   const rewrite = () => {
     playSound("pen");
@@ -57,11 +62,11 @@ export function WelcomeNames({
         onClick={rewrite}
         aria-label={`${bride} and ${groom}. ${replay}`}
       >
-        <span className="w-name w-name-1" aria-hidden="true">
+        <span ref={n1} className="w-name w-name-1" aria-hidden="true">
           <Word text={bride} who="b" />
         </span>
         <GoldAmpersand />
-        <span className="w-name w-name-2" aria-hidden="true">
+        <span ref={n2} className="w-name w-name-2" aria-hidden="true">
           <Word text={groom} who="g" />
         </span>
       </button>

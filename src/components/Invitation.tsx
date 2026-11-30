@@ -10,6 +10,7 @@ import { Story } from "@/components/sections/story/Story";
 import { Venue } from "@/components/sections/venue/Venue";
 import { Welcome } from "@/components/sections/welcome/Welcome";
 import { Wishes } from "@/components/sections/wishes/Wishes";
+import { OffscreenPause } from "@/components/shell/effects/OffscreenPause";
 import { Opening } from "@/components/shell/opening/Opening";
 
 export type Guest = Invitee;
@@ -27,12 +28,13 @@ export function Invitation({ guest }: { guest?: Guest }) {
         <Countdown />
         <Celebrations allowed={g.allowedEvents} />
         <Venue />
-        {/* <Wishes guestName={g.name} /> */}
-        {/* <Rsvp guest={g} /> */}
+        <Wishes guestName={g.name} />
+        <Rsvp guest={g} />
         <Moments />
         <Contacts />
         <Closing guestName={g.name} />
       </main>
+      <OffscreenPause />
     </>
   );
 }

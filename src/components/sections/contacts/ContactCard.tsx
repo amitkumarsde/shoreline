@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, MessageCircle, Phone } from "lucide-react";
+import { MessageCircle, Phone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { telUrl, whatsappUrl } from "@/lib/links";
 import { playSound } from "@/lib/sound";
@@ -50,8 +50,8 @@ export function ContactCard({
         aria-label={`Copy phone number for ${c.name}`}
       >
         <span className="ct-name">{c.name}</span>
-        <span className="ct-role">
-          {c.relation}
+        <span className="ct-role" aria-live="polite">
+          {copied ? "Number copied" : c.relation}
         </span>
       </button>
       <a

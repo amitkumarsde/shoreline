@@ -3,7 +3,7 @@ import { type Kind, TONES } from "@/lib/petals";
 
 // Each petal falls straight down while it swings from side to side and turns, so its path is a curve;
 // every petal has its own swing width, swing time and turning time, so none of them follow the same line.
-const PETALS: {
+export type PetalSpec = {
   left: number;
   delay: number;
   dur: number;
@@ -12,7 +12,8 @@ const PETALS: {
   amp: number;
   swing: number;
   turn: number;
-}[] = [
+};
+const PETALS: PetalSpec[] = [
   {
     left: 18,
     delay: 0,
@@ -45,10 +46,10 @@ const PETALS: {
   },
 ];
 
-export function Petals() {
+export function Petals({ items = PETALS }: { items?: PetalSpec[] }) {
   return (
     <div className="fx-petals" aria-hidden="true">
-      {PETALS.map((p) => (
+      {items.map((p) => (
         <span
           key={p.left}
           className="fx-petal"

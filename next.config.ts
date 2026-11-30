@@ -1,11 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  images: {
+    qualities: [75, 85],
+  },
   turbopack: {
     rules: {
       "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
+        // Tailwind first, then viewport-unit fallbacks for older phones (loaders run last to first)
+        loaders: ["./scripts/cq-fallback.cjs", "@tailwindcss/turbopack"],
         as: "*.css",
       },
     },

@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, ChevronRight } from "lucide-react";
 import {
   AnimatePresence,
   domAnimation,
@@ -7,13 +8,17 @@ import {
   MotionConfig,
   m,
 } from "motion/react";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import blossom from "@/assets/card_blossom_left.webp";
+import { FitName } from "@/components/ui/FitName";
+import { ShellMark } from "@/components/ui/Ornament";
+import { sessionRead, sessionRemove, sessionWrite } from "@/lib/session";
 import { playSound } from "@/lib/sound";
 import { BottleSvg } from "./BottleSvg";
 
 type Labels = {
   dear: string;
-  letter: string;
   yes: string;
   no: string;
   hint: string;
@@ -21,7 +26,12 @@ type Labels = {
   success: string;
   declined: string;
 };
-type Phase = "write" | "roll" | "sail" | "done";
+// how long each part of the reply takes, in ms: the bottle's movement uses the very same numbers
+const ROLL_MS = 1800;
+const THROW_MS = 1500;
+const SINK_MS = 2700;
+
+type Phase = "write" | "roll" | "throw" | "sink" | "done";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -37,23 +47,18 @@ export function RsvpScroll(p: {
 }) {
   const { t } = p;
   const [choice, setChoice] = useState<boolean | null>(null);
-  const [guests, setGuests] = useState(1);
   const [phase, setPhase] = useState<Phase>("write");
   const timers = useRef<number[]>([]);
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("shoreline-rsvp");
+      const saved = sessionRead("shoreline-rsvp");
       if (saved) {
         const parsed = JSON.parse(saved) as {
           choice?: boolean;
-          guests?: number;
         };
-        if (typeof parsed.choice === "boolean") {
-          setChoice(parsed.choice);
-          setGuests(
-            Math.max(1, Math.min(p.maxGuests, Number(parsed.guests) || 1)),
-          );
+        if (parsed.choice === true) {
+          setChoice(true);
           setPhase("done");
         }
       }
@@ -61,62 +66,48 @@ export function RsvpScroll(p: {
       // Ignore storage errors in private browsing.
     }
     return () => timers.current.forEach(clearTimeout);
-  }, [p.maxGuests]);
+  }, []);
 
   const choose = (yes: boolean) => {
     if (choice !== null) return;
     setChoice(yes);
-    try {
-      localStorage.setItem(
-        "shoreline-rsvp",
-        JSON.stringify({ choice: yes, guests }),
-      );
-    } catch {
-      // Ignore storage errors.
-    }
-    playSound("pen");
+    sessionWrite("shoreline-rsvp", JSON.stringify({ choice: yes }));
     const fast = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const at = (ms: number, fn: () => void) =>
       timers.current.push(window.setTimeout(fn, ms));
-    at(fast ? 80 : 1100, () => {
+    at(fast ? 80 : 900, () => {
       setPhase("roll");
       playSound("page");
     });
-    at(fast ? 160 : 2000, () => {
-      setPhase("sail");
+    at(fast ? 160 : ROLL_MS, () => {
+      setPhase("throw");
       playSound("whoosh");
     });
-    at(fast ? 260 : 5400, () => setPhase("done"));
+    at(fast ? 220 : ROLL_MS + THROW_MS, () => {
+      setPhase("sink");
+      playSound("splash");
+    });
+    at(fast ? 260 : ROLL_MS + THROW_MS + SINK_MS, () => setPhase("done"));
   };
 
   const reset = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
-    try {
-      localStorage.removeItem("shoreline-rsvp");
-    } catch {
-      // Ignore storage errors.
-    }
+    sessionRemove("shoreline-rsvp");
     setChoice(null);
     setPhase("write");
   };
 
-  const line = (yes: boolean, label: string) => (
+  const acceptBtn = () => (
     <button
       type="button"
-      className={`r-line${choice === yes ? " is-inked" : ""}${choice === !yes ? " is-faded" : ""}`}
-      onClick={() => choose(yes)}
+      className="r-accept"
+      onClick={() => choose(true)}
       disabled={choice !== null}
     >
-      <span>{label}</span>
-      <svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
-        <m.path
-          d="M2 8c30-5 60 2 96-2s70-3 100 1"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: choice === yes ? 1 : 0 }}
-          transition={{ duration: 0.8, ease: EASE }}
-        />
-      </svg>
+      <Check aria-hidden="true" />
+      <span>Accept</span>
+      <ChevronRight aria-hidden="true" />
     </button>
   );
 
@@ -137,47 +128,32 @@ export function RsvpScroll(p: {
                 exit={{ opacity: 0, transition: { duration: 0.15 } }}
                 transition={{ duration: 0.9, ease: EASE }}
               >
+                <span className="ornate-shape" aria-hidden="true">
+                  <span className="ornate-card" />
+                  <span className="ornate-bump" />
+                </span>
+                <Image
+                  src={blossom}
+                  alt=""
+                  className="r-blossom r-blossom-l"
+                  sizes="30vw"
+                />
+                <Image
+                  src={blossom}
+                  alt=""
+                  className="r-blossom r-blossom-r"
+                  sizes="30vw"
+                />
+                <ShellMark className="ornate-crest" />
                 <p className="r-deadline">
                   {t.deadline} {p.deadline}
                 </p>
-                <p className="r-dear">
-                  {t.dear} {p.guestName},
-                </p>
-                <p className="r-letter">{t.letter}</p>
-                {p.maxGuests > 1 && (
-                  <div className="r-guests">
-                    <span className="r-guests-label">Guests attending</span>
-                    <div className="r-stepper">
-                      <button
-                        type="button"
-                        aria-label="Decrease guests"
-                        onClick={() => {
-                          playSound("tap");
-                          setGuests((n) => Math.max(1, n - 1));
-                        }}
-                        disabled={choice !== null || guests <= 1}
-                      >
-                        −
-                      </button>
-                      <span>{guests}</span>
-                      <button
-                        type="button"
-                        aria-label="Increase guests"
-                        onClick={() => {
-                          playSound("tap");
-                          setGuests((n) => Math.min(p.maxGuests, n + 1));
-                        }}
-                        disabled={choice !== null || guests >= p.maxGuests}
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                )}
-                <div className="r-lines">
-                  {line(true, t.yes)}
-                  {line(false, t.no)}
-                </div>
+                <FitName
+                  as="p"
+                  className="r-dear"
+                  text={`${t.dear}, ${p.guestName}`}
+                />
+                <div className="r-lines">{acceptBtn()}</div>
                 {choice !== null && (
                   <m.span
                     className="r-wax"
@@ -190,6 +166,50 @@ export function RsvpScroll(p: {
                   </m.span>
                 )}
                 <p className="r-hint">{t.hint}</p>
+                <ShellMark className="ornate-seal" />
+              </m.div>
+            ) : phase === "done" ? (
+              <m.div
+                key="done"
+                className="r-done r-pass"
+                role="status"
+                initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.8, ease: EASE }}
+              >
+                <span className="ornate-shape" aria-hidden="true">
+                  <span className="ornate-card" />
+                  <span className="ornate-bump" />
+                </span>
+                <Image
+                  src={blossom}
+                  alt=""
+                  className="r-blossom r-blossom-l"
+                  sizes="30vw"
+                />
+                <Image
+                  src={blossom}
+                  alt=""
+                  className="r-blossom r-blossom-r"
+                  sizes="30vw"
+                />
+                <ShellMark className="ornate-crest" />
+                <span className="r-done-mark" aria-hidden="true">
+                  ❦
+                </span>
+                <p className="r-pass-kicker">{p.couple}</p>
+                <p className="r-pass-msg">{t.success}</p>
+                <p className="r-pass-meta">{p.guestName}</p>
+                <button
+                  type="button"
+                  className="r-wa"
+                  onClick={() => {
+                    playSound("tap");
+                    reset();
+                  }}
+                >
+                  Update response
+                </button>
               </m.div>
             ) : (
               <m.div
@@ -199,56 +219,73 @@ export function RsvpScroll(p: {
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.4 }}
               >
-                {phase === "sail" ? (
-                  <m.div
-                    key="bottle"
-                    className="r-bottle"
-                    initial={{ x: "0%", y: 0, rotate: -6, scale: 0.8 }}
-                    animate={{
-                      x: ["0%", "0%", "260%"],
-                      y: [0, -8, 0, -8, 0, -6],
-                      rotate: [-6, 5, -4, 6, -3, 4],
-                      scale: [0.8, 1, 1],
-                    }}
-                    transition={{ duration: 3.4, ease: "easeInOut" }}
-                  >
-                    <BottleSvg />
-                  </m.div>
-                ) : (
-                  <m.div
-                    key="done"
-                    className="r-done r-pass"
-                    role="status"
-                    initial={{ opacity: 0, y: 12, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ duration: 0.8, ease: EASE }}
-                  >
-                    <span className="r-done-mark" aria-hidden="true">
-                      ❦
-                    </span>
-                    <p className="r-pass-kicker">{p.couple}</p>
-                    <p className="r-pass-msg">
-                      {choice ? t.success : t.declined}
-                    </p>
-                    <p className="r-pass-meta">
-                      {p.guestName}
-                      {choice
-                        ? ` · ${guests} ${guests === 1 ? "Guest" : "Guests"}`
-                        : ""}
-                    </p>
-                    <button
-                      type="button"
-                      className="r-wa"
-                      onClick={() => {
-                        playSound("tap");
-                        reset();
-                      }}
-                    >
-                      Update response
-                    </button>
-                  </m.div>
+                <m.div
+                  className="r-bottle"
+                  initial={{
+                    x: -50,
+                    y: -120,
+                    scale: 1,
+                    rotate: -6,
+                    opacity: 1,
+                  }}
+                  animate={
+                    phase === "throw"
+                      ? {
+                          // thrown from the left in an arc, tumbling, smaller as it goes away from us
+                          x: [-50, -18, 0],
+                          y: [-120, -215, -14],
+                          scale: [1, 0.8, 0.5],
+                          rotate: [-6, -60, -100],
+                          opacity: 1,
+                        }
+                      : {
+                          // disappear quickly right as it touches the water surface, not visible under water
+                          x: 0,
+                          y: [-14, -4],
+                          scale: [0.5, 0.42],
+                          rotate: [-100, -110],
+                          opacity: [1, 0],
+                        }
+                  }
+                  transition={
+                    phase === "throw"
+                      ? {
+                          // the same time as the throw phase, rising fast then falling into the water at speed
+                          duration: THROW_MS / 1000,
+                          ease: ["easeOut", "easeIn"],
+                          times: [0, 0.45, 1],
+                        }
+                      : {
+                          duration: 0.28,
+                          ease: "easeOut",
+                          opacity: { duration: 0.24, ease: "easeOut" },
+                        }
+                  }
+                >
+                  <BottleSvg />
+                </m.div>
+                {phase === "sink" && (
+                  <>
+                    <span className="r-ring" aria-hidden="true" />
+                    <span className="r-ring r-ring-2" aria-hidden="true" />
+                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                      <span
+                        key={i}
+                        className="r-drop"
+                        style={
+                          {
+                            "--dx": `${(i - 2.5) * 0.55}rem`,
+                            "--dy": `${-1.6 - (i % 3) * 0.5}rem`,
+                          } as React.CSSProperties
+                        }
+                        aria-hidden="true"
+                      />
+                    ))}
+                    <span className="r-bubble r-bubble-1" aria-hidden="true" />
+                    <span className="r-bubble r-bubble-2" aria-hidden="true" />
+                    <span className="r-bubble r-bubble-3" aria-hidden="true" />
+                  </>
                 )}
-                <span className="r-waves" aria-hidden="true" />
               </m.div>
             )}
           </AnimatePresence>

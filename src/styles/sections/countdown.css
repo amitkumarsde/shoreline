@@ -1,35 +1,24 @@
-/* Countdown: one screen. Simple border and background; the hourglass and rolling numbers carry it. */
+/* Countdown: one screen. A glass hourglass on a marble plinth, sea behind it, a white reflective shore below. */
 .countdown {
   position: relative;
   height: 100cqh;
-  min-height: 34rem;
-  padding: var(--section-py) 1rem;
+  min-height: 40rem;
+  /* the bottom padding also clears the date bar, which sits on the section's bottom spacing line */
+  padding: var(--section-py) 1rem calc(var(--floor-h) + 0.5rem);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   justify-items: center;
   align-items: center;
-  gap: 1rem;
+  gap: 0.4rem;
   isolation: isolate;
   overflow: hidden;
   overflow: clip;
   overflow-clip-margin: 16cqh; /* the top clouds may reach up over the border into Family */
-  background:
-    radial-gradient(
-      62% 42% at 50% 54%,
-      rgb(245 232 204 / 0.34),
-      transparent 72%
-    ),
-    linear-gradient(
-      180deg,
-      #f3f9fd 0%,
-      #ffffff 42%,
-      #ffffff 62%,
-      #f7fbfd 100%
-    );
-  --blend-from: var(--bg-family);
+  background: var(--bg-family-end);
+  --blend-from: var(--bg-family-end);
   scroll-snap-align: start;
 }
-/* Soft fade from Family’s navy into the white page */
+/* Soft fade from Family's white shore into this sky */
 .countdown::before {
   content: "";
   position: absolute;
@@ -37,255 +26,219 @@
   height: 10cqh;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(180deg, var(--bg-family), transparent);
+  background: linear-gradient(180deg, var(--bg-family-end), transparent);
 }
 
-/* Clouds: pale sky-blue on white. Two drift right to left near the top, two left to right near the bottom. */
-.c-cloud {
-  position: absolute;
-  left: 0;
-  z-index: 0;
-  width: var(--w);
-  height: var(--h);
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--cloud-rgb) / 0.9),
-    rgb(var(--cloud-rgb) / 0)
-  );
-  filter: blur(9px);
-  pointer-events: none;
-  transform: translateX(14cqw);
-}
-.c-cloud::before,
-.c-cloud::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-  background: inherit;
-}
-.c-cloud::before {
-  left: 14%;
-  top: -60%;
-  width: 46%;
-  height: 130%;
-}
-.c-cloud::after {
-  right: 12%;
-  top: -40%;
-  width: 40%;
-  height: 110%;
-}
-.c-head,
-.c-body {
-  position: relative;
-  z-index: 1;
-}
-.c-head {
-  display: grid;
-  justify-items: center;
-  gap: 0.45rem;
-  text-align: center;
-}
-.c-eyebrow {
-  margin: 0;
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  color: var(--gold-deep);
-}
-.c-title {
-  margin: 0;
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-style: italic;
-  font-weight: 500;
-  font-size: clamp(1.5rem, 7cqw, 1.9rem);
-  line-height: 1.2;
-  color: #1d4566;
+.countdown {
+  --sea-top: var(--bg-family-end);
 }
 
-/* The big glass hourglass is the backdrop; days, clock and h/m/s sit on it */
+/* ---------- The hourglass ---------- */
 .c-body {
   position: relative;
+  z-index: 2;
   align-self: stretch;
   justify-self: stretch;
   min-height: 0;
   container-type: size;
   display: grid;
-  place-items: center;
+  justify-items: center;
+  align-items: end;
 }
-/* Rotating celestial brass astrolabe ring behind the hourglass */
-.c-astrolabe {
-  position: absolute;
-  width: min(88cqw, 86cqh);
-  aspect-ratio: 1;
-  pointer-events: none;
-  opacity: 0.52;
-  animation: c-astro-spin 90s linear infinite;
-}
-.c-astrolabe-inner {
-  animation: c-astro-spin 64s linear infinite reverse;
-  transform-origin: 150px 150px;
-}
-@keyframes c-astro-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-/* Royal date plaque & quick save-the-date pill */
-.c-plaque {
+/* the largest hourglass that fits; --sw is its width, so every size inside follows it */
+.c-stage {
+  --sw: min(100cqw, 63cqh);
   position: relative;
+  width: var(--sw);
+  aspect-ratio: 648 / 1080;
+  margin-bottom: -0.5rem;
+  filter: drop-shadow(0 14px 18px rgb(40 90 130 / 0.18));
+}
+.c-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* the glass picture, placed so its pixels line up with the drawing units behind it (box = x 100-748, y 150-1230) */
+.c-glass-img {
+  position: absolute;
   z-index: 2;
+  left: -15.43%;
+  top: -13.89%;
+  width: 130.86%;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+}
+.c-sand {
+  z-index: 1;
+}
+.c-days,
+.c-hms {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.c-days {
+  top: 9.2%;
+}
+.c-days .c-number {
+  font-size: calc(var(--sw) * 0.25);
+}
+.c-days .c-label {
+  position: relative;
+  font-size: max(0.62rem, calc(var(--sw) * 0.05));
+  letter-spacing: 0.3em;
+  margin-right: -0.3em;
+  color: #1d4566;
+}
+.c-days .c-label::before,
+.c-days .c-label::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 1.6rem;
+  height: 1px;
+  background: var(--gold);
+}
+.c-days .c-label::before {
+  right: calc(100% + 0.5rem);
+}
+.c-days .c-label::after {
+  left: calc(100% + 0.5rem);
+}
+/* three equal columns with a fine gold line between them, like the reference */
+.c-hms {
+  top: 61.5%;
+  width: 70%;
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr 1px 1fr;
+  align-items: start;
+}
+.c-hms .c-number {
+  font-size: calc(var(--sw) * 0.1);
+}
+.c-hms .c-label {
+  font-size: max(0.5rem, calc(var(--sw) * 0.037));
+  letter-spacing: 0.1em;
+  color: #1d4566;
+}
+.c-hms .c-sep {
+  height: calc(var(--sw) * 0.17);
+  margin-top: 0;
+}
+
+/* sand stream, grains and twinkles */
+.c-stream {
+  opacity: 0.95;
+}
+.c-grain,
+.c-spark {
+  opacity: 0;
+}
+.is-done .c-stream,
+.is-done .c-grain {
+  display: none;
+}
+
+/* ---------- Flowers beside the plinth ----------
+   Placed inside the hourglass box, in its own units, from the reference picture: the tall bouquet runs off the
+   left edge and ends level with the plinth; the small rose sits at the right of the base. */
+.c-flowers {
+  position: absolute;
+  z-index: 1;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+}
+.c-flowers-l {
+  left: -3%;
+  width: 28%;
+  bottom: 10.5%;
+}
+.c-flowers-r {
+  z-index: 3;
+  left: 73%;
+  width: 16%;
+  bottom: 11%;
+}
+
+/* ---------- Date and save button ---------- */
+.c-plaque {
+  position: absolute;
+  z-index: 4;
+  left: 1rem;
+  right: 1rem;
+  /* centred on the white floor */
+  bottom: calc(var(--floor-h) / 2 - 1.7rem);
+  margin-inline: auto;
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  padding: 0.42rem 0.9rem;
+  width: min(100%, 22rem);
+  padding: 0.5rem 0.6rem 0.5rem 1rem;
   border-radius: 999px;
-  border: 1px solid rgb(184 146 74 / 0.45);
-  background: rgb(255 253 248 / 0.9);
-  box-shadow: 0 8px 20px -10px rgb(23 54 79 / 0.25);
+  border: 1px solid rgb(184 146 74 / 0.55);
+  background: rgb(255 253 248 / 0.92);
+  box-shadow: 0 10px 22px -10px rgb(23 54 79 / 0.3);
 }
 .c-plaque-date {
+  flex: 1;
+  min-width: 0;
   font-family: var(--font-cormorant), Georgia, serif;
   font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
   text-transform: uppercase;
-  color: var(--ink);
+  color: #1d4566;
+  overflow-wrap: anywhere;
+}
+.c-plaque-rule {
+  align-self: stretch;
+  width: 1px;
+  background: rgb(184 146 74 / 0.5);
 }
 .c-plaque-btn {
+  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.28rem 0.65rem;
+  gap: 0.4rem;
+  padding: 0.6rem 0.85rem;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(135deg, #c9a257, #8f6b2e);
+  background: linear-gradient(135deg, #d4b068, #9a7330);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 6px 14px -6px rgb(120 90 30 / 0.6);
   color: #fffaf0;
   font-family: var(--font-cormorant), Georgia, serif;
-  font-size: 0.74rem;
-  font-weight: 600;
+  font-size: 0.72rem;
+  font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
 }
 .c-plaque-btn svg {
-  width: 0.85rem;
-  height: 0.85rem;
-}
-@media (prefers-reduced-motion: reduce) {
-  .c-astrolabe,
-  .c-astrolabe-inner {
-    animation: none;
-  }
-}
-/* the largest 400:700 glass that fits the space left under the heading */
-.c-stage {
-  position: relative;
-  width: min(100cqw, 100cqh * 400 / 700);
-  aspect-ratio: 400 / 700;
-}
-.c-glass {
-  position: absolute;
-  inset: 0;
-  /* only the very base of the glass melts into the white page, so the flowers in the lower glass stay clear */
-  -webkit-mask-image: linear-gradient(180deg, #000 94%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 94%, transparent 100%);
-}
-.c-sand,
-.c-glass-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.c-fly {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  pointer-events: none;
-}
-.c-bulb {
-  fill: none;
-  stroke: rgb(110 150 175 / 0.55);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-.c-glints path {
-  fill: none;
-  stroke: rgb(255 255 255 / 0.95);
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-.c-days,
-.c-clockwrap,
-.c-hms {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-.c-days {
-  top: 6%;
-}
-.c-days .c-number {
-  font-size: clamp(2.4rem, 13cqw, 3.1rem);
-}
-.c-clockwrap {
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 64%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  padding: 0;
-  background: transparent;
-  border: 1px solid rgb(184 146 74 / 0.55);
-  box-shadow: none;
-}
-.c-clock,
-.c-clock svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.k-hand {
-  transition: transform 1s linear;
-}
-.k-second {
-  transition: transform 0.32s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-.c-hms {
-  top: 79%;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-}
-.c-hms .c-number {
-  font-size: clamp(1.4rem, 7cqw, 1.8rem);
-}
-.c-hms .c-sep {
-  height: 1.7rem;
+  width: 1rem;
+  height: 1rem;
 }
 
-/* Rolling numbers */
-.c-units {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.55rem;
-}
+/* ---------- Rolling numbers ---------- */
 .c-unit {
   display: grid;
   justify-items: center;
-  gap: 0.35rem;
+  gap: 0.2rem;
 }
 .c-number {
   display: flex;
   font-family: var(--font-cormorant), Georgia, serif;
   font-weight: 500;
-  font-size: clamp(2rem, 10cqw, 2.6rem);
   line-height: 1;
   color: var(--gold-deep);
   font-variant-numeric: lining-nums tabular-nums;
@@ -304,48 +257,92 @@
   line-height: 1;
 }
 .c-label {
-  font-family: var(--font-figtree), system-ui, sans-serif;
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-weight: 600;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
 .c-sep {
   width: 1px;
-  height: 2rem;
-  margin-top: 0.3rem;
   background: linear-gradient(180deg, transparent, var(--gold), transparent);
 }
 
-@keyframes c-turn {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(180deg);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .c-strip,
-  .k-hand,
-  .k-second {
+  .c-strip {
     transition: none;
+  }
+  .c-stream {
+    animation: none;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .c-cloud-rtl {
-    animation: c-drift-rtl 80s linear infinite;
+  /* grains speed up as they drop (gravity), the top of the sand swirls into the neck, the heap glints where they land */
+  .c-grain {
+    animation: c-fall 2.2s cubic-bezier(0.4, 0, 0.95, 0.6) infinite;
   }
-  .c-cloud-ltr {
-    animation: c-drift-ltr 80s linear infinite;
+  .c-dimple {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: c-swirl 2.6s ease-in-out infinite alternate;
   }
-  .countdown.is-off *,
-  .countdown.is-off *::before,
-  .countdown.is-off *::after {
-    animation-play-state: paused;
+  .c-splash {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: c-land 1.1s ease-in-out infinite alternate;
+  }
+  .c-spark {
+    animation: c-twinkle 3.2s ease-in-out infinite;
+  }
+}
+@keyframes c-flow {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+@keyframes c-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  12% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(338px);
+  }
+}
+@keyframes c-swirl {
+  from {
+    transform: scale(0.7, 0.9);
+    opacity: 0.35;
+  }
+  to {
+    transform: scale(1.15, 1.2);
+    opacity: 0.7;
+  }
+}
+@keyframes c-land {
+  from {
+    transform: scale(0.8, 0.8);
+    opacity: 0.35;
+  }
+  to {
+    transform: scale(1.2, 1.3);
+    opacity: 0.85;
+  }
+}
+@keyframes c-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.95;
   }
 }
 /* right to left: in from the right edge, out past the left edge */

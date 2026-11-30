@@ -1,6 +1,6 @@
-import { PearlDivider } from "@/components/ui/Ornament";
+import { HeartDivider, ShellDivider } from "@/components/ui/Ornament";
 
-// The shared section heading: small gold capitals, a script title and a pearl divider.
+// The shared section heading: a shell divider, small gold capitals, a script title and a heart divider.
 export function SectionTitle({
   id,
   eyebrow,
@@ -14,11 +14,12 @@ export function SectionTitle({
 }) {
   return (
     <header className={`section-title${light ? " is-light" : ""}`} data-reveal>
+      <ShellDivider />
       <p className="section-eyebrow">{eyebrow}</p>
       <h2 id={id} className="section-script">
         {title}
       </h2>
-      <PearlDivider />
+      <HeartDivider />
     </header>
   );
 }

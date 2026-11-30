@@ -65,17 +65,45 @@
   line-height: 1.2;
   color: #1d4566;
 }
-.r-letter {
-  margin: 0.4rem 0 1.2rem;
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-size: 1.05rem;
-  line-height: 1.45;
-  color: var(--ink);
-}
 /* the two answers are lines of handwriting on the letter, not buttons */
 .r-lines {
   display: grid;
+  justify-items: center;
   gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+.r-accept {
+  width: max-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.62rem 1.1rem;
+  border-radius: 999px;
+  border: 1.5px solid #d9b366;
+  background: linear-gradient(135deg, #d4b068, #9a7330);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 6px 14px -6px rgb(120 90 30 / 0.55);
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.r-accept svg {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 1.6;
+  color: #ffffff;
+}
+.r-accept:active {
+  scale: 0.96;
+}
+.r-accept:disabled {
+  opacity: 0.7;
+  cursor: default;
 }
 .r-line {
   position: relative;
@@ -90,35 +118,8 @@
   cursor: pointer;
   transition: opacity 0.6s var(--ease-silk);
 }
-.r-line::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0.45rem;
-  border-bottom: 1px dotted rgb(143 107 46 / 0.45);
-}
-.r-line svg {
-  position: absolute;
-  left: -0.2rem;
-  right: -0.2rem;
-  bottom: 0.1rem;
-  width: calc(100% + 0.4rem);
-  height: 0.8rem;
-  overflow: visible;
-}
-.r-line path {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
 .r-line:disabled {
   cursor: default;
-}
-.r-line.is-faded {
-  opacity: 0.3;
 }
 .r-hint {
   margin: 1.1rem 0 0;
@@ -127,48 +128,6 @@
   font-style: italic;
   font-size: 0.88rem;
   color: var(--ink-soft);
-}
-/* after the reply: the bottle floats away over a moving line of sea */
-.r-sea {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  width: 100%;
-  min-height: 16rem;
-  overflow: hidden;
-  isolation: isolate;
-}
-.r-bottle {
-  width: min(40cqw, 9.5rem);
-}
-.r-bottle-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.r-waves {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 6.1rem;
-  height: 0.9rem;
-  opacity: 0.6;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 12'%3E%3Cpath d='M0 6c10-6 20-6 30 0s20 6 30 0' fill='none' stroke='%235f8fa8' stroke-width='1.4'/%3E%3C/svg%3E")
-    repeat-x 0 0 / 3.75rem 100%;
-  animation: r-wave 4s linear infinite;
-  z-index: -1;
-}
-@keyframes r-wave {
-  to {
-    background-position-x: -3.75rem;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .r-waves {
-    animation: none;
-  }
 }
 .r-done {
   width: min(84cqw, 20rem);
@@ -212,51 +171,6 @@
   font-size: 0.8rem;
   color: var(--ink-soft);
 }
-.r-guests {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
-  margin-bottom: 0.9rem;
-  padding-bottom: 0.65rem;
-  border-bottom: 1px solid rgb(184 146 74 / 0.25);
-}
-.r-guests-label {
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-.r-stepper {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-}
-.r-stepper button {
-  width: 1.65rem;
-  height: 1.65rem;
-  border-radius: 50%;
-  border: 1px solid rgb(184 146 74 / 0.55);
-  background: #fffaf0;
-  color: var(--gold-deep);
-  font-size: 1rem;
-  line-height: 1;
-  cursor: pointer;
-}
-.r-stepper button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-.r-stepper span {
-  min-width: 1.1rem;
-  text-align: center;
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--ink);
-}
 .r-wax {
   position: absolute;
   right: 1.1rem;
@@ -286,4 +200,202 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   text-decoration: none;
+}
+
+/* ---------- Rebuilt: the shared sea backdrop and marble floor, the letter on the shared ornate card ---------- */
+.rsvp {
+  --sea-top: var(--bg-family-end);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  min-height: 100cqh;
+  padding: var(--section-py) 1.25rem calc(var(--floor-h) + 0.5rem);
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: stretch;
+  gap: 0.4rem;
+  background: var(--bg-family-end);
+}
+/* rsvp uses shared --floor-h from tokens.css */
+.rsvp .r-wrap {
+  position: static;
+  align-self: center;
+}
+.r-scroll {
+  z-index: 2;
+  isolation: isolate;
+  width: min(84cqw, 20rem);
+  margin-top: 1.4rem;
+  padding: 2.5rem 1.5rem 2.2rem;
+  background: none;
+  box-shadow: none;
+}
+.r-blossom {
+  position: absolute;
+  z-index: 1;
+  top: -1.9rem;
+  width: 7.6rem;
+  height: auto;
+  pointer-events: none;
+}
+.r-blossom-l {
+  left: -2.2rem;
+}
+.r-blossom-r {
+  right: -2.2rem;
+  scale: -1 1;
+}
+.r-scroll::before,
+.r-scroll::after {
+  display: none;
+}
+.r-done {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  margin-top: 1.4rem;
+  padding: 2.4rem 1.2rem 2rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+/* the same phone type scale as the other cards */
+.r-scroll .r-deadline {
+  font-size: 0.85rem;
+}
+.r-scroll .r-dear {
+  font-size: 1.6rem;
+}
+.r-scroll .r-line {
+  font-size: 1.3rem;
+}
+
+/* ---------- After the reply: a crystal bottle is thrown into the water behind and sinks ---------- */
+.r-sea {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.r-bottle {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 71%;
+  width: 4.2rem;
+  margin-left: -2.1rem;
+  transform-origin: 50% 80%;
+}
+.r-bottle-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 6px rgb(40 90 130 / 0.3));
+}
+.r-ring {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 73%;
+  width: 3rem;
+  height: 0.9rem;
+  margin: -0.45rem 0 0 -1.5rem;
+  border-radius: 50%;
+  border: 1.5px solid rgb(255 255 255 / 0.85);
+  opacity: 0;
+  animation: r-ripple 1.6s ease-out forwards;
+}
+.r-ring-2 {
+  animation-delay: 0.35s;
+}
+.r-bubble {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 74%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, rgb(255 255 255 / 0.2));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7);
+  opacity: 0;
+  animation: r-rise 1.8s ease-out forwards;
+}
+.r-bubble-1 {
+  margin-left: -0.6rem;
+  animation-delay: 0.5s;
+}
+.r-bubble-2 {
+  margin-left: 0.3rem;
+  animation-delay: 0.9s;
+}
+.r-bubble-3 {
+  margin-left: 0.9rem;
+  animation-delay: 1.3s;
+}
+@keyframes r-ripple {
+  from {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+@keyframes r-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-2.4rem) scale(1.1);
+  }
+}
+/* the splash where the bottle lands: little drops fly up and fall back */
+.r-drop {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 72%;
+  width: 0.32rem;
+  height: 0.32rem;
+  margin-left: -0.16rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, rgb(255 255 255 / 0.4));
+  opacity: 0;
+  animation: r-splash 0.9s ease-out forwards;
+}
+@keyframes r-splash {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  15% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.95;
+    transform: translate(calc(var(--dx) * 0.6), var(--dy)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), 0.4rem) scale(0.7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r-drop,
+  .r-ring,
+  .r-bubble {
+    animation: none;
+  }
+}
+/* the thank-you card has its crown above it: leave room so it is not cut off */
+.r-done {
+  margin-top: 2.6rem;
 }

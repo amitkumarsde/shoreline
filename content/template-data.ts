@@ -18,12 +18,17 @@ export interface TemplateData {
   notFound: { title: string; text: string; home: string };
   labels: {
     welcome: Block & {
-      day: string;
       invite: string;
+      day: string;
       scroll: string;
       replay: string;
     };
-    story: Block & { tagline: string; next: string; previous: string };
+    story: Block & {
+      tagline: string;
+      next: string;
+      previous: string;
+      swipeHint: string;
+    };
     family: Block & {
       bride: string;
       groom: string;
@@ -32,7 +37,7 @@ export interface TemplateData {
       granddaughterOf: string;
       grandsonOf: string;
       siblings: string;
-      knot: string;
+      turnHint: string;
     };
     countdown: Block & {
       days: string;
@@ -40,7 +45,7 @@ export interface TemplateData {
       minutes: string;
       seconds: string;
       arrived: string;
-      turn: string;
+      saveDate: string;
     };
     celebrations: Block & {
       dress: string;
@@ -51,6 +56,7 @@ export interface TemplateData {
       directions: string;
       next: string;
       previous: string;
+      moreHint: string;
     };
     venue: Block & {
       directions: string;
@@ -68,7 +74,6 @@ export interface TemplateData {
     };
     rsvp: Block & {
       dear: string;
-      letter: string;
       yes: string;
       no: string;
       hint: string;
@@ -79,6 +84,7 @@ export interface TemplateData {
     };
     moments: Block & {
       empty: string;
+      viewMore: string;
       close: string;
       next: string;
       previous: string;
@@ -94,7 +100,8 @@ export const templateData: TemplateData = {
 
   invocation: {
     line: "With love and grateful hearts",
-    shloka: "Where two lives meet like water and shore, may every day ahead be gentle, luminous, and whole.",
+    shloka:
+      "Where two lives meet like water and shore, may every day ahead be gentle, luminous, and whole.",
     meaning: "Celebrating the union of two families and a lifetime together.",
   },
 
@@ -117,9 +124,9 @@ export const templateData: TemplateData = {
 
   labels: {
     welcome: {
-      eyebrow: "Together with their families,",
-      invite: "you are warmly invited to the wedding of",
-      title: "Come walk the shoreline with us",
+      eyebrow: "Welcome to",
+      title: "Our Wedding",
+      invite: "A journey of love begins here",
       day: "Wedding Day",
       scroll: "Scroll down",
       replay: "Write the names again",
@@ -130,6 +137,7 @@ export const templateData: TemplateData = {
       tagline: "Two hearts, one horizon.",
       next: "Next memory",
       previous: "Previous memory",
+      swipeHint: "Swipe for our next chapter",
     },
     family: {
       eyebrow: "Our families",
@@ -141,17 +149,17 @@ export const templateData: TemplateData = {
       granddaughterOf: "Granddaughter of",
       grandsonOf: "Grandson of",
       siblings: "With love from",
-      knot: "Tie the knot again",
+      turnHint: "Tap the card to meet the groom's family",
     },
     countdown: {
-      eyebrow: "Counting the moments",
+      eyebrow: "Counting the wave",
       title: "Every wave brings us closer",
       days: "Days",
       hours: "Hours",
       minutes: "Minutes",
       seconds: "Seconds",
       arrived: "The day has arrived",
-      turn: "Turn the hourglass",
+      saveDate: "Save Date",
     },
     celebrations: {
       eyebrow: "The celebrations",
@@ -164,6 +172,7 @@ export const templateData: TemplateData = {
       directions: "Directions",
       next: "Next celebration",
       previous: "Previous celebration",
+      moreHint: "Swipe to see more events",
     },
     venue: {
       eyebrow: "The venue",
@@ -187,8 +196,6 @@ export const templateData: TemplateData = {
       eyebrow: "Will you join us?",
       title: "Let us know you are coming",
       dear: "Dear",
-      letter:
-        "Your presence by the sea would make our day complete. Touch the line that is true for you.",
       yes: "Joyfully, I will be there",
       no: "Sadly, I cannot come",
       hint: "Your reply rolls into a bottle and sails to us",
@@ -201,6 +208,7 @@ export const templateData: TemplateData = {
       eyebrow: "Our moments",
       title: "Shells we collected along the way",
       empty: "More moments are washing ashore soon.",
+      viewMore: "View more moments",
       close: "Close",
       next: "Next",
       previous: "Previous",

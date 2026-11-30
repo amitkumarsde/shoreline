@@ -1,6 +1,9 @@
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
-import { CloudBank } from "@/components/shell/effects/Clouds";
+import Image from "next/image";
+import decor from "@/assets/celebrations_left_decor.webp";
+import lanterns from "@/assets/lanterns.webp";
+import { SeaBackdrop } from "@/components/ui/SeaBackdrop";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { EventsCarousel } from "./EventsCarousel";
 
@@ -19,18 +22,24 @@ export function Celebrations({ allowed }: { allowed?: string[] }) {
       className="celebrations"
       aria-labelledby="celebrations-title"
     >
-      <CloudBank reverse />
-      <SectionTitle
-        id="celebrations-title"
-        eyebrow={t.eyebrow}
-        title={t.title}
-      />
-      <EventsCarousel
-        events={events}
-        t={t}
-        timeZone={wedding.timeZone}
-        couple={`${bride.firstName} & ${groom.firstName}`}
-      />
+      <div className="e-scroll" style={{ ["--n" as string]: events.length }}>
+        <div className="e-panel">
+          <SeaBackdrop />
+          <SectionTitle
+            id="celebrations-title"
+            eyebrow={t.eyebrow}
+            title={t.title}
+          />
+          <EventsCarousel
+            events={events}
+            t={t}
+            timeZone={wedding.timeZone}
+            couple={`${bride.firstName} & ${groom.firstName}`}
+          />
+          <Image src={decor} alt="" className="e-decor" sizes="42vw" />
+          <Image src={lanterns} alt="" className="e-lanterns" sizes="24vw" />
+        </div>
+      </div>
     </section>
   );
 }

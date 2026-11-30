@@ -1,6 +1,11 @@
-// One side of the family: the bride or groom, their parents, grandparents and siblings.
+import Image from "next/image";
+import blossom from "@/assets/card_blossom_left.webp";
+import { FitName } from "@/components/ui/FitName";
+import { ShellMark } from "@/components/ui/Ornament";
+
+// One side of the family on a cream card: the bride or groom, their parents, grandparents and siblings.
 type Props = {
-  side: "l" | "r";
+  face: "front" | "back";
   role: string;
   name: string;
   childOf: string;
@@ -11,35 +16,60 @@ type Props = {
   siblings: string[];
 };
 
-/** "Divya & Vikram Raj" when both share a family name, else "A & B". */
+/** Full names side by side: "Anita Rai & Rohan Rai". */
 function pair(names: string[]) {
-  if (names.length !== 2) return names.join(", ");
-  const [a, b] = names.map((n) => n.trim().split(" "));
-  const last = a.at(-1);
-  if (a.length > 1 && last === b.at(-1))
-    return `${a.slice(0, -1).join(" ")} & ${b.join(" ")}`;
   return names.join(" & ");
+}
+
+// A thin gold line with a small diamond, between the parts of a card.
+function Rule() {
+  return (
+    <span className="f-rule" aria-hidden="true">
+      <i />
+    </span>
+  );
 }
 
 export function FamilyGroup(p: Props) {
   return (
-    <div className={`f-group f-group-${p.side}`}>
+    <div className={`f-group f-face f-face-${p.face}`}>
+      <span className="ornate-shape" aria-hidden="true">
+        <span className="ornate-card" />
+        <span className="ornate-bump" />
+      </span>
+      <Image
+        src={blossom}
+        alt=""
+        className="f-blossom f-blossom-l"
+        sizes="30vw"
+      />
+      <Image
+        src={blossom}
+        alt=""
+        className="f-blossom f-blossom-r"
+        sizes="30vw"
+      />
+      <ShellMark className="ornate-crest" />
       <span className="f-role">{p.role}</span>
-      <span className="f-name">{p.name}</span>
+      <FitName className="f-name" text={p.name} />
+      <Rule />
       <span className="f-of">{p.childOf}</span>
       <span className="f-parents">{pair(p.parents)}</span>
       {p.grandparents.length > 0 && (
         <>
+          <Rule />
           <span className="f-of">{p.grandchildOf}</span>
-          <span className="f-small">{pair(p.grandparents)}</span>
+          <span className="f-parents">{pair(p.grandparents)}</span>
         </>
       )}
       {p.siblings.length > 0 && (
         <>
+          <Rule />
           <span className="f-of">{p.siblingsLabel}</span>
-          <span className="f-small">{p.siblings.join(", ")}</span>
+          <span className="f-parents">{p.siblings.join(", ")}</span>
         </>
       )}
+      <ShellMark className="ornate-seal" />
     </div>
   );
 }

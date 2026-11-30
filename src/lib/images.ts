@@ -1,7 +1,7 @@
-import stoneArchFrame from "@/assets/stone_arch_frame.png";
+import weddingArchFrame from "@/assets/wedding_arch_frame.webp";
 
 export const IMAGES = {
-  "arch-frame": stoneArchFrame,
+  "arch-frame": weddingArchFrame,
 } as const;
 
 export type ImageName = keyof typeof IMAGES;

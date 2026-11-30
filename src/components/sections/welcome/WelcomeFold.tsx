@@ -24,29 +24,27 @@ export function WelcomeFold() {
       const q = g.utils.selector(sec);
 
       // the closed state: everything beyond the doors waits
-      g.set(q(".w-frame"), { clipPath: "inset(0 50% 0 50%)" });
+      // the frame fades in (no clip edge that could show as a straight line while it opens)
+      g.set(q(".w-frame"), { opacity: 0 });
       g.set(q(".w-frame-img"), { scale: 1.12 });
       g.set(q(".w-scene"), { scale: 1.2 });
       g.set(q(".fx-petals"), { opacity: 0 });
-      g.set(q(".w-day, .w-date, .w-place"), { clipPath: "inset(0 50% 0 50%)" });
+      g.set(q(".w-eyebrow, .w-title, .w-invite, .w-div, .w-place"), {
+        clipPath: "inset(0 50% 0 50%)",
+      });
       g.set(q(".w-cue"), { clipPath: "inset(0 50% 0 50%)" });
 
-      const lens = (
-        tl: gsap.core.Timeline,
-        sel: string,
-        at: number,
-        from: string,
-        to: string,
-      ) =>
+      // each line opens from the middle with a clip only: its letter-spacing is never animated, because that changes
+      // where lines wrap and would move the names below it while the invitation opens
+      const lens = (tl: gsap.core.Timeline, sel: string, at: number) =>
         tl.fromTo(
           q(sel),
-          { clipPath: "inset(0 50% 0 50%)", letterSpacing: from },
+          { clipPath: "inset(0 50% 0 50%)" },
           {
             clipPath: "inset(0 0% 0 0%)",
-            letterSpacing: to,
             duration: 1.5,
             ease: "power3.out",
-            clearProps: "clipPath,letterSpacing",
+            clearProps: "clipPath",
           },
           at,
         );
@@ -62,13 +60,9 @@ export function WelcomeFold() {
             el.style.display = "none";
           },
         });
+        tl.timeScale(0.7); // a little slower than first built
         tl.add(() => playSound("page"), 0)
-          // the seal gives way and the two cloud banks part left and right
-          .to(
-            q(".w-seal"),
-            { scale: 1.8, opacity: 0, duration: 0.8, ease: "power2.out" },
-            0,
-          )
+          // the two cloud banks part left and right
           .to(
             q(".w-cloud-gate-l"),
             { xPercent: -108, opacity: 0, duration: 2.2 },
@@ -79,7 +73,7 @@ export function WelcomeFold() {
             { xPercent: 108, opacity: 0, duration: 2.2 },
             0.18,
           )
-          // the camera pulls back from the scene while the arch widens out from the middle
+          // the camera pulls back from the scene while the arch fades in
           .to(
             q(".w-scene"),
             { scale: 1, duration: 2.8, ease: "power2.out" },
@@ -87,7 +81,7 @@ export function WelcomeFold() {
           )
           .to(
             q(".w-frame"),
-            { clipPath: "inset(0 0% 0 0%)", duration: 1.9 },
+            { opacity: 1, duration: 1.9, clearProps: "opacity" },
             0.55,
           )
           .to(
@@ -96,9 +90,12 @@ export function WelcomeFold() {
             0.55,
           )
           .to(q(".fx-petals"), { opacity: 1, duration: 2 }, 1.6);
-        lens(tl, ".w-day", 1.3, "0.4em", "0em");
-        lens(tl, ".w-date", 1.6, "0.7em", "0.22em");
-        lens(tl, ".w-place", 2.3, "0.9em", "0.3em");
+        lens(tl, ".w-eyebrow", 1.2);
+        lens(tl, ".w-div-a", 1.4);
+        lens(tl, ".w-title", 1.6);
+        lens(tl, ".w-invite", 1.9);
+        lens(tl, ".w-div-b", 2.1);
+        lens(tl, ".w-place", 2.4);
         tl.to(
           q(".w-cue"),
           {
@@ -120,26 +117,46 @@ export function WelcomeFold() {
       const frame = q(".w-frame")[0] as HTMLElement | undefined;
       let offTilt: (() => void) | undefined;
       if (center && frame) {
-        g.set([center, frame], { transformPerspective: 900 });
-        const rxC = g.quickTo(center, "rotateX", { duration: 0.9, ease: "power3.out" });
-        const ryC = g.quickTo(center, "rotateY", { duration: 0.9, ease: "power3.out" });
-        const rxF = g.quickTo(frame, "rotateX", { duration: 1.1, ease: "power3.out" });
-        const ryF = g.quickTo(frame, "rotateY", { duration: 1.1, ease: "power3.out" });
+        g.set([center, frame], {
+          transformPerspective: 900,
+          rotationX: 0,
+          rotationY: 0,
+        });
         const onMove = (e: PointerEvent) => {
           if (!started) return;
           const r = sec.getBoundingClientRect();
           const kx = (e.clientX - r.left) / r.width - 0.5;
           const ky = (e.clientY - r.top) / r.height - 0.5;
-          rxC(ky * -4);
-          ryC(kx * 4);
-          rxF(ky * -2);
-          ryF(kx * 2);
+          g.to(center, {
+            rotationX: ky * -4,
+            rotationY: kx * 4,
+            duration: 0.9,
+            ease: "power3.out",
+            overwrite: "auto",
+          });
+          g.to(frame, {
+            rotationX: ky * -2,
+            rotationY: kx * 2,
+            duration: 1.1,
+            ease: "power3.out",
+            overwrite: "auto",
+          });
         };
         const onLeave = () => {
-          rxC(0);
-          ryC(0);
-          rxF(0);
-          ryF(0);
+          g.to(center, {
+            rotationX: 0,
+            rotationY: 0,
+            duration: 0.9,
+            ease: "power3.out",
+            overwrite: "auto",
+          });
+          g.to(frame, {
+            rotationX: 0,
+            rotationY: 0,
+            duration: 1.1,
+            ease: "power3.out",
+            overwrite: "auto",
+          });
         };
         sec.addEventListener("pointermove", onMove);
         sec.addEventListener("pointerleave", onLeave);
@@ -169,7 +186,6 @@ export function WelcomeFold() {
         <span className="w-cg-puff w-cg-b" />
         <span className="w-cg-puff w-cg-c" />
       </div>
-      <span className="w-seal" data-pearl />
     </div>
   );
 }

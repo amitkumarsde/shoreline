@@ -1,602 +1,203 @@
-/* Family: exactly the same sky as Story, carried on without a change: the blue Story ends with, all the way down.
-   Gold arch, gold foil names, white cards. A slim gold arch, two arched name cards,
-   and Story's gold line dropping in, tied into a knot, then carrying on out of the bottom. */
+/* Family: two cream cards, one above the other, on a bright sea. Roses in the bottom corners, a gold flourish below. */
 .family {
   position: relative;
   isolation: isolate;
-  min-height: 100cqh;
-  padding: var(--section-py) 7cqw;
-  display: grid;
-  align-content: center;
-  --blend-from: var(--bg-story);
-  background: var(--bg-story);
+  padding: 0;
+  --blend-from: var(--bg-family);
+  background: var(--bg-family);
   overflow: hidden;
   overflow: clip;
   overflow-clip-margin: 16cqh; /* clouds on the top border reach up over Story */
 }
 
-/* Pools of pale blue light, slowly drifting (different from Story's white mist) */
-.f-glow {
-  position: absolute;
-  z-index: 0;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgb(96 160 214 / 0.38),
-    rgb(96 160 214 / 0)
-  );
-  filter: blur(10px);
-  pointer-events: none;
+.f-scroll {
+  position: relative;
 }
-.f-glow-a {
-  left: -30%;
-  top: 14%;
-  width: 90%;
-  height: 34%;
+.f-scroll.is-scrolly {
+  height: 220cqh;
 }
-.f-glow-b {
-  right: -34%;
-  top: 52%;
-  width: 96%;
-  height: 36%;
-  background: radial-gradient(
-    closest-side,
-    rgb(240 200 150 / 0.2),
-    rgb(240 200 150 / 0)
-  );
+.f-panel {
+  position: relative;
+  padding: var(--section-py) 0;
+  overflow: hidden;
+  overflow: clip;
 }
-
-/* A slim gold arch that draws itself when the section enters viewport */
-.f-arch {
-  position: absolute;
-  z-index: 0;
-  inset: 5cqh 3cqw 0;
-  border: 1px solid rgb(184 146 74 / 0.75);
-  border-bottom: 0;
-  border-radius: 50% 50% 0 0 / 12cqh 12cqh 0 0;
-  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent);
-  mask-image: linear-gradient(180deg, #000 78%, transparent);
-  pointer-events: none;
-  /* Arch draws itself from center */
-  clip-path: inset(100% 50% 0 50%);
-  transition: clip-path 1.8s var(--ease-silk);
-}
-.f-arch::before {
-  content: "";
-  position: absolute;
-  inset: 5px 5px 0;
-  border: 2px dotted rgb(184 146 74 / 0.6);
-  border-bottom: 0;
-  border-radius: inherit;
-}
-
-/* Soft clouds along the bottom, in the same colour as Countdown's and drifting right to left the same way */
-.f-cloud {
-  position: absolute;
-  left: 0;
-  z-index: 0;
-  width: var(--w);
-  height: var(--h);
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--cloud-rgb) / 0.9),
-    rgb(var(--cloud-rgb) / 0)
-  );
-  filter: blur(9px);
-  pointer-events: none;
-  transform: translateX(14cqw);
-}
-.f-cloud::before,
-.f-cloud::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-  background: inherit;
-}
-.f-cloud::before {
-  left: 14%;
-  top: -60%;
-  width: 46%;
-  height: 130%;
-}
-.f-cloud::after {
-  right: 12%;
-  top: -40%;
-  width: 40%;
-  height: 110%;
-}
-
-/* The gold line: in from Story at the top, out toward the next section at the bottom */
-.f-spine,
-.f-tail {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  width: 1px;
-  translate: -50% 0;
-  background: linear-gradient(180deg, var(--gold), var(--gold-light));
-  pointer-events: none;
-}
-.f-spine {
+.f-scroll.is-scrolly .f-panel {
+  position: sticky;
   top: 0;
-  height: 9cqh;
-  clip-path: inset(0 -1rem -0.8rem -1rem);
+  min-height: 100cqh;
+  display: grid;
+  align-content: center;
 }
-.f-tail {
-  bottom: 0;
-  height: 9cqh;
-  clip-path: inset(-0.8rem -1rem 0 -1rem);
+
+.family {
+  --sea-top: var(--bg-family);
 }
-.f-spine::after,
-.f-tail::after {
-  content: "";
+/* family uses shared --floor-h from tokens.css */
+
+.f-roses {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    transparent 40%,
-    rgb(255 246 208 / 0.95) 50%,
-    transparent 60%
-  );
-  transform: translateY(-100%);
+  z-index: 2;
+  bottom: 6cqh;
+  width: 46cqw;
+  height: auto;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 84%, transparent 100%);
 }
-.f-spine-pearl,
-.f-tail::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  width: 0.62rem;
-  height: 0.62rem;
-  translate: -50% 0;
-  border-radius: 50%;
-  box-shadow: 0 1px 3px rgb(120 96 60 / 0.4);
+.f-roses-l {
+  left: -8cqw;
 }
-.f-spine-pearl {
-  bottom: -0.45rem;
-}
-.f-tail::before {
-  top: -0.2rem;
+.f-roses-r {
+  right: -8cqw;
+  scale: -1 1;
 }
 
 .f-inner {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: grid;
   justify-items: center;
-  gap: 1rem;
+  gap: 2.8rem;
+  padding: 0 8cqw;
   text-align: center;
 }
 
-/* ---------- Cinematic invocation reveal ---------- */
-.f-invocation {
-  margin: 0;
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink);
-  clip-path: inset(0 50%);
-  transition: clip-path 1.2s var(--ease-silk);
-}
-.f-invocation.is-in {
-  clip-path: inset(0 0);
-}
-
-.f-head {
-  display: grid;
-  justify-items: center;
-  gap: 0.4rem;
-}
-
-/* Gold foil: names and headings catch a slow sweep of light */
-.f-title,
-.f-name {
-  color: #8f6b2e;
-  background: linear-gradient(
-    100deg,
-    #6a4a14 0%,
-    #8f6b2e 34%,
-    #b08a3c 50%,
-    #8f6b2e 66%,
-    #6a4a14 100%
-  );
-  background-size: 260% 100%;
-  background-position: 100% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  padding-inline: 0.12em;
-}
-.f-title {
-  margin: 0;
-  font-family: var(--font-pinyon), cursive;
-  font-weight: 400;
-  font-size: clamp(2.5rem, 13cqw, 3.2rem);
-  line-height: 1.1;
-  /* Scale entrance */
-  transform: scale(0.92);
-  opacity: 0;
-  transition:
-    transform 1s var(--ease-silk),
-    opacity 0.8s var(--ease-silk);
-}
-.f-head.is-in .f-title {
-  transform: scale(1);
-  opacity: 1;
-}
-
-/* The two families: 3D perspective fold-open */
+/* The single two-sided card: bride on front, groom on back */
 .f-groups {
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-auto-rows: auto;
-  column-gap: 0.6rem;
-  margin-top: 0.4rem;
-  perspective: 900px;
+  grid-template-columns: minmax(0, 1fr);
+  /* room above for the card's crown and blossoms, matching Celebrations */
+  padding-top: 2.4rem;
 }
-.f-group {
-  position: relative;
-  display: grid;
-  grid-row: span 8;
-  grid-template-rows: subgrid;
-  justify-items: center;
-  align-items: center;
-  row-gap: 0.15rem;
-  min-width: 0;
-  padding: 1.25rem 0.55rem 1.15rem;
-  border: 1px solid rgb(184 146 74 / 0.6);
-  border-radius: 1.8rem 1.8rem 0.9rem 0.9rem;
-  background: rgb(255 255 255 / 0.96);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  box-shadow:
-    0 18px 34px -14px rgb(18 58 100 / 0.55),
-    inset 0 1px 0 #fff,
-    inset 0 0 0 4px rgb(255 255 255 / 0.7),
-    inset 0 0 0 5px rgb(184 146 74 / 0.22);
-  /* 3D fold-open entry */
-  transform: rotateX(10deg) translateY(1rem);
-  transform-origin: bottom center;
+.f-card-scene {
+  perspective: 1200px;
   opacity: 0;
+  transform: translateY(1.2rem);
   transition:
     transform 1.1s var(--ease-silk),
     opacity 0.9s var(--ease-silk);
 }
-.f-group::before {
-  content: "";
-  position: absolute;
-  top: -0.3rem;
-  left: 50%;
-  width: 0.5rem;
-  height: 0.5rem;
-  translate: -50% 0;
-  rotate: 45deg;
-  background: linear-gradient(135deg, #f0d98f, #b8924a);
-  box-shadow: 0 0 0 2px #fff;
-}
-/* Stagger: left card first, right card 200ms later */
-.f-groups.is-in .f-group-l {
-  transform: rotateX(0) translateY(0);
+.f-groups.is-in .f-card-scene {
   opacity: 1;
+  transform: translateY(0);
 }
-.f-groups.is-in .f-group-r {
-  transform: rotateX(0) translateY(0);
-  opacity: 1;
-  transition-delay: 0.2s;
+.f-scroll.is-settled .f-card-scene {
+  cursor: pointer;
+}
+.f-card-flip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  transform-style: preserve-3d;
+}
+.f-face {
+  grid-area: 1 / 1;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.f-face-back {
+  transform: rotateY(180deg);
+}
+.f-group {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  row-gap: 0.25rem;
+  min-width: 0;
+  height: 100%;
+  padding: 2.8rem 1.4rem 2.4rem;
 }
 
+/* a white blossom spray on each upper side of the card (the right one is mirrored) */
+.f-blossom {
+  position: absolute;
+  z-index: 1;
+  top: -1.9rem;
+  width: 7.6rem;
+  height: auto;
+  pointer-events: none;
+}
+.f-blossom-l {
+  left: -2.2rem;
+}
+.f-blossom-r {
+  right: -2.2rem;
+  scale: -1 1;
+}
 .f-role {
+  margin-top: 0.4rem;
   font-family: var(--font-cormorant), Georgia, serif;
   font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.3em;
+  margin-right: -0.3em;
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: #1d4566;
 }
 .f-name {
+  max-width: 100%;
   font-family: var(--font-pinyon), cursive;
-  font-size: clamp(1.4rem, 7.2cqw, 1.85rem);
-  line-height: 1.25;
-  margin-bottom: 0.3rem;
+  font-size: clamp(1.9rem, 8.4cqw, 2.4rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  padding-inline: 0.12em;
+  color: #8f6b2e;
+  background: linear-gradient(170deg, #6f5019 0%, #b08636 48%, #6f5019 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.f-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 62%;
+  margin-block: 0.7rem;
+}
+.f-rule::before,
+.f-rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+.f-rule::after {
+  background: linear-gradient(270deg, transparent, var(--gold));
+}
+.f-rule i {
+  width: 0.38rem;
+  height: 0.38rem;
+  rotate: 45deg;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
 }
 .f-of {
-  margin-top: 0.35rem;
   font-family: var(--font-cormorant), Georgia, serif;
   font-style: italic;
-  font-size: 0.84rem;
-  color: var(--ink-soft);
+  font-size: 0.92rem;
+  color: #1d4566;
 }
 .f-parents {
+  max-width: 100%;
   font-family: var(--font-cormorant), Georgia, serif;
-  font-size: 0.98rem;
-  font-weight: 600;
+  font-size: 0.92rem;
+  font-weight: 500;
   line-height: 1.3;
-  color: var(--ink);
-}
-.f-small {
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-size: 0.88rem;
-  line-height: 1.3;
-  color: var(--ink);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  color: #1d4566;
 }
 
-/* Blessing text: center wipe reveal */
-.f-blessing {
-  margin: 0;
-  max-width: 13rem;
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-style: italic;
-  font-size: 0.95rem;
-  line-height: 1.45;
-  color: var(--ink);
-  clip-path: inset(0 50%);
-  transition: clip-path 1.2s var(--ease-silk) 0.3s;
-}
-.f-blessing.is-in {
-  clip-path: inset(0 0);
-}
-
-/* The gold thread and its knot */
-.f-knot {
-  position: relative;
-  width: 100%;
-  margin-top: -0.4rem;
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-}
-.f-knot svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.f-thread {
-  fill: none;
-  stroke: url(#f-gold);
-  stroke-width: 1.3;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-}
-.f-knot-pearl {
-  position: absolute;
-  left: 50%;
-  top: 64%;
-  width: 0.7rem;
-  height: 0.7rem;
-  translate: -50% -50%;
-  border-radius: 50%;
-  box-shadow: 0 1px 3px rgb(120 96 60 / 0.4);
-}
-/* Rings of light that keep spreading from the knot, like a drop on water */
-.f-ring {
-  position: absolute;
-  left: 50%;
-  top: 64%;
-  width: 5.5rem;
-  height: 5.5rem;
-  translate: -50% -50%;
-  border-radius: 50%;
-  border: 1px solid rgb(184 146 74 / 0.7);
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* no-JS fallbacks */
-html:not(.js) .f-invocation,
-html:not(.js) .f-blessing {
-  clip-path: none;
-}
-html:not(.js) .f-title {
-  transform: none;
-  opacity: 1;
-}
-html:not(.js) .f-group {
-  transform: none;
-  opacity: 1;
-}
-html:not(.js) .f-arch {
-  clip-path: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .f-cloud {
-    animation: c-drift-rtl 80s linear infinite;
-  }
-  .f-glow-a {
-    animation: f-pool 21s ease-in-out infinite alternate;
-  }
-  .f-glow-b {
-    animation: f-pool 27s ease-in-out infinite alternate-reverse;
-  }
-  .f-spine::after,
-  .f-tail::after {
-    animation: f-spark 7s linear infinite;
-  }
-  .f-tail::after {
-    animation-delay: -3.5s;
-  }
-  .f-title,
-  .f-name {
-    animation: f-foil 9s ease-in-out infinite;
-  }
-  .f-group-r .f-name {
-    animation-delay: 1.2s;
-  }
-  .f-group-l {
-    animation: f-float 7s ease-in-out infinite alternate;
-  }
-  .f-group-r {
-    animation: f-float 7s ease-in-out -3.5s infinite alternate-reverse;
-  }
-
-  .f-knot:not(.is-tied) .f-thread {
-    stroke-dashoffset: 1;
-  }
-  .f-knot:not(.is-tied) .f-knot-pearl {
-    opacity: 0;
-    scale: 0.4;
-  }
-  .f-knot.is-tied .f-thread-l,
-  .f-knot.is-tied .f-thread-r {
-    animation: f-draw 1.3s var(--ease-silk) both;
-  }
-  .f-knot.is-tied .f-loop {
-    animation: f-draw 0.9s var(--ease-silk) 1.15s both;
-  }
-  .f-knot.is-tied .f-knot-pearl {
-    animation: f-pearl 0.7s var(--ease-silk) 1.8s both;
-  }
-  .f-knot.is-tied .f-ring {
-    animation: f-ring 6s ease-out 2.6s infinite;
-  }
-  .f-knot.is-tied .f-ring-2 {
-    animation-delay: 5.6s;
-  }
-
-  .family.is-off *,
-  .family.is-off *::before,
-  .family.is-off *::after {
-    animation-play-state: paused;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .f-group {
+  .f-card-scene {
+    opacity: 1;
     transform: none;
-    opacity: 1;
-    transition: none;
-  }
-  .f-title {
-    transform: none;
-    opacity: 1;
-    transition: none;
-  }
-  .f-invocation,
-  .f-blessing {
-    clip-path: none;
-    transition: none;
-  }
-  .f-arch {
-    clip-path: none;
     transition: none;
   }
 }
-
-@keyframes f-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes f-pearl {
-  from {
-    opacity: 0;
-    scale: 0.4;
-  }
-  to {
-    opacity: 1;
-    scale: 1;
-  }
-}
-@keyframes f-ring {
-  from {
-    opacity: 0.7;
-    transform: scale(0.13);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1);
-  }
-}
-@keyframes f-spark {
-  to {
-    transform: translateY(100%);
-  }
-}
-@keyframes f-pool {
-  from {
-    transform: translate(-4%, -6%) scale(1);
-  }
-  to {
-    transform: translate(6%, 8%) scale(1.12);
-  }
-}
-@keyframes f-float {
-  from {
-    transform: translateY(-0.2rem);
-  }
-  to {
-    transform: translateY(0.2rem);
-  }
-}
-/* The light rests for most of the cycle, then sweeps across once */
-@keyframes f-foil {
-  0%,
-  45% {
-    background-position: 100% 0;
-  }
-  80%,
-  100% {
-    background-position: 0% 0;
-  }
-}
-
-/* ---------- Pure-vector Sacred Lineage Mandala (no portrait images) ---------- */
-.f-lineage-hook {
-  display: none;
-}
-.f-union {
-  position: relative;
-  width: 100%;
-  height: 6.2rem;
-  margin: 0.1rem 0 0.8rem;
-}
-.f-mandala {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.f-lineage-thread,
-.f-union-arc,
-.f-lotus-ring,
-.f-lotus-petal {
-  fill: none;
-  stroke: url(#f-mandala-gold);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.f-lineage-thread {
-  stroke-width: 1.3;
-  opacity: 0.9;
-}
-.f-union-arc {
-  stroke-width: 0.9;
-  opacity: 0.65;
-}
-.f-lotus-ring {
-  stroke-width: 0.85;
-  opacity: 0.8;
-}
-.f-lotus-petal {
-  fill: rgb(255 250 236 / 0.35);
-  stroke-width: 1;
-}
-.f-lotus-core {
-  fill: #fff8e7;
-  stroke: #b8924a;
-  stroke-width: 1;
-  filter: drop-shadow(0 0 6px rgb(243 223 163 / 0.85));
-}
-html:not(.js) .f-mandala path,
-html:not(.js) .f-mandala circle {
-  stroke-dashoffset: 0;
+html:not(.js) .f-card-scene {
+  opacity: 1;
+  transform: none;
 }

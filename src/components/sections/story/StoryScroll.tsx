@@ -1,16 +1,23 @@
 "use client";
 
-import hello from "@content/images/story/1-hello.png";
-import letters from "@content/images/story/2-letters.png";
-import stars from "@content/images/story/3-stars.png";
-import forever from "@content/images/story/4-forever.png";
+import hello from "@content/images/story/1-hello.webp";
+import letters from "@content/images/story/2-letters.webp";
+import stars from "@content/images/story/3-stars.webp";
+import forever from "@content/images/story/4-forever.webp";
 import { useGSAP } from "@gsap/react";
 import Image from "next/image";
 import { useRef } from "react";
+import cornerLeft from "@/assets/corner_flowers_left.webp";
+import cornerRight from "@/assets/corner_flowers_right.webp";
+import flowerFrame1 from "@/assets/flower_frame_1.webp";
+import flowerFrame2 from "@/assets/flower_frame_2.webp";
+import { Hint } from "@/components/ui/Hint";
+import { MarbleFloor } from "@/components/ui/MarbleFloor";
+import { HeartDivider } from "@/components/ui/Ornament";
+import { SeaBackdrop } from "@/components/ui/SeaBackdrop";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { motion, reduced } from "@/lib/motion";
-import { getScreen } from "@/lib/screen";
-import { playPearl } from "@/lib/sound";
+import { playSound } from "@/lib/sound";
 
 type Chapter = { when: string; title: string; text: string };
 
@@ -25,21 +32,25 @@ const REVEAL = [
   { from: "inset(0% 100% 0% 0%)", to: "inset(0% 0% 0% 0%)" },
 ];
 
-// The story as memories being discovered. One arch-shaped frame stays on screen while the guest scrolls; each new
+// The story as memories being discovered. One flower-wreathed circle stays on screen; each new
 // photograph opens inside it through its own mask while the one before slowly pushes past, and the date, title and
-// words change in step with it. It is plain sticky scrolling (the page never stops), and with no motion or no
-// script every memory simply shows one below the other.
+// words change in step with it. Swipe sideways over the picture to see the next memory; the section is one screen
+// and the page does not stop. With no motion or no script every memory simply shows one below the other.
 export function StoryScroll({
   chapters,
   eyebrow,
   tagline,
+  hint,
 }: {
   chapters: Chapter[];
   eyebrow: string;
   tagline: string;
+  hint: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const n = chapters.length;
+  const at = useRef(0);
+  const goTo = useRef<(i: number) => void>(() => {});
 
   useGSAP(
     () => {
@@ -64,73 +75,19 @@ export function StoryScroll({
         }
       });
 
-      // the arrival: the circular ring draws itself and the whole frame settles in as the story comes up from Welcome
-      g.fromTo(
-        q(".s-arch circle"),
-        { strokeDashoffset: 1 },
-        {
-          strokeDashoffset: 0,
-          ease: "none",
-          stagger: 0.1,
-          scrollTrigger: {
-            trigger: el,
-            start: "top 95%",
-            end: "top 25%",
-            scrub: 0.6,
-          },
-        },
-      );
-      g.fromTo(
-        q(".s-stage"),
-        { scale: 1.22, yPercent: 8 },
-        {
-          scale: 1,
-          yPercent: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 95%",
-            end: "top top",
-            scrub: 0.6,
-          },
-        },
-      );
-
-      // the memories, scrubbed by scroll with start/end dwell so first & last chapters settle before unsticking
-      let shown = 0;
+      // the memories, one timeline that is moved to a memory by a swipe or scroll over the picture (the page does not move)
       const dots = q(".s-dot") as HTMLElement[];
-      const START_DWELL = 0.25;
-      const END_DWELL = 0.35;
+      const GAP = 1.3; // time between two memories on the timeline
+      const stop = (i: number) => (i === 0 ? 0 : (i - 1) * GAP + 1.2);
       const tl = g.timeline({
+        paused: true,
         defaults: { ease: "power2.inOut" },
-        scrollTrigger: {
-          trigger: el,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 0.35,
-          onUpdate: (self) => {
-            const span = n - 1 + START_DWELL + END_DWELL;
-            const local = Math.max(
-              0,
-              Math.min(n - 1, self.progress * span - START_DWELL),
-            );
-            const at = Math.round(local);
-            for (const [i, d] of dots.entries()) {
-              d.classList.toggle("is-gold", i <= at);
-            }
-            if (at !== shown) {
-              shown = at;
-              playPearl();
-            }
-          },
-        },
       });
       dots[0]?.classList.add("is-gold");
-      tl.to({}, { duration: START_DWELL }, 0);
       for (let i = 1; i < n; i++) {
         const prev = chs[i - 1];
         const cur = chs[i];
-        const at = START_DWELL + (i - 1);
+        const at = (i - 1) * GAP;
         const dir = i % 2 ? 1 : -1;
         const out = [".s-when", ".s-title", ".s-text"].map((s) =>
           part(prev, s),
@@ -177,32 +134,94 @@ export function StoryScroll({
             at + 0.36,
           );
       }
-      tl.to({}, { duration: END_DWELL }, START_DWELL + (n - 1));
+      tl.to({}, { duration: 0.01 }, stop(n - 1));
+
+      const show = (i: number) => {
+        const to = Math.max(0, Math.min(n - 1, i));
+        if (to === at.current) return;
+        at.current = to;
+        el.classList.add("has-moved"); // the helper has done its job
+        for (const [k, d] of dots.entries()) {
+          d.classList.toggle("is-gold", k <= to);
+        }
+        playSound("slideturn");
+        tl.tweenTo(stop(to), {
+          duration: Math.max(0.5, Math.abs(stop(to) - tl.time()) * 0.9),
+          ease: "power2.inOut",
+        });
+      };
+      goTo.current = show;
+
+      // a sideways swipe or drag over the picture moves to the next memory or the one before; up and down still scroll the page
+      let lock = 0;
+      const step = (dir: number) => {
+        const to = at.current + dir;
+        if (to < 0 || to > n - 1 || Date.now() < lock) return;
+        lock = Date.now() + 900;
+        show(to);
+      };
+      const stage = q(".s-stage")[0] as HTMLElement;
+      const onWheel = (e: WheelEvent) => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 4)
+          return;
+        e.preventDefault();
+        step(e.deltaX > 0 ? 1 : -1);
+      };
+      let x0 = 0;
+      let y0 = 0;
+      let live = false;
+      const onDown = (e: PointerEvent) => {
+        x0 = e.clientX;
+        y0 = e.clientY;
+        live = true;
+      };
+      const onMove = (e: PointerEvent) => {
+        if (!live) return;
+        const dx = x0 - e.clientX;
+        const dy = y0 - e.clientY;
+        if (Math.abs(dx) < 24 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+        live = false;
+        step(dx > 0 ? 1 : -1);
+      };
+      const onEnd = () => {
+        live = false;
+      };
+      stage.addEventListener("wheel", onWheel, { passive: false });
+      stage.addEventListener("pointerdown", onDown);
+      stage.addEventListener("pointermove", onMove);
+      stage.addEventListener("pointerup", onEnd);
+      stage.addEventListener("pointercancel", onEnd);
+      return () => {
+        stage.removeEventListener("wheel", onWheel);
+        stage.removeEventListener("pointerdown", onDown);
+        stage.removeEventListener("pointermove", onMove);
+        stage.removeEventListener("pointerup", onEnd);
+        stage.removeEventListener("pointercancel", onEnd);
+      };
     },
     { scope: root, dependencies: [n] },
   );
 
-  const jumpTo = (i: number) => {
-    const el = root.current;
-    const screen = getScreen();
-    if (!el || !screen || n < 2) return;
-    const top =
-      el.getBoundingClientRect().top -
-      screen.getBoundingClientRect().top +
-      screen.scrollTop;
-    const travel = el.offsetHeight - screen.clientHeight;
-    if (travel <= 0) return;
-    const span = n - 1 + 0.25 + 0.35;
-    const progress = (0.25 + i) / span;
-    screen.scrollTo({
-      top: top + progress * travel,
-      behavior: reduced() ? "auto" : "smooth",
-    });
-  };
+  // A tap on a pearl goes to that memory.
+  const jumpTo = (i: number) => goTo.current(i);
 
   return (
     <div ref={root} className="s-scroll" style={{ ["--n" as string]: n }}>
       <div className="s-panel">
+        <SeaBackdrop />
+        <MarbleFloor />
+        <Image
+          src={cornerLeft}
+          alt=""
+          className="s-corner s-corner-l"
+          sizes="46vw"
+        />
+        <Image
+          src={cornerRight}
+          alt=""
+          className="s-corner s-corner-r"
+          sizes="46vw"
+        />
         <SectionTitle id="story-title" eyebrow={eyebrow} title={tagline} />
         <div className="s-stage">
           {chapters.map((c, i) => {
@@ -231,15 +250,24 @@ export function StoryScroll({
               </article>
             );
           })}
-          <div className="s-orbit" aria-hidden="false">
-            <svg
-              className="s-arch"
-              viewBox="0 0 100 100"
-              aria-hidden="true"
-            >
-              <circle cx="50" cy="50" r="49" pathLength={1} />
-              <circle cx="50" cy="50" r="46.5" pathLength={1} />
-            </svg>
+          <div className="s-frame" aria-hidden="true">
+            <span className="s-frame-ring" />
+            <Image
+              src={flowerFrame1}
+              alt=""
+              className="s-flower s-flower-1"
+              sizes="160px"
+              priority
+            />
+            <Image
+              src={flowerFrame2}
+              alt=""
+              className="s-flower s-flower-2"
+              sizes="130px"
+              priority
+            />
+          </div>
+          <div className="s-orbit">
             <div className="s-dots">
               {chapters.map((c, i) => {
                 const angle = Math.PI * 0.75 + (i / n) * Math.PI * 2;
@@ -258,7 +286,9 @@ export function StoryScroll({
               })}
             </div>
           </div>
+          <HeartDivider className="s-fixed s-fixed-heart" />
         </div>
+        <Hint text={hint} kind="swipe" />
       </div>
     </div>
   );

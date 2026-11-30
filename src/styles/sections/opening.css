@@ -20,17 +20,11 @@
     ),
     linear-gradient(180deg, #fdfefe 0%, #f6fafd 60%, #eef6fb 100%);
 }
-.op-inner {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 0.7rem;
-  text-align: center;
-}
-
 /* Until the animation is armed nothing shows, so there is no flash of unfinished content; if the page fails
    to start, the screen steps aside after a few seconds so the invitation can still be read. */
-.op:not(.is-armed) .op-inner,
+.op:not(.is-armed) .op-top,
+.op:not(.is-armed) .op-names,
+.op:not(.is-armed) .op-bottom,
 .op:not(.is-armed) .op-depth,
 .op:not(.is-armed) .op-corner {
   visibility: hidden;
@@ -127,55 +121,69 @@
   transform-origin: center;
 }
 
-/* The names: each letter is two clipped halves of the same glyph. The halves overlap exactly when they rest. */
+/* The names: drawn like Welcome's names and placed on them (Opening.tsx measures Welcome and sets left, top and width).
+   Until then they sit where a short name would. */
 .op-names {
   margin: 0;
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 0.2em;
-  perspective: 900px;
-  font-family: var(--font-pinyon), cursive;
   font-weight: 400;
-  font-size: clamp(2.6rem, 13cqw, 3.4rem);
-  line-height: 1.15;
-  color: #1d4566;
 }
-.op-word {
-  display: inline-flex;
+.op-name {
+  position: absolute;
+  display: block;
+  text-align: center;
+  font-family: var(--font-pinyon), cursive;
+  font-size: clamp(2.1rem, min(11cqw, 5.8cqh), 3rem);
+  line-height: 1.18;
+  padding-inline: 0.35em;
+  overflow-wrap: anywhere;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.6));
+}
+.op-name-b {
+  left: 14cqw;
+  top: 44cqh;
+  width: 72cqw;
+}
+.op-name-g {
+  left: 14cqw;
+  top: 58cqh;
+  width: 72cqw;
 }
 .op-ch {
-  position: relative;
   display: inline-block;
+  padding: 0.22em 0.3em;
+  margin: -0.22em -0.3em;
+  color: var(--gold-deep);
+  background: linear-gradient(170deg, #8f6b2e 0%, #c9a257 48%, #8f6b2e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
-.op-ch i {
-  display: block;
-  font-style: normal;
-}
-.op-ch .a {
-  clip-path: inset(0 -1.4em 50% -1.4em);
-}
-.op-ch .b {
+.op-amp-box {
   position: absolute;
-  inset: 0;
-  clip-path: inset(50% -1.4em 0 -1.4em);
+  left: 14cqw;
+  top: 52cqh;
+  width: 72cqw;
 }
-.op-ch .seam {
+/* the words above the names, and the button below the sun */
+.op-top {
   position: absolute;
-  left: -0.1em;
-  right: -0.1em;
-  top: 50%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold), transparent);
-  transform-origin: center;
-  opacity: 0;
+  top: 8cqh;
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  text-align: center;
 }
-.op-amp {
-  align-self: center;
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-style: italic;
-  font-size: 0.72em;
-  color: var(--gold);
+.op-bottom {
+  position: absolute;
+  bottom: 6cqh;
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  text-align: center;
 }
 .op-date {
   margin: 0.2rem 0 0;
@@ -205,4 +213,60 @@
   font-style: italic;
   font-size: 0.95rem;
   color: var(--ink-soft);
+}
+
+/* The blue-white light: it blooms from the middle, then its centre opens as the arch of Welcome. The window is an arch
+   (round top) whose huge shadow is the light around it; its size is animated in Opening.tsx. */
+.op-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150cqmax;
+  aspect-ratio: 1;
+  margin: -75cqmax 0 0 -75cqmax;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #ffffff 0%,
+    #e6f3fc 30%,
+    rgb(160 205 238 / 0.75) 58%,
+    transparent 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+.op-door {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: 9%;
+  height: 11%;
+  translate: -50% -50%;
+  border-radius: 999px 999px 0 0;
+  box-shadow:
+    inset 0 0 2.2rem 0.4rem rgb(190 225 250 / 0.95),
+    0 0 0 0.35rem #ffffff,
+    0 0 0 200vmax #d9ebf8;
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes op-glow {
+  to {
+    filter: brightness(1.06) saturate(1.1);
+  }
+}
+/* the button that opens the invitation: clear and gold */
+.op .op-open {
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  border: 1px solid #8f6b2e;
+  background: linear-gradient(135deg, #dcb869, #a87d36);
+  color: #fffaf0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 6px 14px -6px rgb(110 78 24 / 0.7);
 }

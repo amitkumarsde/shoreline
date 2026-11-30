@@ -13,7 +13,7 @@
 @import "./sections/contacts.css";
 @import "./sections/closing.css";
 @import "./sections/opening.css";
-@import "./sections/motion.css";
+@import "./typography.css";
 
 @theme inline {
   --color-ivory: var(--ivory);
@@ -45,6 +45,7 @@
 }
 
 /* The phone: .stage > .phone (frame) > .device (display) > #screen (scrolls). See PHONE-STRUCTURE.md */
+/* every rem follows the phone: the size is set in typography.css */
 html,
 body {
   height: 100%;
@@ -90,7 +91,7 @@ body {
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
   overscroll-behavior: contain;
-  scroll-snap-type: y proximity;
+  scroll-snap-type: y mandatory;
   scrollbar-width: none;
 }
 #screen::-webkit-scrollbar {
@@ -99,6 +100,13 @@ body {
 .content {
   position: relative;
   z-index: 1;
+}
+/* a section far from view pauses its endless animations (OffscreenPause.tsx); it resumes when it comes back */
+/* biome-ignore lint/complexity/noImportantStyles: must win over every section's own animation shorthand */
+.content > section.is-off *,
+.content > section.is-off *::before,
+.content > section.is-off *::after {
+  animation-play-state: paused !important;
 }
 
 /* Paper: still background inside the phone */
@@ -136,17 +144,17 @@ body {
     border-radius: 2.4rem;
     background: linear-gradient(
       150deg,
-      #f4f8fb,
-      #9fb7c9 28%,
-      #ffffff 52%,
-      #a9c0d1 76%,
-      #f4f8fb
+      #fffdf8,
+      #e7cf96 24%,
+      #fffaf0 48%,
+      #c9a257 74%,
+      #f7efe2
     );
     box-shadow:
-      0 0 0 1px rgb(60 90 120 / 0.45),
-      inset 0 0 0 1px rgb(255 255 255 / 0.7),
-      0 60px 100px -40px rgb(10 25 50 / 0.45),
-      0 30px 60px -30px rgb(10 25 50 / 0.3);
+      0 0 0 1px rgb(143 107 46 / 0.45),
+      inset 0 0 0 1px rgb(255 255 255 / 0.8),
+      0 60px 100px -40px rgb(23 54 79 / 0.42),
+      0 30px 60px -30px rgb(23 54 79 / 0.28);
   }
   .phone::before,
   .phone::after {
@@ -154,13 +162,13 @@ body {
     position: absolute;
     width: 3px;
     border-radius: 2px;
-    background: linear-gradient(90deg, #7f9bb2, #e3edf3);
+    background: linear-gradient(90deg, #b8924a, #f3e4bf);
   }
   .phone::before {
     left: -3px;
     top: 16%;
     height: 3.2rem;
-    box-shadow: 0 4.2rem 0 #a9c0d1;
+    box-shadow: 0 4.2rem 0 #c9a257;
   }
   .phone::after {
     right: -3px;
@@ -169,6 +177,6 @@ body {
   }
   .device {
     border-radius: 2.05rem;
-    box-shadow: 0 0 0 1px rgb(40 70 100 / 0.35);
+    box-shadow: 0 0 0 1px rgb(143 107 46 / 0.35);
   }
 }

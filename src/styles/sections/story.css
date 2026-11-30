@@ -18,163 +18,8 @@
   overflow-clip-margin: 16cqh;
 }
 
-/* Soft light rays slanting in from the top-left, breathing slowly */
-.s-rays {
-  position: absolute;
-  z-index: 0;
-  inset: 0 0 auto 0;
-  height: 70%;
-  background:
-    linear-gradient(
-      105deg,
-      transparent 18%,
-      rgb(255 255 255 / 0.7) 26%,
-      transparent 34%
-    ),
-    linear-gradient(
-      105deg,
-      transparent 40%,
-      rgb(255 255 255 / 0.5) 46%,
-      transparent 52%
-    ),
-    linear-gradient(
-      105deg,
-      transparent 62%,
-      rgb(255 255 255 / 0.4) 66%,
-      transparent 70%
-    );
-  filter: blur(6px);
-  opacity: 0.7;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent);
-  mask-image: linear-gradient(180deg, #000 30%, transparent);
-}
-
-/* Soft mist drifting slowly, like thin cloud over water */
-.s-mist {
-  position: absolute;
-  z-index: 0;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgb(255 255 255 / 0.9),
-    rgb(255 255 255 / 0)
-  );
-  filter: blur(14px);
-  pointer-events: none;
-}
-.s-mist-a {
-  left: -22%;
-  top: 7%;
-  width: 70%;
-  height: 7%;
-}
-.s-mist-b {
-  right: -26%;
-  top: 38%;
-  width: 78%;
-  height: 8%;
-  opacity: 0.8;
-}
-.s-mist-c {
-  left: -18%;
-  top: 70%;
-  width: 66%;
-  height: 7%;
-  opacity: 0.7;
-}
-
-.s-head {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  gap: 0.15rem;
-  text-align: center;
-  padding: 0 1.5rem;
-}
-
-/* ---------- Cinematic heading reveal ---------- */
-.s-heading {
-  margin: 0;
-  font-family: var(--font-pinyon), cursive;
-  font-weight: 400;
-  font-size: clamp(2rem, 10.5cqw, 2.65rem);
-  line-height: 1.1;
-  color: var(--gold-deep);
-  background: linear-gradient(170deg, #7a5a22 0%, #a97f33 50%, #7a5a22 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  padding-inline: 0.15em;
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 1.4s var(--ease-silk);
-}
-.s-head.is-in .s-heading {
-  clip-path: inset(0 0 0 0);
-}
-.s-tagline {
-  margin: 0;
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-style: italic;
-  font-size: 1.05rem;
-  color: var(--ink-soft);
-  opacity: 0;
-  transform: translateY(0.5rem);
-  transition:
-    opacity 0.9s var(--ease-silk) 0.8s,
-    transform 0.9s var(--ease-silk) 0.8s;
-}
-.s-head.is-in .s-tagline {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* The trail: a fine gold line down the middle, filling as the guest scrolls */
-.s-trail {
-  position: relative;
-  z-index: 1;
-  margin-top: 2rem;
-}
-/* The line runs on through the section's bottom padding, so Family can carry it forward */
-.s-line {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: -12cqh;
-  width: 1px;
-  translate: -50% 0;
-  background: rgb(255 255 255 / 0.6);
-  overflow: hidden;
-  pointer-events: none;
-}
-/* A small light travelling slowly down the thread — wider band for visibility */
-.s-line::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    transparent 40%,
-    rgb(255 244 200 / 0.95) 48%,
-    rgb(255 250 220 / 1) 50%,
-    rgb(255 244 200 / 0.95) 52%,
-    transparent 60%
-  );
-  transform: translateY(-100%);
-}
-.s-line-fill {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, var(--gold-light), var(--gold));
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform 0.25s linear;
-}
-
-.s-chapter {
-  position: relative;
-  min-height: 11.5rem;
+.story:has(.is-scrolly) {
+  padding: 0;
 }
 .s-pearl {
   position: absolute;
@@ -205,122 +50,19 @@
   border: 1px solid rgb(184 146 74 / 0.55);
   opacity: 0;
 }
-.s-chapter.is-in .s-pearl {
-  scale: 1;
-  opacity: 1;
-}
-/* Pearl glow when gold */
-.s-chapter.is-gold .s-pearl {
-  box-shadow:
-    0 1px 3px rgb(120 96 60 / 0.4),
-    0 0 0.6rem rgb(184 146 74 / 0.5);
-}
 
 /* (the old timeline card rules were here; the cards, dates, titles and words are styled with the memories below) */
 html:not(.js) .s-pearl {
   scale: 1;
   opacity: 1;
 }
-html:not(.js) .s-heading {
-  clip-path: none;
-}
-html:not(.js) .s-tagline {
-  opacity: 1;
-  transform: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .s-mist-a {
-    animation: s-drift 52s ease-in-out infinite alternate;
-  }
-  .s-mist-b {
-    animation: s-drift 66s ease-in-out infinite alternate-reverse;
-  }
-  .s-mist-c {
-    animation: s-drift 58s ease-in-out infinite alternate;
-  }
-  .s-line::after {
-    animation: s-spark 9s linear infinite;
-  }
-  .s-rays {
-    animation: s-breathe 11s ease-in-out infinite alternate;
-  }
-  .story.is-off *,
-  .story.is-off *::before,
-  .story.is-off *::after {
-    animation-play-state: paused;
-  }
-  .s-chapter.is-in .s-pearl::before {
-    animation: s-ripple 2.6s ease-out 0.2s 2 both;
-  }
-  .s-chapter.is-in .s-pearl::after {
-    animation: s-ripple 2.6s ease-out 1.1s 2 both;
-  }
-  /* Pearl glow pulse */
-  .s-chapter.is-gold .s-pearl {
-    animation: s-glow 2.4s ease-in-out infinite alternate;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .s-card,
-  .s-pearl,
-  .s-line-fill {
+  .s-pearl {
     transition: none;
   }
   .s-card {
     clip-path: none;
-  }
-  .s-heading {
-    clip-path: none;
-  }
-  .s-tagline {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes s-drift {
-  from {
-    transform: translateX(-6%);
-  }
-  to {
-    transform: translateX(8%);
-  }
-}
-@keyframes s-breathe {
-  from {
-    opacity: 0.45;
-    transform: translateX(-3%);
-  }
-  to {
-    opacity: 0.85;
-    transform: translateX(3%);
-  }
-}
-@keyframes s-spark {
-  to {
-    transform: translateY(100%);
-  }
-}
-@keyframes s-ripple {
-  from {
-    opacity: 0.8;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(4.2);
-  }
-}
-@keyframes s-glow {
-  from {
-    box-shadow:
-      0 1px 3px rgb(120 96 60 / 0.4),
-      0 0 0.4rem rgb(184 146 74 / 0.35);
-  }
-  to {
-    box-shadow:
-      0 1px 3px rgb(120 96 60 / 0.4),
-      0 0 0.9rem rgb(184 146 74 / 0.65);
   }
 }
 
@@ -353,8 +95,8 @@ html:not(.js) .s-tagline {
 .s-scroll {
   position: relative;
   z-index: 1;
-  --circle-size: min(74cqw, 46cqh, 19rem);
-  --card-h: 5.4rem;
+  --circle-size: min(60cqw, 34cqh, 16rem);
+  --card-h: 4.8rem;
   display: grid;
   gap: 2.5rem;
   margin-top: 1.5rem;
@@ -362,6 +104,9 @@ html:not(.js) .s-tagline {
 /* With no scripting or no motion, every memory is shown one below the other */
 .s-panel {
   display: contents;
+}
+.s-panel .section-title {
+  z-index: 3;
 }
 .s-orbit {
   display: none;
@@ -442,38 +187,52 @@ html:not(.js) .s-tagline {
   overflow: clip;
 }
 .is-scrolly .s-stage {
+  --gap: 0.7rem;
+  --div-h: 1.4rem;
+  --text-h: 3.2rem;
   position: relative;
+  z-index: 3;
   width: min(86cqw, 21rem);
-  height: calc(var(--card-h) + var(--circle-size) + 0.65rem);
+  height: calc(
+    var(--card-h) +
+    var(--circle-size) +
+    var(--div-h) +
+    var(--text-h) +
+    3 *
+    var(--gap)
+  );
   display: block;
 }
 .is-scrolly .s-ch {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
+  display: grid;
+  grid-template-rows: var(--card-h) var(--circle-size) var(--div-h) var(
+      --text-h
+    );
+  align-content: start;
+  justify-items: center;
+  gap: var(--gap);
 }
+/* exactly the wreath's clear circle; no border or shadow, so nothing shows outside the frame while photos change */
 .is-scrolly .s-photo {
   width: var(--circle-size);
   height: var(--circle-size);
+  border: 0;
+  box-shadow: none;
+  isolation: isolate;
+  -webkit-mask-image: radial-gradient(
+    circle closest-side,
+    #000 99%,
+    transparent
+  );
+  mask-image: radial-gradient(circle closest-side, #000 99%, transparent);
   border-radius: 50%;
-  border: 1px solid rgb(184 146 74 / 0.65);
-  box-shadow: 0 20px 38px -16px rgb(18 58 100 / 0.52);
   overflow: hidden;
-  flex: none;
 }
 .is-scrolly .s-card {
   width: 100%;
-  min-height: var(--card-h);
-  padding: 0.2rem 0.6rem;
+  padding: 0 0.6rem;
   align-content: center;
   border: 0;
   border-radius: 0;
@@ -483,41 +242,99 @@ html:not(.js) .s-tagline {
 .is-scrolly .s-card::before {
   display: none;
 }
-.is-scrolly .s-ch + .s-ch .s-photo {
-  border-color: transparent;
-  box-shadow: none;
+.is-scrolly .s-text {
+  grid-row: 4;
+  align-self: start;
+  text-align: center;
 }
-/* Circular gold ring + orbiting pearls centered on the circular photo */
-.is-scrolly .s-orbit {
+
+/* Scene behind the memories: the shared sea backdrop, plus the corner flowers, gold frame and fixed ornaments */
+.s-corner,
+.s-frame,
+.s-fixed {
+  display: none;
+}
+.is-scrolly .sea-backdrop {
+  display: block;
+}
+.s-scroll:not(.is-scrolly) .sea-backdrop {
+  display: none;
+}
+.is-scrolly .s-corner {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  bottom: 6cqh;
+  width: 46cqw;
+  height: auto;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 84%, transparent 100%);
+}
+.s-corner-l {
+  left: -6cqw;
+}
+.s-corner-r {
+  right: -6cqw;
+}
+.is-scrolly .s-frame {
   display: block;
   position: absolute;
   z-index: 3;
   left: 50%;
-  bottom: 0;
+  top: calc(var(--card-h) + var(--gap));
   translate: -50% 0;
   width: var(--circle-size);
   height: var(--circle-size);
   pointer-events: none;
 }
-.is-scrolly .s-arch {
-  display: block;
+.s-frame-ring {
   position: absolute;
-  inset: -0.45rem;
-  width: calc(100% + 0.9rem);
-  height: calc(100% + 0.9rem);
-  overflow: visible;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid #c9a359;
+  box-shadow:
+    inset 0 0 0 2.5px #fffdf8,
+    inset 0 0 0 4px #c9a359,
+    0 12px 24px -12px rgb(18 58 100 / 0.3);
+}
+.s-flower {
+  position: absolute;
+  height: auto;
+  max-width: none;
   pointer-events: none;
 }
-/* (no non-scaling-stroke here: it would make the dash ignore pathLength) */
-.s-arch circle {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 0.4;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
+.s-flower-1 {
+  left: -21%;
+  bottom: -6%;
+  width: 52%;
 }
-.s-arch circle + circle {
-  opacity: 0.55;
+.s-flower-2 {
+  right: -13%;
+  bottom: -4%;
+  width: 42%;
+}
+.is-scrolly .s-fixed {
+  display: flex;
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+.s-fixed-heart {
+  width: 100%;
+  height: var(--div-h);
+  top: calc(var(--card-h) + 2 * var(--gap) + var(--circle-size));
+}
+.is-scrolly .s-orbit {
+  display: block;
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: calc(var(--card-h) + var(--gap));
+  translate: -50% 0;
+  width: var(--circle-size);
+  height: var(--circle-size);
+  pointer-events: none;
 }
 .is-scrolly .s-dots {
   position: absolute;
@@ -538,7 +355,7 @@ html:not(.js) .s-tagline {
 }
 .s-when {
   font-family: var(--font-pinyon), cursive;
-  font-size: clamp(2rem, 10cqw, 2.55rem);
+  font-size: clamp(1.8rem, 8cqw, 2.2rem);
   line-height: 1.05;
   color: #8f6b2e;
   background: linear-gradient(170deg, #6a4a14 0%, #8f6b2e 50%, #6a4a14 100%);
@@ -551,16 +368,21 @@ html:not(.js) .s-tagline {
   margin: 0;
   font-family: var(--font-cormorant), Georgia, serif;
   font-weight: 600;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
+  letter-spacing: 0.05em;
   line-height: 1.2;
-  color: var(--ink);
+  color: #1d4566;
 }
 .s-text {
   margin: 0;
   font-family: var(--font-cormorant), Georgia, serif;
   font-style: italic;
   font-weight: 500;
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1.35;
-  color: var(--ink-soft);
+  color: #1d4566;
 }
+.s-scroll:not(.is-scrolly) .fx-floor {
+  display: none;
+}
+/* .s-panel uses shared --floor-h from tokens.css */
