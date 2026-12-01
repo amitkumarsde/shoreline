@@ -1,7 +1,7 @@
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
 import Image from "next/image";
-import decor from "@/assets/celebrations_left_decor.webp";
+import decor from "@/assets/flowers_lanterns.webp";
 import lanterns from "@/assets/lanterns.webp";
 import { SeaBackdrop } from "@/components/ui/SeaBackdrop";
 import { SectionTitle } from "@/components/ui/SectionTitle";
@@ -22,7 +22,7 @@ export function Celebrations({ allowed }: { allowed?: string[] }) {
       className="celebrations"
       aria-labelledby="celebrations-title"
     >
-      <div className="e-scroll" style={{ ["--n" as string]: events.length }}>
+      <div className="e-scroll">
         <div className="e-panel">
           <SeaBackdrop />
           <SectionTitle

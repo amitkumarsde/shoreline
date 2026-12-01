@@ -33,7 +33,7 @@ export function WelcomeFold() {
       // the closed state: everything beyond the doors waits
       // the frame fades in (no clip edge that could show as a straight line while it opens)
       g.set(q(".w-frame"), { opacity: 0 });
-      g.set(q(".w-door"), { "--door-center": 0 });
+      g.set(q(".w-door"), { opacity: 0, "--door-center": 0 });
       g.set(q(".w-frame-img"), { scale: 1.12 });
       g.set(q(".w-scene"), { scale: 1.2 });
       g.set(q(".fx-petals"), { opacity: 0 });
@@ -67,13 +67,8 @@ export function WelcomeFold() {
             el.style.display = "none";
           },
         });
-        // 0s–4s: Opening's white border gate expands from center to border
-        // 4s–8s: show the Welcome frame in 4s (full solid door is visible without center line)
-        tl.to(
-          q(".w-scene"),
-          { scale: 1, duration: 4.0, ease: "power2.out" },
-          4.0,
-        )
+        // 0s–4s: all three together in 4s — Opening's gate expands, Welcome frame fades in, and full solid door fades in (no center line)
+        tl.to(q(".w-scene"), { scale: 1, duration: 4.0, ease: "power2.out" }, 0)
           .to(
             q(".w-frame"),
             {
@@ -82,39 +77,40 @@ export function WelcomeFold() {
               ease: "power2.out",
               clearProps: "opacity",
             },
-            4.0,
+            0,
           )
           .to(
             q(".w-frame-img"),
             { scale: 1, duration: 4.0, ease: "power2.out" },
-            4.0,
+            0,
           )
-          // 8s–12s (4s total): 1s break, show door center line in 2s (9s–11s), 1s break
           .to(
             q(".w-door"),
-            { "--door-center": 1, duration: 2.0, ease: "power2.inOut" },
-            9.0,
+            { opacity: 1, duration: 4.0, ease: "power2.out" },
+            0,
           )
-          // 12s–16s: open the white double door in 4s
-          .add(() => playSound("door"), 12.0)
+          // 4s–4.5s: 0.5s break, 4.5s–5.5s: visible door center line in 1s, 5.5s–6s: 0.5s break
+          .to(
+            q(".w-door"),
+            { "--door-center": 1, duration: 1.0, ease: "power2.inOut" },
+            4.5,
+          )
+          // 6s–10s: open the white double door in 4s
+          .add(() => playSound("door"), 6.0)
           .to(
             q(".w-door-l"),
             { xPercent: -102, opacity: 0, duration: 4.0 },
-            12.0,
+            6.0,
           )
-          .to(
-            q(".w-door-r"),
-            { xPercent: 102, opacity: 0, duration: 4.0 },
-            12.0,
-          )
-          // 16s+: after the door opens, start the Welcome content animation
-          .to(q(".fx-petals"), { opacity: 1, duration: 1.5 }, 16.0);
-        lens(tl, ".w-eyebrow", 16.0);
-        lens(tl, ".w-div-a", 16.2);
-        lens(tl, ".w-title", 16.4);
-        lens(tl, ".w-invite", 16.7);
-        lens(tl, ".w-div-b", 16.9);
-        lens(tl, ".w-place", 17.2);
+          .to(q(".w-door-r"), { xPercent: 102, opacity: 0, duration: 4.0 }, 6.0)
+          // 10s–11s: 1s break, then 11s+: start the Welcome content animation
+          .to(q(".fx-petals"), { opacity: 1, duration: 1.5 }, 11.0);
+        lens(tl, ".w-eyebrow", 11.0);
+        lens(tl, ".w-div-a", 11.2);
+        lens(tl, ".w-title", 11.4);
+        lens(tl, ".w-invite", 11.7);
+        lens(tl, ".w-div-b", 11.9);
+        lens(tl, ".w-place", 12.2);
         tl.to(
           q(".w-cue"),
           {
@@ -123,7 +119,7 @@ export function WelcomeFold() {
             ease: "power3.out",
             clearProps: "clipPath",
           },
-          17.6,
+          12.6,
         );
       };
 

@@ -8,15 +8,8 @@ export type SoundName =
   | "page"
   | "door"
   | "whoosh"
-  | "thread"
   | "turn"
-  | "shell"
-  | "tick"
-  | "tock"
-  | "compass"
   | "pin"
-  | "pencil"
-  | "pearl"
   | "slideturn"
   | "slide"
   | "splash";
@@ -26,7 +19,20 @@ const KEY = "shoreline-sound";
 const listeners = new Set<(on: boolean) => void>();
 let ctx: AudioContext | null = null;
 let sfxOut: AudioNode | null = null;
-let on = true;
+let on = typeof window !== "undefined" ? readSoundChoice() : true;
+let unlocked = false;
+
+function isActivated() {
+  if (unlocked) return true;
+  if (
+    typeof navigator !== "undefined" &&
+    navigator.userActivation?.hasBeenActive
+  ) {
+    unlocked = true;
+    return true;
+  }
+  return false;
+}
 
 /** Restores the guest's last choice (defaults to sound on unless explicitly muted). */
 export function readSoundChoice() {
@@ -38,6 +44,7 @@ export function readSoundChoice() {
 }
 
 function ensureCtx() {
+  if (!isActivated()) return;
   if (!ctx) {
     try {
       const Ctx =
@@ -128,26 +135,6 @@ function filtered(
   return f;
 }
 
-function watch(c: AudioContext, t: number, pitch: number) {
-  const n = noise(c, 0.03);
-  n.connect(filtered(c, "bandpass", 4200 * pitch, 5)).connect(
-    envelope(c, t, 0.07, 0.001, 0.014),
-  );
-  n.start(t);
-  const ring = c.createOscillator();
-  ring.type = "sine";
-  ring.frequency.value = 2900 * pitch;
-  ring.connect(envelope(c, t, 0.018, 0.001, 0.07));
-  ring.start(t);
-  ring.stop(t + 0.1);
-  const body = c.createOscillator();
-  body.frequency.setValueAtTime(900 * pitch, t);
-  body.frequency.exponentialRampToValueAtTime(420 * pitch, t + 0.02);
-  body.connect(envelope(c, t, 0.03, 0.001, 0.025));
-  body.start(t);
-  body.stop(t + 0.05);
-}
-
 const play: Record<SoundName, (c: AudioContext, t: number) => void> = {
   chime: (c, t) => {
     for (const [hz, peak] of [
@@ -203,19 +190,6 @@ const play: Record<SoundName, (c: AudioContext, t: number) => void> = {
     glide.connect(f).connect(envelope(c, t + 0.04, 0.13, 0.15, 0.95));
     glide.start(t + 0.04);
   },
-  thread: (c, t) => {
-    const n = noise(c, 0.9);
-    const f = filtered(c, "bandpass", 1800, 1.2);
-    f.frequency.setValueAtTime(1400, t);
-    f.frequency.exponentialRampToValueAtTime(2600, t + 0.7);
-    n.connect(f).connect(envelope(c, t, 0.05, 0.25, 0.55));
-    n.start(t);
-    const bell = c.createOscillator();
-    bell.frequency.value = 2637;
-    bell.connect(envelope(c, t + 0.75, 0.06, 0.005, 1.2));
-    bell.start(t + 0.75);
-    bell.stop(t + 2);
-  },
   // Family & Moments: a card or print turning over
   turn: (c, t) => {
     const n = noise(c, 0.34);
@@ -232,38 +206,6 @@ const play: Record<SoundName, (c: AudioContext, t: number) => void> = {
     settle.connect(envelope(c, t + 0.2, 0.08, 0.004, 0.1));
     settle.start(t + 0.2);
     settle.stop(t + 0.34);
-  },
-  shell: (c, t) => {
-    const n = noise(c, 0.05);
-    n.connect(filtered(c, "bandpass", 1800, 1.5)).connect(
-      envelope(c, t, 0.05, 0.004, 0.06),
-    );
-    n.start(t);
-    for (const [hz, at, peak] of [
-      [1760, 0.02, 0.03],
-      [2637, 0.09, 0.022],
-    ]) {
-      const o = c.createOscillator();
-      o.frequency.value = hz;
-      o.connect(envelope(c, t + at, peak, 0.006, 1.1));
-      o.start(t + at);
-      o.stop(t + at + 1.2);
-    }
-  },
-  // a pearl touched: a soft, glassy plink
-  pearl: (c, t) => {
-    for (const [hz, at, peak, ring] of [
-      [2093, 0, 0.034, 0.55],
-      [3136, 0.012, 0.014, 0.35],
-      [4186, 0.02, 0.006, 0.2],
-    ]) {
-      const o = c.createOscillator();
-      o.type = "sine";
-      o.frequency.value = hz;
-      o.connect(envelope(c, t + at, peak, 0.003, ring));
-      o.start(t + at);
-      o.stop(t + at + ring + 0.1);
-    }
   },
   // Story: a page of a book turning: a soft paper rush that rises, and a small settle
   slideturn: (c, t) => {
@@ -319,30 +261,6 @@ const play: Record<SoundName, (c: AudioContext, t: number) => void> = {
       b.stop(t + at + 0.15);
     }
   },
-  tick: (c, t) => watch(c, t, 1),
-  tock: (c, t) => watch(c, t, 0.82),
-  compass: (c, t) => {
-    const o = c.createOscillator();
-    o.type = "triangle";
-    o.frequency.setValueAtTime(1900, t);
-    o.frequency.exponentialRampToValueAtTime(700, t + 0.9);
-    const trem = c.createGain();
-    trem.gain.value = 0.5;
-    const lfo = c.createOscillator();
-    lfo.frequency.setValueAtTime(38, t);
-    lfo.frequency.exponentialRampToValueAtTime(6, t + 0.9);
-    lfo.connect(trem.gain);
-    o.connect(trem).connect(envelope(c, t, 0.02, 0.05, 0.85));
-    o.start(t);
-    lfo.start(t);
-    o.stop(t + 1);
-    lfo.stop(t + 1);
-    const click = noise(c, 0.03);
-    click
-      .connect(filtered(c, "bandpass", 4200, 3))
-      .connect(envelope(c, t + 0.95, 0.1, 0.002, 0.03));
-    click.start(t + 0.95);
-  },
   pin: (c, t) => {
     const thud = c.createOscillator();
     thud.frequency.setValueAtTime(220, t);
@@ -359,16 +277,6 @@ const play: Record<SoundName, (c: AudioContext, t: number) => void> = {
       o.connect(envelope(c, t + 0.08, peak, 0.005, 0.9));
       o.start(t + 0.08);
       o.stop(t + 1.1);
-    }
-  },
-  pencil: (c, t) => {
-    for (let i = 0; i < 18; i++) {
-      const at = t + i * 0.08;
-      const n = noise(c, 0.03);
-      n.connect(filtered(c, "bandpass", 3000, 2)).connect(
-        envelope(c, at, 0.03, 0.003, 0.025),
-      );
-      n.start(at);
     }
   },
   whoosh: (c, t) => {
@@ -390,15 +298,6 @@ export function playSound(name: SoundName) {
   try {
     play[name](ctx, ctx.currentTime + 0.01);
   } catch {}
-}
-
-let lastPearl = 0;
-/** The pearl sound, at most once every 350 ms, so several pearls arriving together sound as one. */
-export function playPearl() {
-  const now = typeof performance === "undefined" ? 0 : performance.now();
-  if (now - lastPearl < 350) return;
-  lastPearl = now;
-  playSound("pearl");
 }
 
 const loops = new Map<LoopName, { gain: GainNode; stop: () => void }>();
@@ -490,7 +389,13 @@ let musicWanted = false;
 
 function syncMusic() {
   if (!bgm) return;
-  if (on && musicWanted && !document.hidden && document.hasFocus()) {
+  if (
+    on &&
+    musicWanted &&
+    isActivated() &&
+    !document.hidden &&
+    document.hasFocus()
+  ) {
     bgm.play().catch(() => {});
   } else {
     bgm.pause();
@@ -529,13 +434,15 @@ function follow() {
 }
 if (typeof document !== "undefined") {
   const unlock = () => {
+    unlocked = true;
     if (on) {
       ensureCtx();
       if (musicWanted && bgm?.paused) syncMusic();
     }
   };
-  document.addEventListener("pointerdown", unlock, { passive: true });
-  document.addEventListener("keydown", unlock, { passive: true });
+  // on a touch screen only a finished tap (touchend / click) lets a page start sound, not the finger going down
+  for (const ev of ["pointerdown", "touchend", "click", "keydown"])
+    document.addEventListener(ev, unlock, { passive: true, capture: true });
   document.addEventListener("visibilitychange", follow);
   window.addEventListener("blur", follow);
   window.addEventListener("focus", follow);

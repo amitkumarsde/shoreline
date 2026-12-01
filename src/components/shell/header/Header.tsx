@@ -15,8 +15,8 @@ const CHAPTER_IDS = [
   "celebrations",
   "venue",
   "wishes",
-  "rsvp",
   "moments",
+  "rsvp",
   "contacts",
   "closing",
 ] as const;
@@ -37,8 +37,8 @@ export function Header() {
       { id: "celebrations", label: l.celebrations.eyebrow },
       { id: "venue", label: l.venue.eyebrow },
       { id: "wishes", label: l.wishes.eyebrow },
-      { id: "rsvp", label: l.rsvp.eyebrow },
       { id: "moments", label: l.moments.eyebrow },
+      { id: "rsvp", label: l.rsvp.eyebrow },
       { id: "contacts", label: l.contacts.eyebrow },
       { id: "closing", label: l.closing.eyebrow },
     ];

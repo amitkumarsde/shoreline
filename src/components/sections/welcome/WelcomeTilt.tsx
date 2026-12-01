@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { getScreen } from "@/lib/screen";
 
 /** Subtle pointer / device-tilt micro-parallax for Welcome's layered stationery. */
 export function WelcomeTilt() {
@@ -12,14 +13,29 @@ export function WelcomeTilt() {
     let raf = 0;
     let tx = 0;
     let ty = 0;
+    let shown = "";
+    // the phone tilts all the time: only follow it while Welcome is on screen (a write restyles the whole section)
+    let onScreen = true;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        onScreen = e.isIntersecting;
+      },
+      { root: getScreen() },
+    );
+    io.observe(el);
 
     const commit = () => {
       raf = 0;
-      el.style.setProperty("--tx", tx.toFixed(3));
-      el.style.setProperty("--ty", ty.toFixed(3));
+      const x = tx.toFixed(3);
+      const y = ty.toFixed(3);
+      if (`${x} ${y}` === shown) return;
+      shown = `${x} ${y}`;
+      el.style.setProperty("--tx", x);
+      el.style.setProperty("--ty", y);
     };
 
     const schedule = (nx: number, ny: number) => {
+      if (!onScreen) return;
       tx = Math.max(-1, Math.min(1, nx));
       ty = Math.max(-1, Math.min(1, ny));
       if (!raf) raf = requestAnimationFrame(commit);
@@ -45,6 +61,7 @@ export function WelcomeTilt() {
     window.addEventListener("deviceorientation", onOrient, { passive: true });
 
     return () => {
+      io.disconnect();
       cancelAnimationFrame(raf);
       el.removeEventListener("pointermove", onPointer);
       el.removeEventListener("pointerleave", onLeave);

@@ -2,6 +2,7 @@
 
 import { Check, Copy, Navigation } from "lucide-react";
 import { useState } from "react";
+import { copyText } from "@/lib/clipboard";
 import { mapsUrl } from "@/lib/links";
 import { playSound } from "@/lib/sound";
 
@@ -21,13 +22,9 @@ export function VenueActions({
 
   const copy = async () => {
     playSound("tap");
-    try {
-      await navigator.clipboard.writeText(address);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    } catch {
-      setCopied(false);
-    }
+    if (!(await copyText(address))) return;
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2200);
   };
 
   return (

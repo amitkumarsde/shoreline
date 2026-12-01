@@ -158,23 +158,24 @@ export function Opening({ guestName }: { guestName?: string }) {
         },
         0.1,
       );
-      // the guest's line is wiped in from the left, the name below it from the right
+      // text above and below the couple's names starts displaying at the same time (2.55s)
+      const textAt = 2.55;
       tl.fromTo(
         q(".op-for"),
         { opacity: 1, clipPath: "inset(0 100% 0 0)", x: -18 },
         { clipPath: "inset(0 0% 0 0)", x: 0, duration: 1, ease: "power3.out" },
-        0.35,
+        textAt,
       ).fromTo(
         q(".op-guest"),
         { opacity: 1, clipPath: "inset(0 0 0 100%)", x: 18 },
         { clipPath: "inset(0 0 0 0%)", x: 0, duration: 1, ease: "power3.out" },
-        0.5,
+        textAt,
       );
       tl.fromTo(
         q(".op-rule"),
         { opacity: 1, scaleX: 0 },
         { scaleX: 1, duration: 1, ease: "expo.out" },
-        0.7,
+        textAt,
       );
 
       // the bride's name is written from its first letter; the groom's from its last
@@ -212,7 +213,7 @@ export function Opening({ guestName }: { guestName?: string }) {
           duration: 1.4,
           ease: "power3.out",
         },
-        2.55,
+        textAt,
       )
         .fromTo(
           q(".op-heading"),
@@ -223,7 +224,7 @@ export function Opening({ guestName }: { guestName?: string }) {
             duration: 1.1,
             ease: "power3.out",
           },
-          2.9,
+          textAt,
         )
         .fromTo(
           q(".op-open"),
@@ -233,14 +234,14 @@ export function Opening({ guestName }: { guestName?: string }) {
             duration: 1,
             ease: "power3.inOut",
           },
-          3.3,
+          textAt,
         )
-        .add(() => setButtonShown(true), 4.3)
+        .add(() => setButtonShown(true), textAt + 1)
         .fromTo(
           q(".op-hint"),
           { opacity: 0 },
           { opacity: 1, duration: 1.2 },
-          3.8,
+          textAt,
         );
 
       // the initials follow the guest's finger very slightly: depth
@@ -377,28 +378,28 @@ export function Opening({ guestName }: { guestName?: string }) {
         { opacity: 1, scale: 1.5, duration: 1.1, ease: "power2.out" },
         0.3,
       )
-      // ... white border gate takes 4s from center to Welcome's inner arch, then Welcome's frame takes over
+      // ... gate takes 4s from center to border, fading to clear (0->1) then back to fade (1->0)
       .add(unfold, 1.2)
       .to(q(".op-bg"), { opacity: 0, duration: 2.5, ease: "power1.out" }, 1.2)
       .fromTo(
         q(".op-door"),
-        { width: "9%", height: "11%", opacity: 0 },
+        { width: "9%", height: "11%" },
         {
           width: "76%",
           height: "79%",
-          opacity: 1,
           duration: 4.0,
           ease: "power2.inOut",
         },
         1.2,
       )
-      .to(q(".op-glow"), { opacity: 0, duration: 1.5, ease: "power1.in" }, 2.5)
-      // gate has reached the border at 5.2s; lift it cleanly so Welcome's frame can appear
-      .to(
+      .fromTo(
         q(".op-door"),
-        { opacity: 0, duration: 0.4, ease: "power1.inOut" },
-        5.2,
-      );
+        { opacity: 0 },
+        { opacity: 1, duration: 2.0, ease: "power1.out" },
+        1.2,
+      )
+      .to(q(".op-door"), { opacity: 0, duration: 2.0, ease: "power1.in" }, 3.2)
+      .to(q(".op-glow"), { opacity: 0, duration: 1.5, ease: "power1.in" }, 2.5);
   };
 
   // once the Open button is displayed, open automatically after 5s if the guest has not clicked

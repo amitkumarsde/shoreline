@@ -1,15 +1,10 @@
 "use client";
 
-import {
-  ChevronRight,
-  Feather,
-  MessageSquareHeart,
-  Send,
-  X,
-} from "lucide-react";
+import { ChevronRight, Feather, MessageSquareHeart, Send } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CloseButton } from "@/components/ui/CloseButton";
+import { FitName } from "@/components/ui/FitName";
 import { ShellMark } from "@/components/ui/Ornament";
 import { getScreen } from "@/lib/screen";
 import { sessionRead, sessionWrite } from "@/lib/session";
@@ -22,9 +17,11 @@ type Labels = {
   send: string;
   empty: string;
   success: string;
+  dear: string;
+  invite: string;
 };
 
-const AUTO_MS = 6500;
+const AUTO_MS = 5000;
 const IDLE_MS = 10000;
 
 function WishCard({
@@ -50,9 +47,6 @@ function WishCard({
         <span className="ornate-bump" />
       </span>
       <ShellMark className="ornate-crest" />
-      <span className="wi-quote" aria-hidden="true">
-        "
-      </span>
       <blockquote ref={textRef} className="wi-text">
         {wish.message}
       </blockquote>
@@ -76,8 +70,6 @@ export function WishPearls(p: {
   wishes: Wish[];
   t: Labels;
   guestName: string;
-  phone: string;
-  couple: string;
 }) {
   const [list, setList] = useState<Item[]>(() =>
     p.wishes.map((w, i) => ({ ...w, id: i })),
@@ -127,7 +119,7 @@ export function WishPearls(p: {
       ([e]) => {
         visible.current = e.isIntersecting;
       },
-      { root: getScreen() },
+      { root: getScreen(), threshold: 0.5 },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -222,27 +214,25 @@ export function WishPearls(p: {
       {fullWish &&
         portalHost &&
         createPortal(
+          // biome-ignore lint/a11y/useKeyWithClickEvents: a tap outside closes it; Escape is handled for the whole window above
           <div
             className="wi-full"
             role="dialog"
             aria-modal="true"
             aria-label={`Wish from ${fullWish.name}`}
+            onClick={(e) => {
+              if (e.target !== e.currentTarget) return;
+              playSound("tap");
+              setFullWish(null);
+            }}
           >
+            <CloseButton
+              onClick={() => {
+                playSound("tap");
+                setFullWish(null);
+              }}
+            />
             <div className="wi-full-card">
-              <button
-                type="button"
-                className="wi-full-close"
-                aria-label="Close"
-                onClick={() => {
-                  playSound("tap");
-                  setFullWish(null);
-                }}
-              >
-                <X aria-hidden="true" />
-              </button>
-              <span className="wi-quote" aria-hidden="true">
-                "
-              </span>
               <p className="wi-full-text">{fullWish.message}</p>
               <p className="wi-full-name">{fullWish.name}</p>
             </div>
@@ -321,7 +311,21 @@ export function WishPearls(p: {
         <p className="wi-empty">{p.t.empty}</p>
       )}
 
+      <span className="e-rule wi-rule" aria-hidden="true">
+        <i />
+      </span>
+
       <div className="wi-write">
+        {p.guestName && (
+          <div className="wi-dear">
+            <FitName
+              as="p"
+              className="wi-dear-name"
+              text={`${p.t.dear}, ${p.guestName}`}
+            />
+            <p className="wi-invite">{p.t.invite}</p>
+          </div>
+        )}
         <form className="wi-form" onSubmit={submit}>
           <label className="wi-field field">
             <span className="sr-only">{p.t.messagePlaceholder}</span>

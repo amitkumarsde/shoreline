@@ -1,8 +1,8 @@
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
 import Image from "next/image";
-import cornerLeft from "@/assets/corner_flowers_left.webp";
-import roses from "@/assets/families_roses_left.webp";
+import cornerLeft from "@/assets/flowers_1.webp";
+import roses from "@/assets/flowers_2.webp";
 import { ShellMark } from "@/components/ui/Ornament";
 import { SeaBackdrop } from "@/components/ui/SeaBackdrop";
 import { SectionTitle } from "@/components/ui/SectionTitle";

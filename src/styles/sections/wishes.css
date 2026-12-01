@@ -77,13 +77,6 @@
   background: linear-gradient(135deg, #f0d98f, #b8924a);
   box-shadow: 0 0 0 2px #fff;
 }
-.wi-quote {
-  font-family: var(--font-pinyon), cursive;
-  font-size: 3rem;
-  line-height: 0.6;
-  height: 1.1rem;
-  color: var(--gold-deep);
-}
 .wi-text {
   margin: 0;
   font-family: var(--font-cormorant), Georgia, serif;
@@ -94,28 +87,37 @@
   color: var(--ink);
 }
 .wi-name {
-  font-family: var(--font-pinyon), cursive;
-  font-size: 1.7rem;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 600;
   line-height: 1.2;
-  color: #8f6b2e;
-  background: linear-gradient(170deg, #6a4a14 0%, #8f6b2e 50%, #6a4a14 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  padding-inline: 0.15em;
+  color: #1c3d72;
 }
 
 /* Leaving a wish */
+.wi-rule {
+  max-width: min(72cqw, 18rem);
+  margin-block: 0;
+}
 .wi-write {
   width: min(86cqw, 22rem);
   display: grid;
   justify-items: center;
+  gap: 0.35rem;
+}
+.wi-dear {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  color: #1d4566;
+  text-align: center;
 }
 .wi-form {
+  position: relative;
   width: 100%;
-  display: grid;
-  justify-items: center;
-  gap: 0.65rem;
+  display: block;
 }
 /* Two-line textarea, no scrollbar */
 .wi-field {
@@ -134,7 +136,7 @@
   pointer-events: none;
 }
 .wi-field textarea {
-  padding: 0.65rem 0.85rem 0.65rem 2.2rem;
+  padding: 0.65rem 2.75rem 0.65rem 2.2rem;
   border: 1.5px solid #c29b52;
   border-radius: 1rem;
   background: rgb(255 253 248 / 0.95);
@@ -178,10 +180,6 @@
   border-color: transparent;
   color: #fffaf0;
 }
-.wi-send-btn svg {
-  width: 0.95rem;
-  height: 0.95rem;
-}
 .wi-empty {
   margin: 0;
   max-width: 18rem;
@@ -196,6 +194,9 @@
   .wi-card {
     animation: wi-in 0.8s var(--ease-silk) both;
   }
+  .wi-send-btn svg {
+    animation: wi-send-nudge 3.6s var(--ease-silk) infinite;
+  }
 }
 @keyframes wi-in {
   from {
@@ -204,10 +205,22 @@
     translate: 0 0.7rem;
   }
 }
+@keyframes wi-send-nudge {
+  0%,
+  82%,
+  100% {
+    transform: rotate(0deg);
+  }
+  88% {
+    transform: rotate(-3deg);
+  }
+  94% {
+    transform: rotate(3deg);
+  }
+}
 
 /* ---------- Rebuilt: one screen, the shared sea backdrop and marble floor, the wish on the shared ornate card ---------- */
 .wishes {
-  --sea-top: var(--bg-family-end);
   height: 100cqh;
   min-height: 44rem;
   padding: var(--section-py) 0 calc(var(--floor-h) + 0.5rem);
@@ -269,9 +282,6 @@
 .wi-card .wi-name {
   font-size: 1.6rem;
 }
-.wi-card .wi-quote {
-  font-size: 2.4rem;
-}
 
 /* the name on one line and the wish on two, each ending in "…" when longer; the full wish opens on its own */
 .wi-card .wi-name {
@@ -287,22 +297,6 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-}
-.wi-more {
-  margin-top: 0.15rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--gold-deep);
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
-  text-decoration-color: rgb(184 146 74 / 0.55);
-  cursor: pointer;
 }
 /* the full wish, over the whole screen */
 .wi-full {
@@ -333,25 +327,6 @@
     inset 0 0 0 6px rgb(184 146 74 / 0.4);
   text-align: center;
 }
-.wi-full-close {
-  position: absolute;
-  top: 0.7rem;
-  right: 0.7rem;
-  display: grid;
-  place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
-  padding: 0;
-  border: 1px solid rgb(184 146 74 / 0.55);
-  border-radius: 50%;
-  background: #fffaf0;
-  color: var(--gold-deep);
-  cursor: pointer;
-}
-.wi-full-close svg {
-  width: 1rem;
-  height: 1rem;
-}
 .wi-full-text {
   margin: 0;
   font-family: var(--font-cormorant), Georgia, serif;
@@ -364,11 +339,12 @@
 .wi-full-name {
   margin: 0;
   max-width: 100%;
-  font-family: var(--font-pinyon), cursive;
-  font-size: 1.7rem;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 600;
   line-height: 1.2;
   overflow-wrap: anywhere;
-  color: var(--gold-deep);
+  color: #1c3d72;
 }
 .wi-all-btn {
   display: inline-flex;

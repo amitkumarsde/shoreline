@@ -10,7 +10,7 @@ import {
 } from "motion/react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import blossom from "@/assets/card_blossom_left.webp";
+import blossom from "@/assets/card_blossom.webp";
 import { FitName } from "@/components/ui/FitName";
 import { ShellMark } from "@/components/ui/Ornament";
 import { sessionRead, sessionRemove, sessionWrite } from "@/lib/session";
@@ -42,7 +42,6 @@ export function RsvpScroll(p: {
   deadline: string;
   guestName: string;
   maxGuests: number;
-  phone: string;
   couple: string;
 }) {
   const { t } = p;
@@ -199,7 +198,7 @@ export function RsvpScroll(p: {
                 </span>
                 <p className="r-pass-kicker">{p.couple}</p>
                 <p className="r-pass-msg">{t.success}</p>
-                <p className="r-pass-meta">{p.guestName}</p>
+                <FitName as="p" className="r-dear" text={p.guestName} />
                 <button
                   type="button"
                   className="r-wa"

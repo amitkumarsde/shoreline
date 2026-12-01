@@ -6,7 +6,7 @@ import moment3 from "@content/images/moment/3.webp";
 import moment4 from "@content/images/moment/4.webp";
 import moment5 from "@content/images/moment/5.webp";
 import moment6 from "@content/images/moment/6.webp";
-import { ChevronRight, Images } from "lucide-react";
+import { Images } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { getScreen } from "@/lib/screen";
@@ -120,7 +120,7 @@ export function MomentPlate({
 }
 
 const SLOTS = 4;
-const TURN_MS = 4200;
+const TURN_MS = 5000;
 // each print leans a little, like prints laid on a table
 const TILT = ["-5deg", "4deg", "4deg", "-4deg"];
 
@@ -237,7 +237,6 @@ export function MomentsGrid({ moments, t }: { moments: Moment[]; t: Labels }) {
         >
           <Images aria-hidden="true" />
           <span>{t.viewMore}</span>
-          <ChevronRight aria-hidden="true" />
         </button>
       </div>
       {open !== null && (

@@ -1,4 +1,5 @@
 import { Parallax } from "@/components/shell/effects/Parallax";
+import { SkyClouds } from "@/components/ui/SkyClouds";
 import { SkyTraffic } from "@/components/ui/SkyTraffic";
 
 // The view through the arch, built only in code: pale blue sky with soft clouds, a hazy horizon where it meets
@@ -10,6 +11,7 @@ export function WelcomeScene() {
       <span className="w-cloud w-cloud-a" />
       <span className="w-cloud w-cloud-b" />
       <span className="w-cloud w-cloud-c" />
+      <SkyClouds />
       <span className="w-water" />
       <span className="w-ripples w-ripples-a" />
       <span className="w-ripples w-ripples-b" />

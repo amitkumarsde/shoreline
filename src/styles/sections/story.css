@@ -18,77 +18,19 @@
   overflow-clip-margin: 16cqh;
 }
 
-.story:has(.is-scrolly) {
+/* set with .is-scrolly (StoryScroll.tsx); a class, not :has(), so phones before iOS 15.4 and Chrome 105 get it too */
+.story.has-scrolly {
   padding: 0;
-}
-.s-pearl {
-  position: absolute;
-  left: 50%;
-  top: 1.7rem;
-  width: 0.75rem;
-  height: 0.75rem;
-  translate: -50% 0;
-  border-radius: 50%;
-  box-shadow: 0 1px 3px rgb(120 96 60 / 0.4);
-  scale: 0.5;
-  opacity: 0.45;
-  transition:
-    scale 0.8s var(--ease-silk),
-    opacity 0.8s var(--ease-silk),
-    box-shadow 0.8s var(--ease-silk),
-    --pa 0.7s ease,
-    --pb 0.7s ease,
-    --pc 0.7s ease,
-    --pd 0.7s ease;
-}
-.s-pearl::before,
-.s-pearl::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: 50%;
-  border: 1px solid rgb(184 146 74 / 0.55);
-  opacity: 0;
 }
 
 /* (the old timeline card rules were here; the cards, dates, titles and words are styled with the memories below) */
-html:not(.js) .s-pearl {
-  scale: 1;
-  opacity: 1;
-}
 @media (prefers-reduced-motion: reduce) {
-  .s-card,
-  .s-pearl {
+  .s-card {
     transition: none;
   }
   .s-card {
     clip-path: none;
   }
-}
-
-/* Round buttons (also used by the Moments lightbox) */
-.s-arrow {
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  border: 1px solid rgb(184 146 74 / 0.55);
-  background: rgb(255 255 255 / 0.5);
-  color: var(--gold-deep);
-  cursor: pointer;
-}
-.s-arrow:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-.s-arrow svg {
-  width: var(--icon);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* ---------- The memories: one arch-shaped frame, photographs that open inside it ---------- */
@@ -385,7 +327,20 @@ html:not(.js) .s-pearl {
   line-height: 1.35;
   color: #1d4566;
 }
-.s-scroll:not(.is-scrolly) .fx-floor {
+.s-scroll:not(.is-scrolly) .fx-floor,
+.s-scroll:not(.is-scrolly) .s-nav {
   display: none;
+}
+.is-scrolly .s-nav {
+  position: absolute;
+  z-index: 10;
+  top: 50%;
+  translate: 0 -50%;
+}
+.is-scrolly .s-prev {
+  left: 0.55rem;
+}
+.is-scrolly .s-next {
+  right: 0.55rem;
 }
 /* .s-panel uses shared --floor-h from tokens.css */

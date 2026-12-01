@@ -2,6 +2,7 @@
 
 import { MessageCircle, Phone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { copyText } from "@/lib/clipboard";
 import { telUrl, whatsappUrl } from "@/lib/links";
 import { playSound } from "@/lib/sound";
 
@@ -31,11 +32,7 @@ export function ContactCard({
 
   const copyPhone = async () => {
     playSound("tap");
-    try {
-      await navigator.clipboard.writeText(c.phone);
-    } catch {
-      // Clipboard may be blocked in insecure contexts; still show feedback.
-    }
+    await copyText(c.phone); // the feedback shows even if copying was blocked
     setCopied(true);
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), 1800);

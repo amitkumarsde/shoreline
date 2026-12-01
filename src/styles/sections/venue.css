@@ -36,11 +36,6 @@
 html:not(.js) .v-map {
   clip-path: none;
 }
-@media (prefers-reduced-motion: reduce) {
-  .v-map {
-    clip-path: none;
-  }
-}
 .v-iframe {
   position: absolute;
   inset: -72px 0;
@@ -199,27 +194,8 @@ html:not(.js) .v-map {
   max-width: 100%;
   gap: 0.5rem;
 }
-.v-actions .e-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.25rem;
-  border: 0;
-  background: transparent;
-  color: var(--gold-deep);
-  cursor: pointer;
-  transition: transform 0.2s var(--ease-silk);
-}
-.v-actions .e-icon:active {
-  transform: scale(0.94);
-}
-.v-actions .e-icon svg {
-  width: 0.95rem;
-  height: 0.95rem;
-  stroke-width: 1.6;
-}
 
-/* Shared button style for venue action buttons */
+/* Shared button style */
 .e-btn {
   display: inline-flex;
   align-items: center;
@@ -372,7 +348,6 @@ html:not(.js) .v-map {
 
 /* ---------- Rebuilt: one screen, the shared sea backdrop and marble floor, the map on the shared ornate card ---------- */
 .venue {
-  --sea-top: var(--bg-family-end);
   isolation: isolate;
   height: 100cqh;
   min-height: 46rem;
@@ -432,10 +407,6 @@ html:not(.js) .v-card {
 }
 .v-card .v-travel-item {
   padding: 0.2rem 0.6rem 0.3rem;
-}
-.v-card .e-line {
-  max-width: 100%;
-  margin-top: 0.2rem;
 }
 @media (prefers-reduced-motion: reduce) {
   .v-card {

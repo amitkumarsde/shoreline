@@ -1,5 +1,5 @@
 import Image from "next/image";
-import blossom from "@/assets/card_blossom_left.webp";
+import blossom from "@/assets/card_blossom.webp";
 import { FitName } from "@/components/ui/FitName";
 import { ShellMark } from "@/components/ui/Ornament";
 

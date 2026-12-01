@@ -70,11 +70,6 @@ html.js.hud-on .fx-compass {
   stroke-width: 1.6;
   stroke-linecap: round;
 }
-.fx-sound.is-hint {
-  box-shadow:
-    0 0 0 3px rgb(184 146 74 / 0.35),
-    inset 0 0 0 1px rgb(184 146 74 / 0.6);
-}
 
 /* Gold foil ornaments */
 .gold-divider,
@@ -157,28 +152,6 @@ html.js.hud-on .fx-compass {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   padding-inline: 0.1em;
-}
-
-/* Clearly marked stand-ins where real images will go */
-.standin {
-  position: absolute;
-  font-family: var(--font-figtree), system-ui, sans-serif;
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgb(23 54 79 / 0.55);
-  background: rgb(255 255 255 / 0.55);
-  border: 1px dashed rgb(23 54 79 / 0.3);
-  border-radius: 999px;
-  padding: 0.2rem 0.6rem;
-  white-space: nowrap;
-}
-.standin-v {
-  writing-mode: vertical-rl;
-  padding: 0.6rem 0.2rem;
-  top: 50%;
-  translate: 0 -50%;
 }
 
 /* Reveal on scroll */
@@ -276,7 +249,7 @@ html.js.hud-on .fx-compass {
 }
 
 /* Every pearl in the card has one look: white by default, gold while it is on screen (or is the chosen one).
-   The four colours change smoothly. Pearls get .is-gold from the PearlWatcher, from the Story line, or from .is-on. */
+   The four colours change smoothly. Pearls get .is-gold from the Story line. */
 @property --pa {
   syntax: "<color>";
   inherits: true;
@@ -297,9 +270,7 @@ html.js.hud-on .fx-compass {
   inherits: true;
   initial-value: #cdbfa8;
 }
-.gold-pearl,
-.s-dot,
-.s-pearl {
+.s-dot {
   background: radial-gradient(
     circle at 35% 30%,
     var(--pa) 0 18%,
@@ -318,12 +289,6 @@ html.js.hud-on .fx-compass {
   --pb: #f2e0a8;
   --pc: #cda75a;
   --pd: #a8803d;
-}
-.gold-pearl {
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  box-shadow: 0 1px 2px rgb(120 96 60 / 0.35);
 }
 
 /* Each section starts with a soft blend from the colour above it, so there is no hard seam */
@@ -441,7 +406,7 @@ html:not(.js) .op {
   display: none;
 }
 
-/* Soft clouds in the shared cloud colour. Give each one --w and --h; they drift with c-drift-ltr / c-drift-rtl. */
+/* Soft clouds in the shared cloud colour. Give each one --w and --h; they drift with c-drift-rtl. */
 .fx-cloud {
   position: absolute;
   left: 0;
@@ -458,11 +423,6 @@ html:not(.js) .op {
   filter: blur(6px) drop-shadow(0 3px 6px rgb(165 202 228 / 0.25));
   pointer-events: none;
   transform: translateX(14cqw);
-}
-.fx-cloud-seam {
-  --cloud-rgb: 255 255 255;
-  z-index: 2;
-  filter: blur(7px) drop-shadow(0 3px 8px rgb(165 202 228 / 0.22));
 }
 .fx-cloud::before,
 .fx-cloud::after {
@@ -649,11 +609,6 @@ html.js.is-shut .fx-compass {
 }
 
 /* Refined gold-leaf hairline borders on lower section cards */
-.r-scroll {
-  box-shadow:
-    inset 0 0 0 1px rgb(184 146 74 / 0.28),
-    0 8px 24px -14px rgb(23 54 79 / 0.14);
-}
 @media (prefers-reduced-motion: reduce) {
   .fx-caustics {
     display: none;
@@ -875,18 +830,19 @@ html.is-dialog .fx-sky {
 .fx-top-clouds {
   position: absolute;
   inset: 0 0 auto 0;
-  height: 16cqh;
-  z-index: 0;
+  height: 30cqh;
+  z-index: 3;
   pointer-events: none;
   --cloud-rgb: 255 255 255;
 }
 .fx-top-cloud {
   background: radial-gradient(
     closest-side,
-    rgb(255 255 255 / 0.95),
-    rgb(255 255 255 / 0)
+    rgb(255 255 255 / 0.98) 0%,
+    rgb(255 255 255 / 0.82) 50%,
+    rgb(255 255 255 / 0) 100%
   );
-  filter: blur(11px);
+  filter: blur(7px) drop-shadow(0 4px 10px rgb(150 192 222 / 0.35));
 }
 @media (prefers-reduced-motion: reduce) {
   .fx-sky {
@@ -961,6 +917,13 @@ html.is-dialog .fx-sky {
   width: 1rem;
   height: 1rem;
   stroke-width: 1.8;
+}
+.fx-circle.is-transparent {
+  background: transparent;
+}
+.fx-circle:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 .fx-close {
   position: fixed;

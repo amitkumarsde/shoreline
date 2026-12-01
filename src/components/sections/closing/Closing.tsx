@@ -1,7 +1,7 @@
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
 import Image from "next/image";
-import decor from "@/assets/celebrations_left_decor.webp";
+import decor from "@/assets/flowers_lanterns.webp";
 import lanterns from "@/assets/lanterns.webp";
 import { FitName } from "@/components/ui/FitName";
 import { HeartsFlourish } from "@/components/ui/Ornament";

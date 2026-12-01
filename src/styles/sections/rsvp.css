@@ -105,22 +105,6 @@
   opacity: 0.7;
   cursor: default;
 }
-.r-line {
-  position: relative;
-  padding: 0.35rem 0 0.7rem;
-  border: 0;
-  background: none;
-  text-align: left;
-  font-family: var(--font-pinyon), cursive;
-  font-size: 1.55rem;
-  line-height: 1.2;
-  color: #1d4566;
-  cursor: pointer;
-  transition: opacity 0.6s var(--ease-silk);
-}
-.r-line:disabled {
-  cursor: default;
-}
 .r-hint {
   margin: 1.1rem 0 0;
   text-align: center;
@@ -165,12 +149,6 @@
   line-height: 1.4;
   color: var(--ink);
 }
-.r-pass-meta {
-  margin: 0.1rem 0 0.25rem;
-  font-family: var(--font-figtree), system-ui, sans-serif;
-  font-size: 0.8rem;
-  color: var(--ink-soft);
-}
 .r-wax {
   position: absolute;
   right: 1.1rem;
@@ -204,7 +182,6 @@
 
 /* ---------- Rebuilt: the shared sea backdrop and marble floor, the letter on the shared ornate card ---------- */
 .rsvp {
-  --sea-top: var(--bg-family-end);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -266,9 +243,6 @@
 }
 .r-scroll .r-dear {
   font-size: 1.6rem;
-}
-.r-scroll .r-line {
-  font-size: 1.3rem;
 }
 
 /* ---------- After the reply: a crystal bottle is thrown into the water behind and sinks ---------- */

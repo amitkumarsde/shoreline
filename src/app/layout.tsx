@@ -5,7 +5,6 @@ import type { Metadata, Viewport } from "next";
 import { Caustics } from "@/components/shell/background/Caustics";
 import { Paper } from "@/components/shell/background/Paper";
 import { IdleHud } from "@/components/shell/effects/IdleHud";
-import { PearlWatcher } from "@/components/shell/effects/PearlWatcher";
 import { Reveal } from "@/components/shell/effects/Reveal";
 import { SkyLife } from "@/components/shell/effects/SkyLife";
 import { SoundButton } from "@/components/shell/effects/SoundButton";
@@ -62,7 +61,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <SoundButton />
               <IdleHud />
               <Reveal />
-              <PearlWatcher />
             </div>
           </div>
         </div>

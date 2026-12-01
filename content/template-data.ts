@@ -71,6 +71,8 @@ export interface TemplateData {
       send: string;
       empty: string;
       success: string;
+      dear: string;
+      invite: string;
     };
     rsvp: Block & {
       dear: string;
@@ -191,6 +193,8 @@ export const templateData: TemplateData = {
       send: "Send your wish",
       empty: "The string is waiting. Be the first to leave a wish.",
       success: "Your wish is a pearl on the string. Thank you.",
+      dear: "Dear",
+      invite: "Send your love & blessings",
     },
     rsvp: {
       eyebrow: "Will you join us?",

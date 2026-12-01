@@ -17,8 +17,9 @@ export function IdleHud() {
       }
       root.classList.remove("hud-on");
     };
+    // runs on every scroll and move event: only touch the class when it changes
     const show = () => {
-      root.classList.add("hud-on");
+      if (!root.classList.contains("hud-on")) root.classList.add("hud-on");
       window.clearTimeout(timer);
       timer = window.setTimeout(hide, HIDE_AFTER);
     };

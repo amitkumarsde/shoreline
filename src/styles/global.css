@@ -8,20 +8,17 @@
 @import "./sections/celebrations.css";
 @import "./sections/venue.css";
 @import "./sections/wishes.css";
-@import "./sections/rsvp.css";
 @import "./sections/moments.css";
+@import "./sections/rsvp.css";
 @import "./sections/contacts.css";
 @import "./sections/closing.css";
 @import "./sections/opening.css";
 @import "./typography.css";
 
 @theme inline {
-  --color-ivory: var(--ivory);
   --color-ink: var(--ink);
-  --color-gold: var(--gold);
   --font-display: var(--font-cormorant), Georgia, serif;
   --font-body: var(--font-figtree), system-ui, sans-serif;
-  --font-script: var(--font-pinyon), cursive;
 }
 
 @layer base {
@@ -57,7 +54,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100vh;
+  /* without dvh (iOS before 15.4, Chrome before 108), 100vh is taller than the visible screen on a phone; 100% is not */
+  height: 100%;
   height: 100dvh;
   overflow: hidden;
   overflow: clip;
@@ -102,10 +100,10 @@ body {
   z-index: 1;
 }
 /* a section far from view pauses its endless animations (OffscreenPause.tsx); it resumes when it comes back */
-/* biome-ignore lint/complexity/noImportantStyles: must win over every section's own animation shorthand */
 .content > section.is-off *,
 .content > section.is-off *::before,
 .content > section.is-off *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: must win over every section's own animation shorthand */
   animation-play-state: paused !important;
 }
 

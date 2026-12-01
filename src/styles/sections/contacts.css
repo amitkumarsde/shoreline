@@ -1,6 +1,5 @@
 /* Contacts: one screen, the shared sea backdrop and marble floor, the people on the shared ornate card. */
 .contacts {
-  --sea-top: var(--bg-family-end);
   position: relative;
   isolation: isolate;
   height: 100cqh;

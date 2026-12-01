@@ -1,16 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Hint } from "@/components/ui/Hint";
+import { getScreen } from "@/lib/screen";
 import { playSound } from "@/lib/sound";
 import { EventDetails, type EventInfo } from "./EventDetails";
 
 type Labels = { dress: string; addToCalendar: string; moreHint: string };
 
+const channels = (hex: string) =>
+  [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+
 /** The most colourful of an event’s dress colours, so a white or cream first swatch does not make the glow vanish. */
 function tint(swatches: string[]) {
   const chroma = (hex: string) => {
-    const v = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+    const v = channels(hex);
     return Math.max(...v) - Math.min(...v);
   };
   return swatches.reduce(
@@ -18,6 +23,9 @@ function tint(swatches: string[]) {
     swatches[0],
   );
 }
+
+/** The colour at 34% strength: the same as color-mix(in srgb, c 34%, transparent), which older phones do not know. */
+const glow = (hex: string) => `rgb(${channels(hex).join(" ")} / 0.34)`;
 
 // One celebration at a time, swiped sideways. Behind it, a soft glow in that celebration's own colour fades from one
 // celebration to the next as you swipe. At the bottom a pearl slides along a straight line, with a dot for each event
@@ -36,6 +44,9 @@ export function EventsCarousel({
   const track = useRef<HTMLUListElement>(null);
   const glows = useRef<(HTMLSpanElement | null)[]>([]);
   const slides = useRef<(HTMLLIElement | null)[]>([]);
+  const visible = useRef(false);
+  const touched = useRef(0);
+  const activeRef = useRef(0);
   const [active, setActive] = useState(0);
   const [moved, setMoved] = useState(false);
   const shown = useRef(true);
@@ -56,10 +67,12 @@ export function EventsCarousel({
       slides.current.forEach((s, i) => {
         if (!s) return;
         const dist = Math.min(1, Math.abs(at - i));
-        s.style.transform = `scale(${(1 - dist * 0.06).toFixed(4)})`;
+        s.style.transform = `scale(${(1 - dist * 0.08).toFixed(4)})`;
         s.style.opacity = String((1 - dist * 0.25).toFixed(4));
       });
-      setActive(Math.round(at));
+      const idx = Math.round(at);
+      activeRef.current = idx;
+      setActive(idx);
       if (el.scrollLeft > 12) setMoved(true); // the guest has swiped: the helper has done its job
     };
     const onScroll = () => {
@@ -86,9 +99,43 @@ export function EventsCarousel({
     playSound("slide");
   }, [active, n]);
 
-  const go = (i: number) => {
+  const touch = () => {
+    touched.current = Date.now();
+  };
+
+  useEffect(() => {
     const el = track.current;
-    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible.current = e.isIntersecting;
+      },
+      { root: getScreen(), threshold: 0.5 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const scrollToSlide = useCallback((i: number) => {
+    const el = track.current;
+    const slide = slides.current[i];
+    if (!el || !slide) return;
+    const left = slide.offsetLeft - (el.clientWidth - slide.offsetWidth) / 2;
+    el.scrollTo({ left, behavior: "smooth" });
+  }, []);
+
+  useEffect(() => {
+    if (n < 2) return;
+    const id = setInterval(() => {
+      if (!visible.current || Date.now() - touched.current < 8000) return;
+      scrollToSlide((activeRef.current + 1) % n);
+    }, 8000);
+    return () => clearInterval(id);
+  }, [n, scrollToSlide]);
+
+  const go = (i: number) => {
+    touch();
+    scrollToSlide(i);
   };
 
   return (
@@ -102,7 +149,7 @@ export function EventsCarousel({
             }}
             className="e-glow"
             style={{
-              background: `radial-gradient(closest-side, color-mix(in srgb, ${tint(e.dress.swatches)} 34%, transparent), transparent)`,
+              background: `radial-gradient(closest-side, ${glow(tint(e.dress.swatches))}, transparent)`,
               opacity: i === 0 ? 1 : 0,
             }}
           />
@@ -114,6 +161,9 @@ export function EventsCarousel({
         // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard
         tabIndex={0}
         aria-label="Wedding celebrations"
+        onPointerDown={touch}
+        onTouchStart={touch}
+        onWheel={touch}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") {
             e.preventDefault();
@@ -137,11 +187,31 @@ export function EventsCarousel({
         ))}
       </ul>
       {n > 1 && (
-        <Hint
-          text={t.moreHint}
-          kind="swipe"
-          className={moved ? "is-off" : ""}
-        />
+        <>
+          <button
+            type="button"
+            className="fx-circle is-transparent e-nav e-prev"
+            disabled={active === 0}
+            aria-label="Previous celebration"
+            onClick={() => go(Math.max(0, active - 1))}
+          >
+            <ChevronLeft aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="fx-circle is-transparent e-nav e-next"
+            disabled={active === n - 1}
+            aria-label="Next celebration"
+            onClick={() => go(Math.min(n - 1, active + 1))}
+          >
+            <ChevronRight aria-hidden="true" />
+          </button>
+          <Hint
+            text={t.moreHint}
+            kind="swipe"
+            className={moved ? "is-off" : ""}
+          />
+        </>
       )}
     </>
   );

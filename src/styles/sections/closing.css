@@ -1,6 +1,5 @@
 /* Closing: the sign-off on the shared ornate card, over the shared sea and marble floor; one flower spray, bottom-left. */
 .closing {
-  --sea-top: var(--bg-family-end);
   position: relative;
   isolation: isolate;
   height: 100cqh;
@@ -107,11 +106,12 @@ html:not(.js) .cl-card {
 .cl-guest {
   margin: 0;
   max-width: 100%;
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-size: 1.1rem;
-  font-weight: 600;
+  font-family: var(--font-pinyon), cursive;
+  font-size: 1.9rem;
+  font-weight: 400;
+  line-height: 1.2;
   overflow-wrap: anywhere;
-  color: #1c3d72;
+  color: #1d4566;
 }
 .cl-flourish {
   position: relative;

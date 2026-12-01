@@ -1,8 +1,8 @@
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
 import Image from "next/image";
-import cornerLeft from "@/assets/corner_flowers_left.webp";
-import shellFlowers from "@/assets/left_shell_flowers.webp";
+import cornerLeft from "@/assets/flowers_1.webp";
+import shellFlowers from "@/assets/flowers_3.webp";
 import { SeaBackdrop } from "@/components/ui/SeaBackdrop";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { WishPearls } from "./WishPearls";
@@ -11,7 +11,7 @@ import { WishPearls } from "./WishPearls";
 // leaves a wish of your own. Sea behind, marble floor, shell flowers on the left and blossoms on the right.
 export function Wishes({ guestName }: { guestName: string }) {
   const t = templateData.labels.wishes;
-  const { bride, groom, wishes, wedding } = userData;
+  const { wishes } = userData;
   return (
     <section id="wishes" className="wishes" aria-labelledby="wishes-title">
       <SeaBackdrop />
@@ -29,13 +29,7 @@ export function Wishes({ guestName }: { guestName: string }) {
       />
       <SectionTitle id="wishes-title" eyebrow={t.eyebrow} title={t.title} />
       <div className="wi-wrap" data-reveal>
-        <WishPearls
-          wishes={wishes}
-          t={t}
-          guestName={guestName}
-          phone={wedding.supportContact.whatsapp}
-          couple={`${bride.firstName} & ${groom.firstName}`}
-        />
+        <WishPearls wishes={wishes} t={t} guestName={guestName} />
       </div>
     </section>
   );

@@ -457,15 +457,6 @@ export function Hourglass({
             <circle cx="548" cy="1024" r="8" fill="url(#hg-pearl)" />
             <circle cx="545" cy="1021" r="2" fill="#fff" />
           </g>
-          <ellipse
-            className="c-splash"
-            cx="424"
-            cy={b - 52}
-            rx="30"
-            ry="7"
-            fill="#fff8e4"
-            opacity=".7"
-          />
           <rect
             x="200"
             y="660"

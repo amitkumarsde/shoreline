@@ -1,17 +1,11 @@
 /* Shoreline design tokens: the one source for colours, easing and durations. */
 :root {
-  --sky: #dcecf4;
-  --pearl: #f7f3ec;
   --ivory: #fbf7f0;
-  --sand: #efe4d2;
-  --sea: #5fb3c9;
-  --lagoon: #8fd0db;
   --ink: #17364f;
   --ink-soft: #4d6477;
   --gold: #b8924a;
   --gold-light: #e7cf96;
   --gold-deep: #8f6b2e;
-  --leaf: #7f9a73;
 
   /* One quiet colour per section, all from the beach; each blends softly into the next */
   --bg-welcome-end: #e3eef5;
@@ -20,14 +14,11 @@
   --bg-story: #78afd6;
   --bg-family: #cfe5f4;
   --bg-family-end: #e9e5df;
-  --bg-countdown: #ffffff;
-  --bg-celebrations: #e3f0ee;
   --bg-venue: #edf3f6;
   --bg-wishes: #dce9f1;
   --bg-rsvp: #f8f1e6;
   --bg-moments: #fdfcfa;
   --bg-contacts: #edf3f6;
-  --bg-closing: #1f4a6b;
 
   /* Fixed vertical spacing (top & bottom) shared across sections */
   --section-py: 2.4rem;
@@ -37,5 +28,4 @@
   --icon: 1.1rem;
 
   --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-swell: cubic-bezier(0.45, 0, 0.25, 1);
 }

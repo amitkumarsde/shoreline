@@ -10,9 +10,6 @@
 .e-scroll {
   position: relative;
 }
-.e-scroll.is-scrolly {
-  height: calc(100cqh + (var(--n, 1) - 1) * 55cqh);
-}
 .e-panel {
   position: relative;
   height: 100cqh;
@@ -26,14 +23,6 @@
   gap: 0.4rem;
   overflow: hidden;
   overflow: clip;
-}
-.e-scroll.is-scrolly .e-panel {
-  position: sticky;
-  top: 0;
-}
-
-.celebrations {
-  --sea-top: var(--bg-family-end);
 }
 /* celebrations uses shared --floor-h from tokens.css */
 .e-lanterns {
@@ -73,62 +62,53 @@
   width: 160%;
   height: 64%;
 }
-.e-track,
-.e-line {
+.e-track {
   position: relative;
   z-index: 1;
 }
 
-/* The straight line at the bottom: a pearl slides along it, left to right, as the celebrations are swiped; a dot marks each one */
-.e-line {
-  --p: 0;
-  position: relative;
-  width: 100%;
-  max-width: 21rem;
-  height: 1.8rem;
-  margin-top: 0.6rem;
-}
-.e-line svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.e-line path {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-  opacity: 0.8;
-}
-
-/* One celebration at a time, swiped sideways */
+/* One celebration at a time, swiped sideways; adjacent cards peek softly at the left/right edges */
 .e-track {
-  width: 100%;
+  width: calc(100% + 2.5rem);
   min-width: 0;
-  max-width: 100%;
-  margin: 0;
-  padding: 0;
+  max-width: none;
+  margin: 0 -1.25rem;
+  padding: 0 calc(50% + 1.25rem - min(39cqw, 10rem));
+  box-sizing: border-box;
   list-style: none;
   display: flex;
+  gap: 0.65rem;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 5%,
+    #000 95%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 5%,
+    #000 95%,
+    transparent 100%
+  );
 }
 .e-track::-webkit-scrollbar {
   display: none;
 }
 .e-item {
-  flex: 0 0 100%;
+  flex: 0 0 min(78cqw, 20rem);
   min-width: 0;
   box-sizing: border-box;
   display: grid;
   justify-items: center;
   /* room above and below for the card's crown and seal, which stick out */
-  padding: 2.4rem 0.75rem 1.1rem;
+  padding: 2.4rem 0 1.1rem;
   scroll-snap-align: center;
   scroll-snap-stop: always;
 }
@@ -138,7 +118,7 @@
   position: relative;
   isolation: isolate;
   box-sizing: border-box;
-  width: min(76cqw, 19.5rem);
+  width: 100%;
   padding: 1.9rem 1.3rem 1.8rem;
   display: grid;
   justify-items: center;
@@ -306,4 +286,16 @@
 }
 .e-track {
   align-self: center;
+}
+.e-nav {
+  position: absolute;
+  z-index: 4;
+  top: 40%;
+  translate: 0 -50%;
+}
+.e-prev {
+  left: 0.55rem;
+}
+.e-next {
+  right: 0.55rem;
 }

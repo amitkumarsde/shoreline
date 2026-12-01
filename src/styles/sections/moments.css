@@ -91,7 +91,6 @@
 
 /* ---------- Rebuilt: one screen over the shared sea backdrop and marble floor ---------- */
 .moments {
-  --sea-top: var(--bg-family-end);
   isolation: isolate;
   height: 100cqh;
   min-height: 42rem;

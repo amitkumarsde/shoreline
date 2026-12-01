@@ -1,7 +1,8 @@
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
+import { RotateCw } from "lucide-react";
 import Image from "next/image";
-import roses from "@/assets/families_roses_left.webp";
+import roses from "@/assets/flowers_2.webp";
 import { Hint } from "@/components/ui/Hint";
 import { SeaBackdrop } from "@/components/ui/SeaBackdrop";
 import { SectionTitle } from "@/components/ui/SectionTitle";
@@ -14,7 +15,7 @@ export function Family() {
   const t = templateData.labels.family;
   return (
     <section id="family" className="family" aria-labelledby="family-title">
-      <FamilyScroll>
+      <FamilyScroll brideLabel={t.bride} groomLabel={t.groom}>
         <div className="f-panel">
           <SeaBackdrop />
           <Image
@@ -62,6 +63,15 @@ export function Family() {
                   />
                 </div>
               </div>
+              <button
+                type="button"
+                className="f-turn-btn"
+                aria-pressed="false"
+                aria-label="Turn card between bride and groom family"
+              >
+                <RotateCw aria-hidden="true" />
+                <span>{t.groom}</span>
+              </button>
             </div>
           </div>
           <Hint text={t.turnHint} kind="turn" />

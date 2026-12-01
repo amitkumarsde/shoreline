@@ -5,17 +5,19 @@ import letters from "@content/images/story/2-letters.webp";
 import stars from "@content/images/story/3-stars.webp";
 import forever from "@content/images/story/4-forever.webp";
 import { useGSAP } from "@gsap/react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
-import { useRef } from "react";
-import cornerLeft from "@/assets/corner_flowers_left.webp";
+import { useEffect, useRef, useState } from "react";
 import flowerFrame1 from "@/assets/flower_frame_1.webp";
 import flowerFrame2 from "@/assets/flower_frame_2.webp";
+import cornerLeft from "@/assets/flowers_1.webp";
 import { Hint } from "@/components/ui/Hint";
 import { MarbleFloor } from "@/components/ui/MarbleFloor";
 import { HeartDivider } from "@/components/ui/Ornament";
 import { SeaBackdrop } from "@/components/ui/SeaBackdrop";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { motion, reduced } from "@/lib/motion";
+import { getScreen } from "@/lib/screen";
 import { playSound } from "@/lib/sound";
 
 type Chapter = { when: string; title: string; text: string };
@@ -49,6 +51,9 @@ export function StoryScroll({
   const root = useRef<HTMLDivElement>(null);
   const n = chapters.length;
   const at = useRef(0);
+  const visible = useRef(false);
+  const touched = useRef(0);
+  const [active, setActive] = useState(0);
   const goTo = useRef<(i: number) => void>(() => {});
 
   useGSAP(
@@ -61,6 +66,7 @@ export function StoryScroll({
       const part = (ch: HTMLElement, sel: string) =>
         ch.querySelector(sel) as HTMLElement;
       el.classList.add("is-scrolly");
+      el.closest(".story")?.classList.add("has-scrolly");
 
       // resting state: the first memory is on screen, the others wait behind it
       chs.forEach((ch, i) => {
@@ -139,6 +145,7 @@ export function StoryScroll({
         const to = Math.max(0, Math.min(n - 1, i));
         if (to === at.current) return;
         at.current = to;
+        setActive(to);
         el.classList.add("has-moved"); // the helper has done its job
         for (const [k, d] of dots.entries()) {
           d.classList.toggle("is-gold", k <= to);
@@ -164,6 +171,7 @@ export function StoryScroll({
         if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 4)
           return;
         e.preventDefault();
+        touched.current = Date.now();
         step(e.deltaX > 0 ? 1 : -1);
       };
       let x0 = 0;
@@ -173,6 +181,7 @@ export function StoryScroll({
         x0 = e.clientX;
         y0 = e.clientY;
         live = true;
+        touched.current = Date.now();
       };
       const onMove = (e: PointerEvent) => {
         if (!live) return;
@@ -201,8 +210,35 @@ export function StoryScroll({
     { scope: root, dependencies: [n] },
   );
 
-  // A tap on a pearl goes to that memory.
-  const jumpTo = (i: number) => goTo.current(i);
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const target = el.querySelector(".s-panel") ?? el;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible.current = e.isIntersecting;
+      },
+      { root: getScreen(), threshold: 0.5 },
+    );
+    io.observe(target);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (n < 2) return;
+    const id = setInterval(() => {
+      if (!visible.current || reduced() || Date.now() - touched.current < 8000)
+        return;
+      goTo.current((at.current + 1) % n);
+    }, 5000);
+    return () => clearInterval(id);
+  }, [n]);
+
+  // A tap on a pearl or arrow goes to that memory.
+  const jumpTo = (i: number) => {
+    touched.current = Date.now();
+    goTo.current(i);
+  };
 
   return (
     <div ref={root} className="s-scroll" style={{ ["--n" as string]: n }}>
@@ -287,6 +323,28 @@ export function StoryScroll({
           </div>
           <HeartDivider className="s-fixed s-fixed-heart" />
         </div>
+        {n > 1 && (
+          <>
+            <button
+              type="button"
+              className="fx-circle is-transparent s-nav s-prev"
+              disabled={active === 0}
+              aria-label="Previous memory"
+              onClick={() => jumpTo(active - 1)}
+            >
+              <ChevronLeft aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="fx-circle is-transparent s-nav s-next"
+              disabled={active === n - 1}
+              aria-label="Next memory"
+              onClick={() => jumpTo(active + 1)}
+            >
+              <ChevronRight aria-hidden="true" />
+            </button>
+          </>
+        )}
         <Hint text={hint} kind="swipe" />
       </div>
     </div>

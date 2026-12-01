@@ -20,8 +20,8 @@ The guest moves through these in order:
 | 5 | **Celebrations** | Every event (such as mehendi, haldi, sangeet, wedding) with date, time, venue and dress code. Each guest sees only the events they are invited to. |
 | 6 | **Venue** | Where it all happens, how to get there, and parking and travel tips. |
 | 7 | **Wishes** | Blessings and messages from guests. |
-| 8 | **RSVP** | The guest replies: attending or not, which events, and how many people. |
-| 9 | **Moments** | A gallery of the couple's photos, with a full-screen viewer. |
+| 8 | **Moments** | A gallery of the couple's photos, with a full-screen viewer. |
+| 9 | **RSVP** | The guest replies: attending or not, which events, and how many people. |
 | 10 | **Contacts** | Who to call or WhatsApp for help: family on both sides and a guest coordinator. |
 | 11 | **Closing** | A thank-you and sign-off, with share and back-to-top. |
 

@@ -1,7 +1,7 @@
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
 import Image from "next/image";
-import closingLeftDecor from "@/assets/closing_left_decor.webp";
+import closingLeftDecor from "@/assets/flowers_4.webp";
 import { SeaBackdrop } from "@/components/ui/SeaBackdrop";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { MomentsGrid } from "./MomentsGrid";
