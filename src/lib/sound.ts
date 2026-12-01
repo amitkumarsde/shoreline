@@ -6,6 +6,7 @@ export type SoundName =
   | "tap"
   | "pen"
   | "page"
+  | "door"
   | "whoosh"
   | "thread"
   | "turn"
@@ -24,14 +25,49 @@ export type LoopName = "sand";
 const KEY = "shoreline-sound";
 const listeners = new Set<(on: boolean) => void>();
 let ctx: AudioContext | null = null;
-let on = false;
+let sfxOut: AudioNode | null = null;
+let on = true;
 
-/** Restores the guest's last choice (sound still needs a tap before it can play). */
+/** Restores the guest's last choice (defaults to sound on unless explicitly muted). */
 export function readSoundChoice() {
   try {
-    return localStorage.getItem(KEY) === "on";
+    return localStorage.getItem(KEY) !== "off";
   } catch {
-    return false;
+    return true;
+  }
+}
+
+function ensureCtx() {
+  if (!ctx) {
+    try {
+      const Ctx =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
+      if (Ctx) {
+        ctx = new Ctx();
+        const boost = ctx.createGain();
+        boost.gain.value = 1.6;
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -24;
+        comp.knee.value = 12;
+        comp.ratio.value = 4;
+        comp.attack.value = 0.005;
+        comp.release.value = 0.15;
+        boost.connect(comp).connect(ctx.destination);
+        sfxOut = boost;
+      }
+    } catch {}
+  }
+  if (ctx?.state === "suspended") {
+    ctx
+      .resume()
+      .then(() => {
+        if (on) {
+          for (const name of wanted) begin(name);
+        }
+      })
+      .catch(() => {});
   }
 }
 
@@ -40,16 +76,7 @@ export function setSound(next: boolean) {
   try {
     localStorage.setItem(KEY, next ? "on" : "off");
   } catch {}
-  if (next && !ctx) {
-    try {
-      const Ctx =
-        window.AudioContext ??
-        (window as unknown as { webkitAudioContext?: typeof AudioContext })
-          .webkitAudioContext;
-      if (Ctx) ctx = new Ctx();
-    } catch {}
-  }
-  if (next && ctx?.state === "suspended") ctx.resume().catch(() => {});
+  if (next) ensureCtx();
   for (const fn of listeners) fn(on);
 }
 
@@ -84,7 +111,7 @@ function envelope(
   g.gain.setValueAtTime(0, start);
   g.gain.linearRampToValueAtTime(peak, start + attack);
   g.gain.exponentialRampToValueAtTime(0.0001, start + attack + release);
-  g.connect(c.destination);
+  g.connect(sfxOut ?? c.destination);
   return g;
 }
 
@@ -159,6 +186,23 @@ const play: Record<SoundName, (c: AudioContext, t: number) => void> = {
     n.connect(f).connect(envelope(c, t, 0.09, 0.08, 0.5));
     n.start(t);
   },
+  // Welcome: the white double doors parting smoothly
+  door: (c, t) => {
+    const latch = c.createOscillator();
+    latch.type = "sine";
+    latch.frequency.setValueAtTime(880, t);
+    latch.frequency.exponentialRampToValueAtTime(520, t + 0.09);
+    latch.connect(envelope(c, t, 0.07, 0.004, 0.12));
+    latch.start(t);
+    latch.stop(t + 0.16);
+    const glide = noise(c, 1.2);
+    const f = filtered(c, "bandpass", 500, 0.9);
+    f.frequency.setValueAtTime(500, t + 0.04);
+    f.frequency.exponentialRampToValueAtTime(1800, t + 0.55);
+    f.frequency.exponentialRampToValueAtTime(700, t + 1.15);
+    glide.connect(f).connect(envelope(c, t + 0.04, 0.13, 0.15, 0.95));
+    glide.start(t + 0.04);
+  },
   thread: (c, t) => {
     const n = noise(c, 0.9);
     const f = filtered(c, "bandpass", 1800, 1.2);
@@ -172,19 +216,22 @@ const play: Record<SoundName, (c: AudioContext, t: number) => void> = {
     bell.start(t + 0.75);
     bell.stop(t + 2);
   },
+  // Family & Moments: a card or print turning over
   turn: (c, t) => {
-    const knock = c.createOscillator();
-    knock.type = "sine";
-    knock.frequency.setValueAtTime(180, t);
-    knock.frequency.exponentialRampToValueAtTime(90, t + 0.12);
-    knock.connect(envelope(c, t, 0.16, 0.004, 0.18));
-    knock.start(t);
-    knock.stop(t + 0.25);
-    const rush = noise(c, 0.6);
-    rush
-      .connect(filtered(c, "bandpass", 3200, 0.8))
-      .connect(envelope(c, t + 0.08, 0.012, 0.05, 0.4));
-    rush.start(t + 0.08);
+    const n = noise(c, 0.34);
+    const f = filtered(c, "bandpass", 600, 1.0);
+    f.frequency.setValueAtTime(600, t);
+    f.frequency.exponentialRampToValueAtTime(2100, t + 0.16);
+    f.frequency.exponentialRampToValueAtTime(800, t + 0.32);
+    n.connect(f).connect(envelope(c, t, 0.14, 0.04, 0.25));
+    n.start(t);
+    const settle = c.createOscillator();
+    settle.type = "sine";
+    settle.frequency.setValueAtTime(420, t + 0.2);
+    settle.frequency.exponentialRampToValueAtTime(220, t + 0.28);
+    settle.connect(envelope(c, t + 0.2, 0.08, 0.004, 0.1));
+    settle.start(t + 0.2);
+    settle.stop(t + 0.34);
   },
   shell: (c, t) => {
     const n = noise(c, 0.05);
@@ -337,7 +384,9 @@ const play: Record<SoundName, (c: AudioContext, t: number) => void> = {
 
 /** Plays a sound if the guest has sound on. Never throws or delays the action. */
 export function playSound(name: SoundName) {
-  if (!on || !ctx || document.hidden || !document.hasFocus()) return;
+  if (!on || document.hidden || !document.hasFocus()) return;
+  ensureCtx();
+  if (!ctx) return;
   try {
     play[name](ctx, ctx.currentTime + 0.01);
   } catch {}
@@ -352,38 +401,76 @@ export function playPearl() {
   playSound("pearl");
 }
 
-const loops = new Map<
-  LoopName,
-  { src: AudioBufferSourceNode; gain: GainNode; trickle: OscillatorNode }
->();
+const loops = new Map<LoopName, { gain: GainNode; stop: () => void }>();
 const wanted = new Set<LoopName>();
+
+// Falling sand: a long, steady bed of very fine hiss (long enough that its repeat cannot be heard, and with no
+// pulsing), and on top of it tiny grains landing at random moments, each a little different.
+function sand(c: AudioContext) {
+  const out = c.createGain();
+  out.gain.setValueAtTime(0, c.currentTime);
+  out.gain.linearRampToValueAtTime(1, c.currentTime + 0.8);
+  out.connect(c.destination);
+
+  const bed = noise(c, 9);
+  bed.loop = true;
+  const bedGain = c.createGain();
+  bedGain.gain.value = 0.0055;
+  bed
+    .connect(filtered(c, "bandpass", 4200, 0.45))
+    .connect(filtered(c, "lowpass", 7000, 0.5))
+    .connect(bedGain)
+    .connect(out);
+  bed.start();
+
+  const grain = noise(c, 3);
+  const buffer = grain.buffer as AudioBuffer;
+  const tick = () => {
+    if (c.state !== "running") return; // tab hidden: nothing is queued up for later
+    // schedule the grains of the next ~120 ms
+    const now = c.currentTime;
+    for (let i = 0; i < 2 + Math.floor(Math.random() * 4); i++) {
+      const at = now + Math.random() * 0.12;
+      const src = c.createBufferSource();
+      src.buffer = buffer;
+      const g = c.createGain();
+      const peak = 0.004 + Math.random() * 0.014;
+      g.gain.setValueAtTime(0, at);
+      g.gain.linearRampToValueAtTime(peak, at + 0.002);
+      g.gain.exponentialRampToValueAtTime(
+        0.0001,
+        at + 0.012 + Math.random() * 0.02,
+      );
+      src
+        .connect(filtered(c, "bandpass", 2200 + Math.random() * 4200, 1.2))
+        .connect(g)
+        .connect(out);
+      src.start(at, Math.random() * 2.5, 0.05);
+    }
+  };
+  const timer = window.setInterval(tick, 110);
+  tick();
+
+  return {
+    gain: out,
+    stop: () => {
+      window.clearInterval(timer);
+      out.gain.cancelScheduledValues(c.currentTime);
+      out.gain.linearRampToValueAtTime(0, c.currentTime + 0.4);
+      bed.stop(c.currentTime + 0.45);
+    },
+  };
+}
 
 function begin(name: LoopName) {
   if (!ctx || loops.has(name)) return;
-  const src = noise(ctx, 2);
-  src.loop = true;
-  const gain = ctx.createGain();
-  gain.gain.setValueAtTime(0, ctx.currentTime);
-  gain.gain.linearRampToValueAtTime(0.012, ctx.currentTime + 0.8);
-  // falling sand: a soft hiss of fine grains, with a slow, uneven trickle in its loudness
-  const hiss = filtered(ctx, "bandpass", 5200, 0.6);
-  const trickle = ctx.createOscillator();
-  const depth = ctx.createGain();
-  trickle.frequency.value = 7;
-  depth.gain.value = 0.004;
-  trickle.connect(depth).connect(gain.gain);
-  trickle.start();
-  src.connect(hiss).connect(gain).connect(ctx.destination);
-  src.start();
-  loops.set(name, { src, gain, trickle });
+  loops.set(name, sand(ctx));
 }
 
 function end(name: LoopName) {
   const loop = loops.get(name);
   if (!loop || !ctx) return;
-  loop.gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.4);
-  loop.src.stop(ctx.currentTime + 0.45);
-  loop.trickle.stop(ctx.currentTime + 0.45);
+  loop.stop();
   loops.delete(name);
 }
 
@@ -398,21 +485,57 @@ export function stopLoop(name: LoopName) {
   end(name);
 }
 
+let bgm: HTMLAudioElement | null = null;
+let musicWanted = false;
+
+function syncMusic() {
+  if (!bgm) return;
+  if (on && musicWanted && !document.hidden && document.hasFocus()) {
+    bgm.play().catch(() => {});
+  } else {
+    bgm.pause();
+  }
+}
+
+/** Starts the continuous background music (looped) and keeps it in sync with the sound toggle. */
+export function startMusic(url: string) {
+  musicWanted = true;
+  if (typeof Audio === "undefined") return;
+  if (!bgm) {
+    bgm = new Audio(url);
+    bgm.loop = true;
+    bgm.volume = 0.25;
+    bgm.preload = "auto";
+  }
+  syncMusic();
+}
+
 onSoundChange((isOn) => {
   for (const name of wanted) {
     if (isOn) begin(name);
     else end(name);
   }
+  syncMusic();
 });
 
 /** Silence everything while the guest is on another tab or window; pick up again when they return. */
 function follow() {
-  if (!ctx) return;
-  if (on && !document.hidden && document.hasFocus())
-    ctx.resume().catch(() => {});
-  else ctx.suspend().catch(() => {});
+  if (ctx) {
+    if (on && !document.hidden && document.hasFocus())
+      ctx.resume().catch(() => {});
+    else ctx.suspend().catch(() => {});
+  }
+  syncMusic();
 }
 if (typeof document !== "undefined") {
+  const unlock = () => {
+    if (on) {
+      ensureCtx();
+      if (musicWanted && bgm?.paused) syncMusic();
+    }
+  };
+  document.addEventListener("pointerdown", unlock, { passive: true });
+  document.addEventListener("keydown", unlock, { passive: true });
   document.addEventListener("visibilitychange", follow);
   window.addEventListener("blur", follow);
   window.addEventListener("focus", follow);

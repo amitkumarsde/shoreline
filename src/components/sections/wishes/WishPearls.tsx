@@ -2,13 +2,14 @@
 
 import {
   ChevronRight,
-  Expand,
   Feather,
   MessageSquareHeart,
   Send,
   X,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { CloseButton } from "@/components/ui/CloseButton";
 import { ShellMark } from "@/components/ui/Ornament";
 import { getScreen } from "@/lib/screen";
 import { sessionRead, sessionWrite } from "@/lib/session";
@@ -62,8 +63,7 @@ function WishCard({
           className="wi-more"
           onClick={() => onReadMore(wish)}
         >
-          <Expand aria-hidden="true" />
-          <span>Read full wish</span>
+          Read full wish
         </button>
       )}
       <ShellMark className="ornate-seal" />
@@ -106,6 +106,14 @@ export function WishPearls(p: {
 
   const [fullWish, setFullWish] = useState<Item | null>(null);
   const [allOpen, setAllOpen] = useState(false);
+
+  const modalOpen = Boolean(fullWish || allOpen);
+  useEffect(() => {
+    document.documentElement.classList.toggle("wi-modal-open", modalOpen);
+    return () => {
+      document.documentElement.classList.remove("wi-modal-open");
+    };
+  }, [modalOpen]);
   const track = useRef<HTMLUListElement>(null);
   const block = useRef<HTMLDivElement>(null);
   const visible = useRef(false);
@@ -204,67 +212,73 @@ export function WishPearls(p: {
     };
   }, [fullWish, allOpen]);
 
+  const portalHost = (() => {
+    const s = getScreen();
+    return s ? (s.parentElement ?? s) : null;
+  })();
+
   return (
     <div ref={block} className="wi-block">
-      {fullWish && (
-        <div
-          className="wi-full"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Wish from ${fullWish.name}`}
-        >
-          <div className="wi-full-card">
-            <button
-              type="button"
-              className="wi-full-close"
-              aria-label="Close"
-              onClick={() => {
-                playSound("tap");
-                setFullWish(null);
-              }}
-            >
-              <X aria-hidden="true" />
-            </button>
-            <span className="wi-quote" aria-hidden="true">
-              "
-            </span>
-            <p className="wi-full-text">{fullWish.message}</p>
-            <p className="wi-full-name">{fullWish.name}</p>
-          </div>
-        </div>
-      )}
+      {fullWish &&
+        portalHost &&
+        createPortal(
+          <div
+            className="wi-full"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Wish from ${fullWish.name}`}
+          >
+            <div className="wi-full-card">
+              <button
+                type="button"
+                className="wi-full-close"
+                aria-label="Close"
+                onClick={() => {
+                  playSound("tap");
+                  setFullWish(null);
+                }}
+              >
+                <X aria-hidden="true" />
+              </button>
+              <span className="wi-quote" aria-hidden="true">
+                "
+              </span>
+              <p className="wi-full-text">{fullWish.message}</p>
+              <p className="wi-full-name">{fullWish.name}</p>
+            </div>
+          </div>,
+          portalHost,
+        )}
 
-      {allOpen && (
-        <div
-          className="wi-full"
-          role="dialog"
-          aria-modal="true"
-          aria-label="All guest wishes"
-        >
-          <div className="wi-full-card wi-all-card">
-            <button
-              type="button"
-              className="wi-full-close"
-              aria-label="Close"
+      {allOpen &&
+        portalHost &&
+        createPortal(
+          <div
+            className="wi-full wi-full-all"
+            role="dialog"
+            aria-modal="true"
+            aria-label="All guest wishes"
+          >
+            <CloseButton
               onClick={() => {
                 playSound("tap");
                 setAllOpen(false);
               }}
-            >
-              <X aria-hidden="true" />
-            </button>
-            <p className="wi-all-heading">All Wishes</p>
-            <ul className="wi-all-list">
-              {list.map((w) => (
-                <li key={w.id} className="wi-all-item">
-                  <p className="wi-full-text">{w.message}</p>
-                  <p className="wi-full-name">{w.name}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
+            />
+            <div className="wi-full-card wi-all-card">
+              <p className="wi-all-heading">All Wishes</p>
+              <ul className="wi-all-list">
+                {list.map((w) => (
+                  <li key={w.id} className="wi-all-item">
+                    <p className="wi-full-text">{w.message}</p>
+                    <p className="wi-full-name">{w.name}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>,
+          portalHost,
+        )}
 
       {n > 0 ? (
         <>

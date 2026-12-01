@@ -219,7 +219,7 @@
 .w-frame {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
 }
 .w-frame-img {
@@ -354,7 +354,7 @@ html.is-shut .welcome .gold-amp-mark {
   position: absolute;
   inset: auto 0 0 0;
   height: 11cqh;
-  z-index: 3;
+  z-index: 4;
   pointer-events: none;
   background: linear-gradient(180deg, transparent, var(--bg-welcome-end) 94%);
 }
@@ -369,13 +369,36 @@ html.is-shut .welcome .gold-amp-mark {
   height: var(--icon);
 }
 
-/* ---------- The closed invitation: two soft cloud banks that part left & right ---------- */
+/* ---------- The closed invitation: white double door & soft cloud banks that part left & right ---------- */
 .w-fold {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 2;
   pointer-events: none;
   overflow: hidden;
+}
+.w-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  --door-center: 0;
+  background: linear-gradient(180deg, #fffdf8 0%, #fdf5e5 55%, #f5ebd7 100%);
+  box-shadow: 0 0 1.4rem rgb(140 120 90 / 0.18);
+}
+.w-door-l {
+  left: 0;
+  border-right: 1px solid rgb(185 148 76 / var(--door-center));
+  box-shadow:
+    inset -10px 0 20px -12px rgb(160 140 110 / calc(0.28 * var(--door-center))),
+    0 0 1.4rem rgb(140 120 90 / 0.18);
+}
+.w-door-r {
+  right: 0;
+  border-left: 1px solid rgb(185 148 76 / var(--door-center));
+  box-shadow:
+    inset 10px 0 20px -12px rgb(160 140 110 / calc(0.28 * var(--door-center))),
+    0 0 1.4rem rgb(140 120 90 / 0.18);
 }
 .w-cloud-gate {
   position: absolute;

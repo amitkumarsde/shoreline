@@ -8,10 +8,10 @@ import { FitName } from "@/components/ui/FitName";
 import { GoldAmpersand } from "@/components/ui/Ornament";
 import { formatLongDate } from "@/lib/dates";
 import { motion, reduced, UNFOLD_EVENT } from "@/lib/motion";
-import { playSound, setSound } from "@/lib/sound";
+import { playSound } from "@/lib/sound";
 import { FIT_EVENT } from "@/lib/useFitName";
 
-const AUTO_OPEN_SECONDS = 5;
+const AUTO_OPEN_MS = 5000;
 
 type Box = {
   left: number;
@@ -43,7 +43,7 @@ function Name({ text, who }: { text: string; who: "b" | "g" }) {
 // invitation opens itself. Opening: the page unfolds into blue-white light, which opens as the arch of Welcome.
 export function Opening({ guestName }: { guestName?: string }) {
   const [gone, setGone] = useState(false);
-  const [count, setCount] = useState<number | null>(null);
+  const [buttonShown, setButtonShown] = useState(false);
   const [slots, setSlots] = useState<Slots>({ b: null, amp: null, g: null });
   const root = useRef<HTMLDivElement>(null);
   const intro = useRef<gsap.core.Timeline | null>(null);
@@ -94,7 +94,7 @@ export function Opening({ guestName }: { guestName?: string }) {
       html.classList.remove("is-open");
       root.current?.classList.add("is-armed");
       if (reduced()) {
-        setCount(AUTO_OPEN_SECONDS);
+        setButtonShown(true);
         return;
       }
       const g = motion();
@@ -111,7 +111,6 @@ export function Opening({ guestName }: { guestName?: string }) {
 
       const tl = g.timeline({
         delay: 0.3,
-        onComplete: () => setCount(AUTO_OPEN_SECONDS),
       });
       intro.current = tl;
 
@@ -236,6 +235,7 @@ export function Opening({ guestName }: { guestName?: string }) {
           },
           3.3,
         )
+        .add(() => setButtonShown(true), 4.3)
         .fromTo(
           q(".op-hint"),
           { opacity: 0 },
@@ -282,12 +282,10 @@ export function Opening({ guestName }: { guestName?: string }) {
     setGone(true);
   };
 
-  // `auto` is the countdown reaching 0: no tap happened, so sound is not switched on (a browser would not allow it)
   const open = (auto = false) => {
     if (leaving.current) return;
     leaving.current = true;
     if (!auto) {
-      setSound(true);
       playSound("whoosh");
     }
     if (reduced() || !root.current) {
@@ -298,7 +296,6 @@ export function Opening({ guestName }: { guestName?: string }) {
     const g = motion();
     const q = g.utils.selector(root.current);
     const tl = g.timeline({ onComplete: finish });
-    tl.timeScale(0.6); // slow, so the light can be enjoyed
 
     // everything but the names is wiped away, each piece in its own direction; the names stay where they are
     tl.to(
@@ -377,41 +374,42 @@ export function Opening({ guestName }: { guestName?: string }) {
       .fromTo(
         q(".op-glow"),
         { opacity: 0, scale: 0.15 },
-        { opacity: 1, scale: 1.5, duration: 1.8, ease: "power2.out" },
-        0.4,
+        { opacity: 1, scale: 1.5, duration: 1.1, ease: "power2.out" },
+        0.3,
       )
-      .to(q(".op-door"), { opacity: 1, duration: 0.9, ease: "power1.in" }, 1.1)
-      // ... which opens as the arch: a window in the blue-white light that grows to the arch of Welcome
-      .add(unfold, 2.2)
+      // ... white border gate takes 4s from center to Welcome's inner arch, then Welcome's frame takes over
+      .add(unfold, 1.2)
+      .to(q(".op-bg"), { opacity: 0, duration: 2.5, ease: "power1.out" }, 1.2)
       .fromTo(
         q(".op-door"),
-        { width: "9%", height: "11%" },
-        { width: "78%", height: "90%", duration: 2.4, ease: "power3.inOut" },
-        2.2,
+        { width: "9%", height: "11%", opacity: 0 },
+        {
+          width: "76%",
+          height: "79%",
+          opacity: 1,
+          duration: 4.0,
+          ease: "power2.inOut",
+        },
+        1.2,
       )
-      .to(q(".op-glow"), { opacity: 0, duration: 1.2, ease: "power1.in" }, 3.2)
-      // then the blue-white light lifts, and the arch and the sea beyond are all there is
+      .to(q(".op-glow"), { opacity: 0, duration: 1.5, ease: "power1.in" }, 2.5)
+      // gate has reached the border at 5.2s; lift it cleanly so Welcome's frame can appear
       .to(
         q(".op-door"),
-        { opacity: 0, duration: 1, ease: "power1.inOut" },
-        4.4,
+        { opacity: 0, duration: 0.4, ease: "power1.inOut" },
+        5.2,
       );
   };
 
-  // count 7 seconds (nothing is shown); when it reaches 0 and the guest has not tapped, open the invitation
+  // once the Open button is displayed, open automatically after 5s if the guest has not clicked
   // biome-ignore lint/correctness/useExhaustiveDependencies: `open` only reads refs and is safe to call from here
   useEffect(() => {
-    if (count === null || leaving.current) return;
-    if (count <= 0) {
-      open(true);
-      return;
-    }
-    const id = window.setTimeout(
-      () => setCount((c) => (c === null ? c : c - 1)),
-      1000,
-    );
+    if (!buttonShown || leaving.current) return;
+    const id = window.setTimeout(() => {
+      if (!leaving.current) open(true);
+    }, AUTO_OPEN_MS);
     return () => window.clearTimeout(id);
-  }, [count]);
+  }, [buttonShown]);
 
   if (gone) return null;
 

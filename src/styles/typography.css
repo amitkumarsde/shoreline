@@ -126,7 +126,6 @@ html {
 /* ---------- buttons: a gold pill with white caps ---------- */
 .op-open,
 .c-plaque-btn,
-.wi-more,
 .e-btn,
 .r-wa {
   display: inline-flex;
@@ -156,14 +155,12 @@ html {
 }
 .op-open:hover,
 .c-plaque-btn:hover,
-.wi-more:hover,
 .e-btn:hover,
 .r-wa:hover {
   background: linear-gradient(135deg, #dcb972, #a37b38);
 }
 .op-open svg,
 .c-plaque-btn svg,
-.wi-more svg,
 .e-btn svg {
   width: 1.1rem;
   height: 1.1rem;

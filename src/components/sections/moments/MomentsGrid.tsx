@@ -153,6 +153,7 @@ export function MomentsGrid({ moments, t }: { moments: Moment[]; t: Labels }) {
     let timer = 0;
     const turn = () => {
       if (!visible || document.hidden) return;
+      playSound("turn");
       const pair = step.current % 2 === 0 ? [0, 3] : [1, 2];
       step.current += 1;
       setSlots((cur) => {

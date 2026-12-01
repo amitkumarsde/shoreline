@@ -289,25 +289,20 @@
   overflow: hidden;
 }
 .wi-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-top: 0.2rem;
-  padding: 0.3rem 0.75rem;
-  border: 1px solid rgb(184 146 74 / 0.6);
-  border-radius: 999px;
-  background: rgb(255 253 246 / 0.9);
+  margin-top: 0.15rem;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--gold-deep);
   font-family: var(--font-cormorant), Georgia, serif;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-color: rgb(184 146 74 / 0.55);
   cursor: pointer;
-}
-.wi-more svg {
-  width: 0.85rem;
-  height: 0.85rem;
 }
 /* the full wish, over the whole screen */
 .wi-full {
@@ -402,22 +397,42 @@
 .wi-all-btn:active {
   scale: 0.96;
 }
+.wi-full-all {
+  padding: max(0.9rem, env(safe-area-inset-top)) 1.25rem
+    max(0.9rem, env(safe-area-inset-bottom));
+  align-items: stretch;
+}
 .wi-all-card {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.9rem;
+  height: 100%;
+  max-height: 100%;
+  padding: 0.45rem 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   overflow: hidden;
+}
+html.wi-modal-open .fx-sound,
+html.wi-modal-open .fx-compass,
+html.js.wi-modal-open .fx-sound,
+html.js.wi-modal-open .fx-compass {
+  opacity: 0;
+  pointer-events: none;
 }
 .wi-all-heading {
   flex: none;
   margin: 0;
   font-family: var(--font-cormorant), Georgia, serif;
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--gold-deep);
+  color: #fffdf8;
+  text-shadow: 0 1px 6px rgb(15 34 50 / 0.45);
 }
 .wi-all-list {
   flex: 1 1 auto;

@@ -1,15 +1,22 @@
 "use client";
 
+import { userData } from "@content/user-data";
 import { useGSAP } from "@gsap/react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { motion, reduced, UNFOLD_EVENT } from "@/lib/motion";
-import { playSound } from "@/lib/sound";
+import { playSound, startMusic } from "@/lib/sound";
 
 // The invitation, closed. Two paper doors meet in the middle with a pearl at the seam. When the Opening's names
 // have landed, the pearl lets go and the doors swing open in 3D, and the arch beyond them widens out from the middle
 // while the scene settles back from close up, like a camera pulling away. The words are then revealed through a lens.
 export function WelcomeFold() {
   const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const start = () => startMusic(userData.wedding.music.url);
+    window.addEventListener(UNFOLD_EVENT, start, { once: true });
+    return () => window.removeEventListener(UNFOLD_EVENT, start);
+  }, []);
 
   useGSAP(
     () => {
@@ -26,6 +33,7 @@ export function WelcomeFold() {
       // the closed state: everything beyond the doors waits
       // the frame fades in (no clip edge that could show as a straight line while it opens)
       g.set(q(".w-frame"), { opacity: 0 });
+      g.set(q(".w-door"), { "--door-center": 0 });
       g.set(q(".w-frame-img"), { scale: 1.12 });
       g.set(q(".w-scene"), { scale: 1.2 });
       g.set(q(".fx-petals"), { opacity: 0 });
@@ -54,57 +62,68 @@ export function WelcomeFold() {
         if (started) return;
         started = true;
         const tl = g.timeline({
-          delay: 0.1,
-          defaults: { ease: "power3.inOut" },
+          defaults: { ease: "power2.inOut" },
           onComplete: () => {
             el.style.display = "none";
           },
         });
-        tl.timeScale(0.7); // a little slower than first built
-        tl.add(() => playSound("page"), 0)
-          // the two cloud banks part left and right
-          .to(
-            q(".w-cloud-gate-l"),
-            { xPercent: -108, opacity: 0, duration: 2.2 },
-            0.18,
-          )
-          .to(
-            q(".w-cloud-gate-r"),
-            { xPercent: 108, opacity: 0, duration: 2.2 },
-            0.18,
-          )
-          // the camera pulls back from the scene while the arch fades in
-          .to(
-            q(".w-scene"),
-            { scale: 1, duration: 2.8, ease: "power2.out" },
-            0.2,
-          )
+        // 0s–4s: Opening's white border gate expands from center to border
+        // 4s–8s: show the Welcome frame in 4s (full solid door is visible without center line)
+        tl.to(
+          q(".w-scene"),
+          { scale: 1, duration: 4.0, ease: "power2.out" },
+          4.0,
+        )
           .to(
             q(".w-frame"),
-            { opacity: 1, duration: 1.9, clearProps: "opacity" },
-            0.55,
+            {
+              opacity: 1,
+              duration: 4.0,
+              ease: "power2.out",
+              clearProps: "opacity",
+            },
+            4.0,
           )
           .to(
             q(".w-frame-img"),
-            { scale: 1, duration: 2.8, ease: "power2.out" },
-            0.55,
+            { scale: 1, duration: 4.0, ease: "power2.out" },
+            4.0,
           )
-          .to(q(".fx-petals"), { opacity: 1, duration: 2 }, 1.6);
-        lens(tl, ".w-eyebrow", 1.2);
-        lens(tl, ".w-div-a", 1.4);
-        lens(tl, ".w-title", 1.6);
-        lens(tl, ".w-invite", 1.9);
-        lens(tl, ".w-div-b", 2.1);
-        lens(tl, ".w-place", 2.4);
+          // 8s–12s (4s total): 1s break, show door center line in 2s (9s–11s), 1s break
+          .to(
+            q(".w-door"),
+            { "--door-center": 1, duration: 2.0, ease: "power2.inOut" },
+            9.0,
+          )
+          // 12s–16s: open the white double door in 4s
+          .add(() => playSound("door"), 12.0)
+          .to(
+            q(".w-door-l"),
+            { xPercent: -102, opacity: 0, duration: 4.0 },
+            12.0,
+          )
+          .to(
+            q(".w-door-r"),
+            { xPercent: 102, opacity: 0, duration: 4.0 },
+            12.0,
+          )
+          // 16s+: after the door opens, start the Welcome content animation
+          .to(q(".fx-petals"), { opacity: 1, duration: 1.5 }, 16.0);
+        lens(tl, ".w-eyebrow", 16.0);
+        lens(tl, ".w-div-a", 16.2);
+        lens(tl, ".w-title", 16.4);
+        lens(tl, ".w-invite", 16.7);
+        lens(tl, ".w-div-b", 16.9);
+        lens(tl, ".w-place", 17.2);
         tl.to(
           q(".w-cue"),
           {
             clipPath: "inset(0 0% 0 0%)",
-            duration: 1.1,
+            duration: 1.2,
             ease: "power3.out",
             clearProps: "clipPath",
           },
-          2.9,
+          17.6,
         );
       };
 
@@ -176,16 +195,8 @@ export function WelcomeFold() {
 
   return (
     <div ref={root} className="w-fold" aria-hidden="true">
-      <div className="w-cloud-gate w-cloud-gate-l">
-        <span className="w-cg-puff w-cg-a" />
-        <span className="w-cg-puff w-cg-b" />
-        <span className="w-cg-puff w-cg-c" />
-      </div>
-      <div className="w-cloud-gate w-cloud-gate-r">
-        <span className="w-cg-puff w-cg-a" />
-        <span className="w-cg-puff w-cg-b" />
-        <span className="w-cg-puff w-cg-c" />
-      </div>
+      <div className="w-door w-door-l" />
+      <div className="w-door w-door-r" />
     </div>
   );
 }

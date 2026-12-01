@@ -1,8 +1,9 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { CloseButton } from "@/components/ui/CloseButton";
 import { getScreen } from "@/lib/screen";
 import { playSound } from "@/lib/sound";
 import { type Moment, MomentPlate } from "./MomentsGrid";
@@ -82,7 +83,7 @@ export function MomentsLightbox(p: {
       <div className="mo-bar">
         <button
           type="button"
-          className="s-arrow"
+          className="fx-circle"
           onClick={() => go(-1)}
           aria-label={p.t.previous}
         >
@@ -93,22 +94,14 @@ export function MomentsLightbox(p: {
         </span>
         <button
           type="button"
-          className="s-arrow"
+          className="fx-circle"
           onClick={() => go(1)}
           aria-label={p.t.next}
         >
           <ChevronRight aria-hidden="true" />
         </button>
       </div>
-      <button
-        type="button"
-        className="s-arrow mo-close"
-        onClick={onClose}
-        aria-label={p.t.close}
-        ref={closeRef}
-      >
-        <X aria-hidden="true" />
-      </button>
+      <CloseButton buttonRef={closeRef} onClick={onClose} label={p.t.close} />
     </div>,
     screen,
   );

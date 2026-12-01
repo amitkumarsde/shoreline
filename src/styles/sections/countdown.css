@@ -76,6 +76,10 @@
 .c-sand {
   z-index: 1;
 }
+/* the lower sand covers the back gold border, so it lies over the glass picture (but under the numbers) */
+.c-sand-front {
+  z-index: 2;
+}
 .c-days,
 .c-hms {
   position: absolute;
@@ -135,13 +139,17 @@
 
 /* sand stream, grains and twinkles */
 .c-stream {
-  opacity: 0.95;
+  opacity: 0.9;
+}
+.c-thread {
+  opacity: 0.7;
 }
 .c-grain,
 .c-spark {
   opacity: 0;
 }
 .is-done .c-stream,
+.is-done .c-thread,
 .is-done .c-grain {
   display: none;
 }
@@ -281,6 +289,10 @@
   .c-grain {
     animation: c-fall 2.2s cubic-bezier(0.4, 0, 0.95, 0.6) infinite;
   }
+  /* little dashes run down the thread, so it flows instead of standing still */
+  .c-stream {
+    animation: c-flow 0.6s linear infinite;
+  }
   .c-dimple {
     transform-box: fill-box;
     transform-origin: 50% 50%;
@@ -313,7 +325,7 @@
   }
   100% {
     opacity: 0;
-    transform: translateY(338px);
+    transform: translateY(312px);
   }
 }
 @keyframes c-swirl {

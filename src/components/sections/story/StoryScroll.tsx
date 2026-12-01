@@ -8,7 +8,6 @@ import { useGSAP } from "@gsap/react";
 import Image from "next/image";
 import { useRef } from "react";
 import cornerLeft from "@/assets/corner_flowers_left.webp";
-import cornerRight from "@/assets/corner_flowers_right.webp";
 import flowerFrame1 from "@/assets/flower_frame_1.webp";
 import flowerFrame2 from "@/assets/flower_frame_2.webp";
 import { Hint } from "@/components/ui/Hint";
@@ -217,9 +216,9 @@ export function StoryScroll({
           sizes="46vw"
         />
         <Image
-          src={cornerRight}
+          src={cornerLeft}
           alt=""
-          className="s-corner s-corner-r"
+          className="s-corner s-corner-r is-mirror"
           sizes="46vw"
         />
         <SectionTitle id="story-title" eyebrow={eyebrow} title={tagline} />

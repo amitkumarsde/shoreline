@@ -12,12 +12,13 @@ import {
 
 // Small round button, bottom-left: turns music and action sounds on or off.
 export function SoundButton() {
-  const [on, setOn] = useState(false);
-  const [remembered, setRemembered] = useState(false);
+  const [on, setOn] = useState(true);
   const t = templateData.opening;
 
   useEffect(() => {
-    setRemembered(readSoundChoice());
+    const choice = readSoundChoice();
+    setOn(choice);
+    setSound(choice);
     return onSoundChange(setOn);
   }, []);
 
@@ -29,7 +30,7 @@ export function SoundButton() {
   return (
     <button
       type="button"
-      className={`fx-sound${remembered && !on ? " is-hint" : ""}`}
+      className="fx-sound"
       aria-pressed={on}
       aria-label={on ? t.musicOff : t.musicOn}
       onClick={toggle}

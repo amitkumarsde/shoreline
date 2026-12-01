@@ -88,11 +88,6 @@
 .mo-bar .e-count {
   color: #f7efe2;
 }
-.mo-close {
-  position: absolute;
-  top: max(1rem, env(safe-area-inset-top));
-  right: 1rem;
-}
 
 /* ---------- Rebuilt: one screen over the shared sea backdrop and marble floor ---------- */
 .moments {

@@ -1,7 +1,7 @@
 import { templateData } from "@content/template-data";
 import { userData } from "@content/user-data";
 import Image from "next/image";
-import cornerRight from "@/assets/corner_flowers_right.webp";
+import cornerLeft from "@/assets/corner_flowers_left.webp";
 import roses from "@/assets/families_roses_left.webp";
 import { ShellMark } from "@/components/ui/Ornament";
 import { SeaBackdrop } from "@/components/ui/SeaBackdrop";
@@ -28,9 +28,9 @@ export function Contacts() {
         sizes="46vw"
       />
       <Image
-        src={cornerRight}
+        src={cornerLeft}
         alt=""
-        className="fx-corner fx-corner-r"
+        className="fx-corner fx-corner-r is-mirror"
         sizes="46vw"
       />
       <SectionTitle id="contacts-title" eyebrow={t.eyebrow} title={t.title} />

@@ -277,6 +277,9 @@ html:not(.js) .s-pearl {
 .s-corner-r {
   right: -6cqw;
 }
+.s-corner.is-mirror {
+  scale: -1 1;
+}
 .is-scrolly .s-frame {
   display: block;
   position: absolute;

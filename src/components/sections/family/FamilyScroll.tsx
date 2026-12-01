@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useRef } from "react";
 import { motion, reduced } from "@/lib/motion";
+import { playSound } from "@/lib/sound";
 
 // The one card of Family. Tap it to turn it between the bride's family (front) and the groom's family (back).
 // The page never stops here: it is one screen like every other section.
@@ -23,6 +24,7 @@ export function FamilyScroll({ children }: { children: ReactNode }) {
 
     const flipCard = () => {
       el.classList.add("has-moved"); // the helper has done its job
+      playSound("turn");
       const g = motion();
       const next = !flipped.current;
       flipped.current = next;
